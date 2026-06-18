@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+:root {
+  --krishi-canopy: #1b4d3e;
+  --krishi-leaf: #3f8c5f;
+  --krishi-sprout: #8fd19e;
+  --krishi-soil: #6b4226;
+  --krishi-sun: #f4b942;
+  --krishi-rice: #faf7f0;
+  --krishi-ink: #1c2620;
+  --krishi-mist: #e4ece6;
+  --krishi-danger: #c44536;
+
+  --background: var(--krishi-rice);
+  --foreground: var(--krishi-ink);
+}
+
+.dark {
+  --krishi-dark-bg: #0e1a14;
+  --krishi-dark-surface: #16261e;
+  --krishi-dark-border: #243b30;
+  --krishi-dark-text: #e8f0ea;
+
+  --background: var(--krishi-dark-bg);
+  --foreground: var(--krishi-dark-text);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-krishi-canopy: var(--krishi-canopy);
+  --color-krishi-leaf: var(--krishi-leaf);
+  --color-krishi-sprout: var(--krishi-sprout);
+  --color-krishi-soil: var(--krishi-soil);
+  --color-krishi-sun: var(--krishi-sun);
+  --color-krishi-rice: var(--krishi-rice);
+  --color-krishi-ink: var(--krishi-ink);
+  --color-krishi-mist: var(--krishi-mist);
+  --color-krishi-danger: var(--krishi-danger);
+
+  --color-krishi-dark-bg: #0e1a14;
+  --color-krishi-dark-surface: #16261e;
+  --color-krishi-dark-border: #243b30;
+  --color-krishi-dark-text: #e8f0ea;
+
+  --font-bengali: var(--font-hind-siliguri);
+  --font-inter: var(--font-inter);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+@keyframes scan {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(400%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
