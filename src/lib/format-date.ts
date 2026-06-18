@@ -54,6 +54,18 @@ export function formatDisplayDate(date: Date, lang: Language): string {
   return `${EN_MONTHS[month]} ${day}, ${year}`;
 }
 
+export function formatMonthYear(date: Date | string, lang: Language): string {
+  const d = typeof date === "string" ? new Date(date) : date;
+  const month = d.getMonth();
+  const year = d.getFullYear();
+
+  if (lang === "bn") {
+    return `${BN_MONTHS[month]} ${toBanglaDigits(year)}`;
+  }
+
+  return `${EN_MONTHS[month]} ${year}`;
+}
+
 export function formatShortDate(date: Date | string, lang: Language): string {
   const parsed = typeof date === "string" ? new Date(date) : date;
   const day = parsed.getDate();

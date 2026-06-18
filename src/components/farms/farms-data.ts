@@ -9,6 +9,17 @@ export type ExpenseCategory =
 export type InventoryCategory = "seed" | "fertilizer" | "tool" | "pesticide";
 export type HarvestUnit = "kg" | "mon" | "ton";
 export type WorkerStatus = "active" | "inactive";
+export type CropStage = "seedling" | "growth" | "flowering" | "harvest";
+
+export interface FarmJournalEntry {
+  id: string;
+  farmId: string;
+  imageUrl: string;
+  caption: string;
+  cropStage: CropStage;
+  date: string;
+  linkedDiseaseReportId?: string;
+}
 
 export interface FarmExpense {
   id: string;
@@ -82,6 +93,7 @@ export interface Farm {
   inventory: InventoryItem[];
   diseaseReports: FarmDiseaseReport[];
   weatherAlerts: FarmWeatherAlert[];
+  journalEntries: FarmJournalEntry[];
 }
 
 function daysAgo(days: number): string {
@@ -198,6 +210,54 @@ export const initialFarms: Farm[] = [
         date: daysAgo(0),
       },
     ],
+    journalEntries: [
+      {
+        id: "je-1",
+        farmId: "farm-1",
+        imageUrl:
+          "https://images.unsplash.com/photo-1530836369751-79bcf412f572?w=600&h=600&fit=crop",
+        caption: "চারা রোপণের ১৫ দিন — সবুজ ও সুস্থ দেখাচ্ছে",
+        cropStage: "seedling",
+        date: daysAgo(2),
+        linkedDiseaseReportId: "dr-1",
+      },
+      {
+        id: "je-2",
+        farmId: "farm-1",
+        imageUrl:
+          "https://images.unsplash.com/photo-1574323347407-f5e1c6a1c3c7?w=600&h=600&fit=crop",
+        caption: "গাছগুলো দ্রুত বাড়ছে, সার দেওয়া হয়েছে",
+        cropStage: "growth",
+        date: daysAgo(18),
+      },
+      {
+        id: "je-3",
+        farmId: "farm-1",
+        imageUrl:
+          "https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=600&h=600&fit=crop",
+        caption: "মাঠে সবুজ ঢেউ — খুব ভালো বৃদ্ধি",
+        cropStage: "growth",
+        date: daysAgo(35),
+      },
+      {
+        id: "je-4",
+        farmId: "farm-1",
+        imageUrl:
+          "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=600&h=600&fit=crop",
+        caption: "রোপণের প্রথম দিন",
+        cropStage: "seedling",
+        date: daysAgo(60),
+      },
+      {
+        id: "je-5",
+        farmId: "farm-1",
+        imageUrl:
+          "https://images.unsplash.com/photo-1592841200221-a6898f307baa?w=600&h=600&fit=crop",
+        caption: "কিছু পাতায় হলুদ দাগ দেখা গেছে",
+        cropStage: "growth",
+        date: daysAgo(90),
+      },
+    ],
   },
   {
     id: "farm-2",
@@ -235,6 +295,26 @@ export const initialFarms: Farm[] = [
     ],
     diseaseReports: [],
     weatherAlerts: [],
+    journalEntries: [
+      {
+        id: "je-6",
+        farmId: "farm-2",
+        imageUrl:
+          "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=600&h=600&fit=crop",
+        caption: "টমেটো গাছে প্রথম ফুল",
+        cropStage: "flowering",
+        date: daysAgo(5),
+      },
+      {
+        id: "je-7",
+        farmId: "farm-2",
+        imageUrl:
+          "https://images.unsplash.com/photo-1592419044706-39796d40bc98?w=600&h=600&fit=crop",
+        caption: "চারা লাগানোর এক সপ্তাহ পর",
+        cropStage: "seedling",
+        date: daysAgo(28),
+      },
+    ],
   },
   {
     id: "farm-3",
@@ -272,6 +352,7 @@ export const initialFarms: Farm[] = [
         date: daysAgo(0),
       },
     ],
+    journalEntries: [],
   },
 ];
 
@@ -294,5 +375,6 @@ export function createEmptyFarm(
     inventory: [],
     diseaseReports: [],
     weatherAlerts: [],
+    journalEntries: [],
   };
 }

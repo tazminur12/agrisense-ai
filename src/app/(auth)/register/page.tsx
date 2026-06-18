@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -28,8 +29,10 @@ import {
 } from "@/lib/auth-schemas";
 import { useLanguage } from "@/hooks/useLanguage";
 import type { UserRole } from "@/types";
+import { writePendingOnboarding } from "@/lib/onboarding";
 
 export default function RegisterPage() {
+  const router = useRouter();
   const { t, lang } = useLanguage();
   const [loading, setLoading] = useState(false);
 
@@ -54,11 +57,18 @@ export default function RegisterPage() {
     }
   }, [lang, form]);
 
-  async function onSubmit(_values: RegisterFormValues) {
+  async function onSubmit(values: RegisterFormValues) {
     setLoading(true);
     try {
       await new Promise((resolve) => setTimeout(resolve, 1200));
+      writePendingOnboarding({
+        fullName: values.fullName,
+        email: values.email,
+        phone: values.phone,
+        role: values.role,
+      });
       toast.success(t("auth.toastRegisterSuccess"));
+      router.push("/onboarding");
     } catch {
       toast.error(t("auth.toastError"));
     } finally {

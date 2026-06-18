@@ -125,7 +125,12 @@ export default function PublicProductDetailPage({ params }: ProductDetailPagePro
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <p className="font-semibold">{product.seller.name}</p>
+              <Link
+                href={`/profile/${product.seller.id}`}
+                className="font-semibold text-krishi-leaf hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-krishi-leaf focus-visible:ring-offset-2 rounded-sm"
+              >
+                {product.seller.name}
+              </Link>
               <StarRating rating={product.seller.rating} />
               <p className="flex items-center gap-1 text-sm text-krishi-ink/60 dark:text-krishi-dark-text/60">
                 <MapPin className="h-3.5 w-3.5" aria-hidden />

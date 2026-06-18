@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { WeatherAlertBanner } from "@/components/dashboard/WeatherAlertBanner";
+import { OnboardingSetupBanner } from "@/components/onboarding/OnboardingSetupBanner";
 import { StatCards } from "@/components/dashboard/StatCards";
 import { RecentDiseaseReports } from "@/components/dashboard/RecentDiseaseReports";
 import { QuickActions } from "@/components/dashboard/QuickActions";
@@ -48,6 +49,8 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
+      <OnboardingSetupBanner />
+
       {showAlert && (
         <WeatherAlertBanner
           alert={data.weatherAlert!}

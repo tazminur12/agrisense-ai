@@ -87,6 +87,7 @@ const ROLE_KEYS: Record<PlatformRole, TranslationKey> = {
   expert: "admin.roleExpert",
   company: "admin.roleCompany",
   super_admin: "admin.roleSuperAdmin",
+  agriculture_officer: "admin.roleAgricultureOfficer",
 };
 
 const PLAN_VARIANT: Record<SubscriptionPlan, "secondary" | "default" | "warning"> = {

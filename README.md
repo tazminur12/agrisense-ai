@@ -66,6 +66,12 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
 
 # Optional — enables admin routes without Supabase in development
 NEXT_PUBLIC_ADMIN_DEV_BYPASS=true
+
+# Optional — enables officer routes without Supabase
+NEXT_PUBLIC_OFFICER_DEV_BYPASS=true
+
+# Optional — enables BOTH /admin and /officer on Netlify/preview without real roles
+NEXT_PUBLIC_DEMO_MODE=true
 ```
 
 ### 3. Run the development server
@@ -130,7 +136,19 @@ npm run build
 npm run start
 ```
 
-Deploy to [Vercel](https://vercel.com), or any platform that supports Next.js 16. Set the environment variables from `.env.local` in your hosting provider's dashboard.
+Deploy to [Vercel](https://vercel.com), [Netlify](https://www.netlify.com), or any platform that supports Next.js 16. Set the environment variables from `.env.local` in your hosting provider's dashboard.
+
+**Netlify / live preview — `/admin` and `/officer` redirect to `/dashboard`?**
+
+Those routes are protected by role checks (`super_admin`, `agriculture_officer`). On production they redirect when auth fails. For demo deployments without real Supabase roles, add one of these in Netlify → Site settings → Environment variables, then redeploy:
+
+| Variable | Effect |
+|----------|--------|
+| `NEXT_PUBLIC_DEMO_MODE=true` | Opens both `/admin` and `/officer` |
+| `NEXT_PUBLIC_ADMIN_DEV_BYPASS=true` | Opens `/admin` only |
+| `NEXT_PUBLIC_OFFICER_DEV_BYPASS=true` | Opens `/officer` only |
+
+If Supabase URL/key are **not** set on Netlify, bypass is automatic after the latest auth update. If Supabase **is** set but your logged-in user is not `super_admin` / `agriculture_officer`, you still need one of the flags above (or assign the correct role in the `profiles` table).
 
 ---
 

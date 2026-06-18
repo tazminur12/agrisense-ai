@@ -4,7 +4,8 @@ export type PlatformRole =
   | "buyer"
   | "expert"
   | "company"
-  | "super_admin";
+  | "super_admin"
+  | "agriculture_officer";
 
 export type SubscriptionPlan = "free" | "pro" | "enterprise";
 
@@ -30,4 +31,20 @@ export interface AdminProfile {
   role: PlatformRole;
   fullName: string;
   email: string;
+}
+
+export interface OfficerProfile {
+  id: string;
+  role: "agriculture_officer";
+  fullName: string;
+  email: string;
+  designationBn: string;
+  designationEn: string;
+  regionBn: string;
+  regionEn: string;
+  upazilaBn: string;
+  upazilaEn: string;
+  phone: string;
+  photoUrl?: string;
+  certified: boolean;
 }

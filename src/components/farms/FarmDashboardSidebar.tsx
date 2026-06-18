@@ -9,6 +9,7 @@ import {
   Wheat,
   Package,
   ArrowLeft,
+  BookOpen,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -24,6 +25,7 @@ const NAV_ITEMS: {
   { segment: "workers", labelKey: "farms.tabWorkers", icon: Users },
   { segment: "harvest", labelKey: "farms.tabHarvest", icon: Wheat },
   { segment: "inventory", labelKey: "farms.tabInventory", icon: Package },
+  { segment: "journal", labelKey: "farms.tabJournal", icon: BookOpen },
 ];
 
 interface FarmDashboardSidebarProps {

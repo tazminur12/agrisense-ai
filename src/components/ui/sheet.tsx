@@ -28,7 +28,7 @@ SheetOverlay.displayName = DialogPrimitive.Overlay.displayName;
 const SheetContent = React.forwardRef<
   React.ComponentRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
-    side?: "left" | "right" | "full";
+    side?: "left" | "right" | "full" | "bottom";
     closeLabel?: string;
   }
 >(({ className, children, side = "left", closeLabel = "Close", ...props }, ref) => (
@@ -46,6 +46,8 @@ const SheetContent = React.forwardRef<
           "inset-y-0 right-0 border-l data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right",
         side === "full" &&
           "inset-0 h-full w-full max-w-none border-0 data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+        side === "bottom" &&
+          "inset-x-0 bottom-0 top-auto max-h-[85vh] rounded-t-2xl border-t border-krishi-mist pb-[env(safe-area-inset-bottom)] data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom",
         className
       )}
       {...props}

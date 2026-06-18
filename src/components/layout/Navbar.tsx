@@ -1,46 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { Menu, Leaf } from "lucide-react";
-import { useState } from "react";
+import { Leaf } from "lucide-react";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
-import { Sidebar } from "@/components/layout/Sidebar";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useLanguage } from "@/hooks/useLanguage";
 
 export function Navbar() {
   const { t } = useLanguage();
-  const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
     <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-krishi-mist bg-krishi-rice/80 px-4 backdrop-blur-sm dark:border-krishi-dark-border dark:bg-krishi-dark-bg/80 md:px-6">
       <div className="flex items-center gap-3">
-        <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-          <SheetTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="md:hidden"
-              aria-label={t("common.openMenu")}
-            >
-              <Menu className="h-5 w-5" />
-            </Button>
-          </SheetTrigger>
-          <SheetContent side="left" className="w-72 p-0" closeLabel={t("common.closeMenu")}>
-            <Sidebar onNavigate={() => setMobileOpen(false)} className="w-full border-0" />
-          </SheetContent>
-        </Sheet>
-
         <Link
           href="/dashboard"
           className="flex items-center gap-2 md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-krishi-leaf focus-visible:ring-offset-2 rounded-lg"
