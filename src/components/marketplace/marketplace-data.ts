@@ -218,7 +218,7 @@ export const initialListings: ProductListing[] = [
     descriptionBn: "রাজশাহীর বিখ্যাত হিমসাগর আম। মিষ্টি ও রসালো।",
     descriptionEn: "Famous Himsagar mangoes from Rajshahi. Sweet and juicy.",
     images: [
-      "https://images.unsplash.com/photo-1553279768-865429fa8878?w=600&h=400&fit=crop",
+      "https://images.unsplash.com/photo-1605027990121-cdf9d25837f0?w=600&h=400&fit=crop",
     ],
     sellerId: CURRENT_SELLER_ID,
     seller: currentSeller,
