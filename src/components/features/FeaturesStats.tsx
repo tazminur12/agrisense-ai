@@ -1,62 +1,37 @@
 "use client";
 
 import { ScrollReveal } from "@/components/landing/ScrollReveal";
-import {
-  featureBenefits,
-  featureStats,
-} from "@/components/features/features-data";
+import { featureStats } from "@/components/features/features-data";
 import { useLanguage } from "@/hooks/useLanguage";
 
 export function FeaturesStats() {
   const { t } = useLanguage();
 
   return (
-    <section className="border-y border-krishi-mist bg-krishi-mist/30 px-4 py-12 dark:border-krishi-dark-border dark:bg-krishi-dark-surface/40 sm:px-6 sm:py-16">
-      <div className="mx-auto grid max-w-6xl gap-8 sm:grid-cols-3">
-        {featureStats.map(({ valueKey, labelKey }, i) => (
-          <ScrollReveal key={labelKey} delay={i * 100} className="text-center">
-            <p className="font-mono text-4xl font-bold text-krishi-canopy dark:text-krishi-sprout">
-              {t(valueKey)}
-            </p>
-            <p className="mt-2 text-sm font-medium text-krishi-ink/65 dark:text-krishi-dark-text/65">
-              {t(labelKey)}
-            </p>
-          </ScrollReveal>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-export function FeaturesBenefits() {
-  const { t } = useLanguage();
-
-  return (
-    <section className="px-4 py-16 sm:px-6 sm:py-20">
-      <div className="mx-auto max-w-6xl">
-        <ScrollReveal className="mx-auto mb-12 max-w-2xl text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-krishi-canopy dark:text-krishi-dark-text">
-            {t("featuresPage.benefitsTitle")}
-          </h2>
-          <p className="mt-4 text-lg text-krishi-ink/70 dark:text-krishi-dark-text/70">
-            {t("featuresPage.benefitsSubtitle")}
-          </p>
-        </ScrollReveal>
-
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {featureBenefits.map(({ titleKey, descKey }, i) => (
-            <ScrollReveal key={titleKey} delay={i * 80}>
-              <div className="rounded-xl border border-krishi-mist bg-white p-6 dark:border-krishi-dark-border dark:bg-krishi-dark-surface">
-                <h3 className="font-semibold text-krishi-ink dark:text-krishi-dark-text">
-                  {t(titleKey)}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-krishi-ink/65 dark:text-krishi-dark-text/65">
-                  {t(descKey)}
-                </p>
+    <section className="px-4 pb-6 sm:px-6">
+      <div className="mx-auto max-w-7xl">
+        <ScrollReveal>
+          <div className="grid gap-4 rounded-2xl border border-krishi-mist/80 bg-linear-to-r from-krishi-canopy/[0.04] via-white/80 to-krishi-leaf/[0.06] p-5 shadow-sm backdrop-blur-sm sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-krishi-mist/80 sm:p-0 dark:border-krishi-dark-border dark:from-krishi-canopy/10 dark:via-krishi-dark-surface/60 dark:to-krishi-leaf/8 dark:sm:divide-krishi-dark-border">
+            {featureStats.map(({ icon: Icon, valueKey, labelKey }) => (
+              <div
+                key={labelKey}
+                className="flex items-center gap-4 px-2 sm:justify-center sm:px-8 sm:py-7"
+              >
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-krishi-canopy/10 via-krishi-leaf/15 to-krishi-sprout/10 text-krishi-canopy dark:text-krishi-sprout">
+                  <Icon className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="font-data text-3xl font-bold tracking-tight text-krishi-canopy dark:text-krishi-sprout">
+                    {t(valueKey)}
+                  </p>
+                  <p className="text-sm font-medium text-krishi-ink/60 dark:text-krishi-dark-text/60">
+                    {t(labelKey)}
+                  </p>
+                </div>
               </div>
-            </ScrollReveal>
-          ))}
-        </div>
+            ))}
+          </div>
+        </ScrollReveal>
       </div>
     </section>
   );

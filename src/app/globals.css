@@ -46,6 +46,7 @@
 
   --font-bengali: var(--font-hind-siliguri);
   --font-inter: var(--font-inter);
+  --font-family-data: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 }
 
 body {

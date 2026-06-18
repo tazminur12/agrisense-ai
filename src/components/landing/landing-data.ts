@@ -151,7 +151,7 @@ export const pricingPlans: {
       "pricing.enterpriseFeature3",
     ],
     ctaKey: "pricing.enterpriseCta",
-    href: "/#contact",
+    href: "/contact",
     isCustom: true,
   },
 ];

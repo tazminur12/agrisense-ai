@@ -51,15 +51,15 @@ export function BlogShareButtons({ slug }: BlogShareButtonsProps) {
   }
 
   return (
-    <div className="mx-auto flex max-w-[680px] flex-wrap items-center gap-3 border-t border-krishi-mist pt-8 dark:border-krishi-dark-border">
-      <span className="text-sm font-medium text-krishi-ink/60 dark:text-krishi-dark-text/60">
+    <div className="mx-auto mt-10 flex max-w-[680px] flex-wrap items-center gap-3 rounded-2xl border border-krishi-mist/80 bg-krishi-mist/10 px-5 py-5 dark:border-krishi-dark-border dark:bg-krishi-dark-surface/40">
+      <span className="w-full text-sm font-semibold text-krishi-ink/70 dark:text-krishi-dark-text/70 sm:w-auto">
         {t("blogPage.shareLabel")}
       </span>
       <button
         type="button"
         onClick={shareFacebook}
         aria-label={t("blogPage.shareFacebook")}
-        className="inline-flex h-10 items-center gap-2 rounded-full border border-krishi-mist px-4 text-sm text-krishi-canopy transition-colors hover:border-krishi-leaf hover:bg-krishi-mist/40 dark:border-krishi-dark-border dark:text-krishi-sprout"
+        className="inline-flex h-11 items-center gap-2 rounded-full border border-krishi-mist bg-white px-4 text-sm font-medium text-krishi-canopy transition-colors hover:border-krishi-leaf hover:bg-krishi-mist/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-krishi-leaf focus-visible:ring-offset-2 dark:border-krishi-dark-border dark:bg-krishi-dark-surface dark:text-krishi-sprout"
       >
         <FacebookIcon className="h-4 w-4" />
         {t("footer.facebook")}
@@ -68,7 +68,7 @@ export function BlogShareButtons({ slug }: BlogShareButtonsProps) {
         type="button"
         onClick={copyLink}
         aria-label={t("blogPage.shareTikTok")}
-        className="inline-flex h-10 items-center gap-2 rounded-full border border-krishi-mist px-4 text-sm text-krishi-canopy transition-colors hover:border-krishi-leaf hover:bg-krishi-mist/40 dark:border-krishi-dark-border dark:text-krishi-sprout"
+        className="inline-flex h-11 items-center gap-2 rounded-full border border-krishi-mist bg-white px-4 text-sm font-medium text-krishi-canopy transition-colors hover:border-krishi-leaf hover:bg-krishi-mist/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-krishi-leaf focus-visible:ring-offset-2 dark:border-krishi-dark-border dark:bg-krishi-dark-surface dark:text-krishi-sprout"
       >
         <TikTokIcon className="h-4 w-4" />
         {t("footer.tiktok")}

@@ -1,8 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { ArrowRight, Camera, Sparkles, Stethoscope } from "lucide-react";
 import { ScrollReveal } from "@/components/landing/ScrollReveal";
+import { LandingSectionHeader } from "@/components/landing/LandingSectionHeader";
 import { howItWorksSteps } from "@/components/landing/landing-data";
+import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/hooks/useLanguage";
 
 const stepIcons = [Camera, Sparkles, Stethoscope];
@@ -24,34 +27,23 @@ function StepCard({
   return (
     <ScrollReveal
       delay={delay}
-      className="flex flex-col items-center text-center md:max-w-[240px]"
+      className="relative flex flex-1 flex-col items-center text-center"
     >
-      <div className="relative mb-4 flex h-16 w-16 items-center justify-center rounded-full border-2 border-krishi-leaf bg-white dark:bg-krishi-dark-surface">
-        <Icon className="h-7 w-7 text-krishi-canopy dark:text-krishi-sprout" />
-        <span className="absolute -right-1 -top-1 flex h-7 w-7 items-center justify-center rounded-full bg-krishi-canopy text-xs font-bold text-white">
-          {step}
+      <div className="relative mb-5">
+        <div className="flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-2xl border border-krishi-leaf/30 bg-white shadow-md dark:border-krishi-leaf/25 dark:bg-krishi-dark-surface">
+          <Icon className="h-7 w-7 text-krishi-canopy dark:text-krishi-sprout" />
+        </div>
+        <span className="absolute -right-2 -top-2 flex h-8 w-8 items-center justify-center rounded-full bg-linear-to-br from-krishi-canopy to-krishi-leaf font-data text-sm font-bold text-white shadow-sm">
+          {String(step).padStart(2, "0")}
         </span>
       </div>
       <h3 className="text-lg font-semibold text-krishi-ink dark:text-krishi-dark-text">
         {t(titleKey)}
       </h3>
-      <p className="mt-2 text-sm leading-relaxed text-krishi-ink/65 dark:text-krishi-dark-text/65">
+      <p className="mt-2 max-w-[220px] text-sm leading-relaxed text-krishi-ink/65 dark:text-krishi-dark-text/65">
         {t(descKey)}
       </p>
     </ScrollReveal>
-  );
-}
-
-function StepConnector({ className }: { className?: string }) {
-  return (
-    <div
-      aria-hidden
-      className={`flex items-center justify-center text-krishi-leaf/50 ${className ?? ""}`}
-    >
-      <span className="w-8 border-t-2 border-dashed border-krishi-leaf/40 lg:w-12" />
-      <ArrowRight className="mx-1 h-5 w-5 shrink-0" />
-      <span className="w-8 border-t-2 border-dashed border-krishi-leaf/40 lg:w-12" />
-    </div>
   );
 }
 
@@ -61,54 +53,44 @@ export function HowItWorksSection() {
   return (
     <section
       id="how-it-works"
-      className="scroll-mt-20 bg-krishi-mist/40 px-4 py-16 dark:bg-krishi-dark-surface/50 sm:px-6 sm:py-20"
+      className="scroll-mt-24 bg-linear-to-b from-krishi-mist/50 via-krishi-mist/30 to-transparent px-4 py-16 dark:from-krishi-dark-surface/50 dark:via-krishi-dark-surface/30 sm:px-6 sm:py-20"
     >
-      <div className="mx-auto max-w-6xl">
-        <ScrollReveal className="mx-auto mb-14 max-w-2xl text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-krishi-canopy dark:text-krishi-dark-text sm:text-4xl">
-            {t("landing.howItWorksTitle")}
-          </h2>
-          <p className="mt-4 text-lg text-krishi-ink/70 dark:text-krishi-dark-text/70">
-            {t("landing.howItWorksSubtitle")}
-          </p>
+      <div className="mx-auto max-w-7xl">
+        <ScrollReveal className="mb-14">
+          <LandingSectionHeader
+            badge={t("landing.howItWorksBadge")}
+            title={t("landing.howItWorksTitle")}
+            subtitle={t("landing.howItWorksSubtitle")}
+          />
         </ScrollReveal>
 
-        {/* Desktop */}
-        <div className="hidden items-start justify-center gap-2 md:flex">
-          {howItWorksSteps.map(({ step, titleKey, descKey }, i) => (
-            <div key={titleKey} className="flex items-start">
+        <div className="relative">
+          <div
+            aria-hidden
+            className="absolute left-[16.67%] right-[16.67%] top-9 hidden h-px bg-linear-to-r from-transparent via-krishi-leaf/40 to-transparent md:block"
+          />
+
+          <div className="grid gap-10 md:grid-cols-3 md:gap-6">
+            {howItWorksSteps.map(({ step, titleKey, descKey }, i) => (
               <StepCard
+                key={titleKey}
                 step={step}
                 titleKey={titleKey}
                 descKey={descKey}
                 delay={i * 120}
               />
-              {i < howItWorksSteps.length - 1 && (
-                <StepConnector className="mt-8 px-2" />
-              )}
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
 
-        {/* Mobile */}
-        <div className="flex flex-col items-center gap-6 md:hidden">
-          {howItWorksSteps.map(({ step, titleKey, descKey }, i) => (
-            <div key={titleKey} className="flex flex-col items-center">
-              <StepCard
-                step={step}
-                titleKey={titleKey}
-                descKey={descKey}
-                delay={i * 120}
-              />
-              {i < howItWorksSteps.length - 1 && (
-                <div
-                  aria-hidden
-                  className="my-2 h-8 w-px border-l-2 border-dashed border-krishi-leaf/40"
-                />
-              )}
-            </div>
-          ))}
-        </div>
+        <ScrollReveal className="mt-12 flex justify-center">
+          <Button size="lg" asChild className="gap-2 bg-krishi-canopy hover:bg-krishi-leaf">
+            <Link href="/register">
+              {t("landing.howItWorksCta")}
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </Button>
+        </ScrollReveal>
       </div>
     </section>
   );

@@ -13,7 +13,11 @@ import { formatNumber } from "@/lib/format-date";
 import { formatPriceSimple } from "@/components/marketplace/marketplace-utils";
 import { cn } from "@/lib/utils";
 
-export function LiveMarketPriceWidget() {
+interface LiveMarketPriceWidgetProps {
+  compact?: boolean;
+}
+
+export function LiveMarketPriceWidget({ compact }: LiveMarketPriceWidgetProps) {
   const { lang, t } = useLanguage();
   const { marketPrices } = useMarketplace();
 
@@ -28,10 +32,17 @@ export function LiveMarketPriceWidget() {
     : "—";
 
   return (
-    <Card className="overflow-hidden shadow-sm">
-      <CardHeader className="border-b border-krishi-mist bg-krishi-mist/30 pb-3 dark:border-krishi-dark-border dark:bg-krishi-dark-border/30">
+    <Card
+      className={cn(
+        "overflow-hidden rounded-2xl border-krishi-mist/80 shadow-sm",
+        compact && "border-0 shadow-none"
+      )}
+    >
+      <CardHeader className="border-b border-krishi-mist bg-linear-to-r from-krishi-canopy/[0.04] to-krishi-leaf/[0.06] pb-3 dark:border-krishi-dark-border dark:from-krishi-canopy/10 dark:to-krishi-leaf/8">
         <CardTitle className="flex items-center gap-2 text-base">
-          <TrendingUp className="h-4 w-4 text-krishi-leaf" aria-hidden />
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-krishi-leaf/15 text-krishi-leaf dark:text-krishi-sprout">
+            <TrendingUp className="h-4 w-4" aria-hidden />
+          </div>
           {t("marketplace.livePrices")}
         </CardTitle>
         <p className="text-xs text-krishi-ink/50 dark:text-krishi-dark-text/50">
@@ -53,23 +64,23 @@ export function LiveMarketPriceWidget() {
             return (
               <li
                 key={item.id}
-                className="flex items-center justify-between gap-2 px-4 py-3 transition-colors hover:bg-krishi-mist/20 dark:hover:bg-krishi-dark-border/20"
+                className="flex items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-krishi-mist/20 dark:hover:bg-krishi-dark-border/20"
               >
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-krishi-ink dark:text-krishi-dark-text">
+                  <p className="truncate text-sm font-semibold text-krishi-ink dark:text-krishi-dark-text">
                     {crop}
                   </p>
-                  <p className="font-mono text-xs text-krishi-ink/50 dark:text-krishi-dark-text/50">
+                  <p className="font-data text-xs text-krishi-ink/50 dark:text-krishi-dark-text/50">
                     /{unit}
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="font-mono text-sm font-semibold text-krishi-canopy dark:text-krishi-sprout">
+                  <p className="font-data text-sm font-bold text-krishi-canopy dark:text-krishi-sprout">
                     {formatPriceSimple(item.pricePerUnit, lang)}
                   </p>
                   <span
                     className={cn(
-                      "inline-flex items-center gap-0.5 font-mono text-[10px]",
+                      "inline-flex items-center gap-0.5 font-data text-[10px] font-semibold",
                       item.trend === "up" && "text-krishi-danger",
                       item.trend === "down" && "text-krishi-leaf",
                       item.trend === "flat" && "text-krishi-ink/40"

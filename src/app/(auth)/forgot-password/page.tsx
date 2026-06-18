@@ -2,19 +2,15 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, Phone } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { AuthLogo } from "@/components/auth/AuthSplitLayout";
+import { AuthCard } from "@/components/auth/AuthCard";
+import { AuthFormHeader } from "@/components/auth/AuthFormHeader";
+import { AuthInputField } from "@/components/auth/AuthInputField";
+import { AuthSplitLayout } from "@/components/auth/AuthSplitLayout";
 import { AuthSubmitButton } from "@/components/auth/GoogleAuthButton";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import {
   Form,
   FormControl,
@@ -23,7 +19,6 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
 import {
   createForgotPasswordSchema,
   type ForgotPasswordFormValues,
@@ -62,17 +57,13 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md">
-        <div className="flex justify-center">
-          <AuthLogo />
-        </div>
-
-        <Card className="mt-6">
+    <AuthSplitLayout variant="forgot">
+      <div className="mx-auto w-full max-w-md">
+        <AuthCard>
           {submitted ? (
-            <CardContent className="pt-8 pb-8 text-center">
-              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-krishi-sprout/20 text-krishi-leaf">
-                <CheckCircle2 className="h-8 w-8" />
+            <div className="py-4 text-center">
+              <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-krishi-sprout/20 text-krishi-leaf">
+                <CheckCircle2 className="h-9 w-9" />
               </div>
               <h2 className="text-xl font-semibold text-krishi-ink dark:text-krishi-dark-text">
                 {t("auth.resetSuccessTitle")}
@@ -82,61 +73,62 @@ export default function ForgotPasswordPage() {
               </p>
               <Link
                 href="/login"
-                className="mt-6 inline-block text-sm font-medium text-krishi-leaf hover:underline"
+                className="mt-6 inline-block text-sm font-semibold text-krishi-leaf underline-offset-4 hover:underline"
               >
                 {t("auth.loginLink")}
               </Link>
-            </CardContent>
+            </div>
           ) : (
             <>
-              <CardHeader>
-                <CardTitle>{t("auth.forgotHeading")}</CardTitle>
-                <CardDescription>{t("auth.forgotSubtitle")}</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Form {...form}>
-                  <form
-                    onSubmit={form.handleSubmit(onSubmit)}
-                    className="space-y-5"
-                  >
-                    <FormField
-                      control={form.control}
-                      name="identifier"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>{t("auth.identifier")}</FormLabel>
-                          <FormControl>
-                            <Input
-                              placeholder="01XXXXXXXXX"
-                              autoComplete="username"
-                              {...field}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+              <AuthFormHeader
+                title={t("auth.forgotHeading")}
+                subtitle={t("auth.forgotSubtitle")}
+              />
 
-                    <AuthSubmitButton
-                      loading={loading}
-                      label={t("auth.sendResetLink")}
-                    />
-                  </form>
-                </Form>
+              <Form {...form}>
+                <form
+                  onSubmit={form.handleSubmit(onSubmit)}
+                  className="mt-6 space-y-5"
+                >
+                  <FormField
+                    control={form.control}
+                    name="identifier"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t("auth.identifier")}</FormLabel>
+                        <FormControl>
+                          <AuthInputField
+                            icon={Phone}
+                            placeholder="01XXXXXXXXX"
+                            autoComplete="username"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-                <p className="mt-6 text-center text-sm text-krishi-ink/70 dark:text-krishi-dark-text/70">
-                  <Link
-                    href="/login"
-                    className="font-medium text-krishi-leaf hover:underline"
-                  >
-                    {t("auth.loginLink")}
-                  </Link>
-                </p>
-              </CardContent>
+                  <AuthSubmitButton
+                    loading={loading}
+                    label={t("auth.sendResetLink")}
+                    loadingLabel={t("auth.sendingReset")}
+                  />
+                </form>
+              </Form>
+
+              <p className="mt-6 text-center text-sm text-krishi-ink/70 dark:text-krishi-dark-text/70">
+                <Link
+                  href="/login"
+                  className="font-semibold text-krishi-leaf underline-offset-4 hover:underline"
+                >
+                  {t("auth.backToLogin")}
+                </Link>
+              </p>
             </>
           )}
-        </Card>
+        </AuthCard>
       </div>
-    </div>
+    </AuthSplitLayout>
   );
 }

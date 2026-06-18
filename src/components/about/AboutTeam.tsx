@@ -3,52 +3,50 @@
 import Image from "next/image";
 import { aboutTeam } from "@/components/about/about-data";
 import { ScrollReveal } from "@/components/landing/ScrollReveal";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { LandingSectionHeader } from "@/components/landing/LandingSectionHeader";
 import { useLanguage } from "@/hooks/useLanguage";
 
 export function AboutTeam() {
   const { t } = useLanguage();
 
   return (
-    <section className="border-t border-krishi-mist bg-krishi-mist/20 px-4 py-16 dark:border-krishi-dark-border dark:bg-krishi-dark-surface/20 sm:px-6 sm:py-24">
-      <div className="mx-auto max-w-6xl">
-        <ScrollReveal className="mx-auto mb-12 max-w-2xl text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-krishi-canopy dark:text-krishi-dark-text">
-            {t("aboutPage.teamTitle")}
-          </h2>
-          <p className="mt-4 text-lg text-krishi-ink/70 dark:text-krishi-dark-text/70">
-            {t("aboutPage.teamSubtitle")}
-          </p>
+    <section className="border-t border-krishi-mist/80 bg-krishi-mist/15 px-4 py-16 dark:border-krishi-dark-border dark:bg-krishi-dark-surface/20 sm:px-6 sm:py-24">
+      <div className="mx-auto max-w-7xl">
+        <ScrollReveal className="mb-12">
+          <LandingSectionHeader
+            badge={t("aboutPage.teamBadge")}
+            title={t("aboutPage.teamTitle")}
+            subtitle={t("aboutPage.teamSubtitle")}
+          />
         </ScrollReveal>
 
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
           {aboutTeam.map(({ nameKey, roleKey, image, initials }, i) => (
             <ScrollReveal key={nameKey} delay={i * 60}>
-              <article className="overflow-hidden rounded-xl border border-krishi-mist bg-white dark:border-krishi-dark-border dark:bg-krishi-dark-surface">
-                <div className="relative aspect-square">
+              <article className="group overflow-hidden rounded-2xl border border-krishi-mist/80 bg-white transition-all hover:-translate-y-0.5 hover:shadow-lg dark:border-krishi-dark-border dark:bg-krishi-dark-surface">
+                <div className="relative aspect-[4/5] overflow-hidden sm:aspect-square">
                   <Image
                     src={image}
                     alt={t(nameKey)}
                     fill
-                    className="object-cover"
+                    className="object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                     sizes="(max-width: 640px) 100vw, 25vw"
+                  />
+                  <div
+                    aria-hidden
+                    className="absolute inset-0 bg-linear-to-t from-krishi-canopy/50 via-transparent to-transparent opacity-0 transition-opacity group-hover:opacity-100"
                   />
                 </div>
                 <div className="p-5">
-                  <div className="flex items-center gap-3">
-                    <Avatar className="h-10 w-10">
-                      <AvatarImage src={image} alt="" />
-                      <AvatarFallback>{initials}</AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <h3 className="font-semibold text-krishi-ink dark:text-krishi-dark-text">
-                        {t(nameKey)}
-                      </h3>
-                      <p className="text-sm text-krishi-ink/60 dark:text-krishi-dark-text/60">
-                        {t(roleKey)}
-                      </p>
-                    </div>
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-krishi-canopy text-xs font-bold text-white dark:bg-krishi-leaf dark:text-krishi-dark-bg">
+                    {initials}
                   </div>
+                  <h3 className="mt-3 font-bold text-krishi-ink dark:text-krishi-dark-text">
+                    {t(nameKey)}
+                  </h3>
+                  <p className="mt-1 text-sm font-medium text-krishi-leaf dark:text-krishi-sprout">
+                    {t(roleKey)}
+                  </p>
                 </div>
               </article>
             </ScrollReveal>

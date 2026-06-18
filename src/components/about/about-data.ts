@@ -1,10 +1,56 @@
 import type { TranslationKey } from "@/lib/translations";
-import { Accessibility, HeartHandshake, Shield, Sprout, type LucideIcon } from "lucide-react";
+import {
+  Accessibility,
+  HeartHandshake,
+  Shield,
+  Sprout,
+  Target,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 
-export const aboutStats: { valueKey: TranslationKey; labelKey: TranslationKey }[] = [
-  { valueKey: "aboutPage.statFarmersValue", labelKey: "aboutPage.statFarmersLabel" },
-  { valueKey: "aboutPage.statFarmsValue", labelKey: "aboutPage.statFarmsLabel" },
-  { valueKey: "aboutPage.statDetectionsValue", labelKey: "aboutPage.statDetectionsLabel" },
+export const aboutStats: {
+  icon: LucideIcon;
+  valueKey: TranslationKey;
+  labelKey: TranslationKey;
+}[] = [
+  {
+    icon: Users,
+    valueKey: "aboutPage.statFarmersValue",
+    labelKey: "aboutPage.statFarmersLabel",
+  },
+  {
+    icon: Sprout,
+    valueKey: "aboutPage.statFarmsValue",
+    labelKey: "aboutPage.statFarmsLabel",
+  },
+  {
+    icon: Target,
+    valueKey: "aboutPage.statDetectionsValue",
+    labelKey: "aboutPage.statDetectionsLabel",
+  },
+];
+
+export const aboutMilestones: {
+  yearKey: TranslationKey;
+  titleKey: TranslationKey;
+  descKey: TranslationKey;
+}[] = [
+  {
+    yearKey: "aboutPage.milestone1Year",
+    titleKey: "aboutPage.milestone1Title",
+    descKey: "aboutPage.milestone1Desc",
+  },
+  {
+    yearKey: "aboutPage.milestone2Year",
+    titleKey: "aboutPage.milestone2Title",
+    descKey: "aboutPage.milestone2Desc",
+  },
+  {
+    yearKey: "aboutPage.milestone3Year",
+    titleKey: "aboutPage.milestone3Title",
+    descKey: "aboutPage.milestone3Desc",
+  },
 ];
 
 export const aboutValues: {
@@ -68,4 +114,10 @@ export const aboutTeam: {
       "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400&q=80",
     initials: "SH",
   },
+];
+
+export const aboutTrustPills: TranslationKey[] = [
+  "aboutPage.trustPill1",
+  "aboutPage.trustPill2",
+  "aboutPage.trustPill3",
 ];

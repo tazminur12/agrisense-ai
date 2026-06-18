@@ -2,6 +2,7 @@
 
 import { aboutValues } from "@/components/about/about-data";
 import { ScrollReveal } from "@/components/landing/ScrollReveal";
+import { LandingSectionHeader } from "@/components/landing/LandingSectionHeader";
 import { useLanguage } from "@/hooks/useLanguage";
 
 export function AboutValues() {
@@ -9,28 +10,27 @@ export function AboutValues() {
 
   return (
     <section className="px-4 py-16 sm:px-6 sm:py-24">
-      <div className="mx-auto max-w-6xl">
-        <ScrollReveal className="mx-auto mb-12 max-w-2xl text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-krishi-canopy dark:text-krishi-dark-text">
-            {t("aboutPage.valuesTitle")}
-          </h2>
-          <p className="mt-4 text-lg text-krishi-ink/70 dark:text-krishi-dark-text/70">
-            {t("aboutPage.valuesSubtitle")}
-          </p>
+      <div className="mx-auto max-w-7xl">
+        <ScrollReveal className="mb-12">
+          <LandingSectionHeader
+            badge={t("aboutPage.valuesBadge")}
+            title={t("aboutPage.valuesTitle")}
+            subtitle={t("aboutPage.valuesSubtitle")}
+          />
         </ScrollReveal>
 
-        <div className="grid gap-6 sm:grid-cols-2">
+        <div className="grid gap-5 sm:grid-cols-2 lg:gap-6">
           {aboutValues.map(({ icon: Icon, titleKey, descKey }, i) => (
             <ScrollReveal key={titleKey} delay={i * 70}>
-              <div className="flex gap-4 rounded-xl border border-krishi-mist bg-krishi-rice/50 p-6 dark:border-krishi-dark-border dark:bg-krishi-dark-surface">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-krishi-mist/80 text-krishi-canopy dark:bg-krishi-dark-border dark:text-krishi-sprout">
+              <div className="group flex h-full gap-4 rounded-2xl border border-krishi-mist/80 bg-white p-6 transition-all hover:-translate-y-0.5 hover:shadow-lg dark:border-krishi-dark-border dark:bg-krishi-dark-surface sm:p-7">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-krishi-canopy/10 via-krishi-leaf/15 to-krishi-sprout/10 text-krishi-canopy transition-transform group-hover:scale-105 dark:text-krishi-sprout">
                   <Icon className="h-6 w-6" aria-hidden />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-krishi-ink dark:text-krishi-dark-text">
+                  <h3 className="text-lg font-bold text-krishi-ink dark:text-krishi-dark-text">
                     {t(titleKey)}
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-krishi-ink/65 dark:text-krishi-dark-text/65">
+                  <p className="mt-2 text-sm leading-relaxed text-krishi-ink/65 dark:text-krishi-dark-text/65 sm:text-base">
                     {t(descKey)}
                   </p>
                 </div>

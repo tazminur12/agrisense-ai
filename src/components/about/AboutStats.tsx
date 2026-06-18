@@ -8,18 +8,30 @@ export function AboutStats() {
   const { t } = useLanguage();
 
   return (
-    <section className="bg-krishi-canopy px-4 py-14 text-white dark:bg-[#0a1510] sm:px-6 sm:py-16">
-      <div className="mx-auto grid max-w-6xl gap-10 sm:grid-cols-3">
-        {aboutStats.map(({ valueKey, labelKey }, i) => (
-          <ScrollReveal key={labelKey} delay={i * 80} className="text-center">
-            <p className="font-mono text-4xl font-bold text-krishi-sun sm:text-5xl">
-              {t(valueKey)}
-            </p>
-            <p className="mt-2 text-sm font-medium text-white/80 sm:text-base">
-              {t(labelKey)}
-            </p>
-          </ScrollReveal>
-        ))}
+    <section className="px-4 pb-4 sm:px-6">
+      <div className="mx-auto max-w-7xl">
+        <ScrollReveal>
+          <div className="grid gap-4 rounded-2xl border border-krishi-mist/80 bg-linear-to-r from-krishi-canopy/[0.04] via-white/80 to-krishi-leaf/[0.06] p-5 shadow-sm backdrop-blur-sm sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-krishi-mist/80 sm:p-0 dark:border-krishi-dark-border dark:from-krishi-canopy/10 dark:via-krishi-dark-surface/60 dark:to-krishi-leaf/8 dark:sm:divide-krishi-dark-border">
+            {aboutStats.map(({ icon: Icon, valueKey, labelKey }) => (
+              <div
+                key={labelKey}
+                className="flex items-center gap-4 px-2 sm:justify-center sm:px-8 sm:py-7"
+              >
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-krishi-canopy/10 via-krishi-leaf/15 to-krishi-sprout/10 text-krishi-canopy dark:text-krishi-sprout">
+                  <Icon className="h-5 w-5" />
+                </div>
+                <div className="min-w-0 text-left sm:text-center">
+                  <p className="font-data text-3xl font-bold tracking-tight text-krishi-canopy dark:text-krishi-sprout">
+                    {t(valueKey)}
+                  </p>
+                  <p className="text-sm font-medium text-krishi-ink/60 dark:text-krishi-dark-text/60">
+                    {t(labelKey)}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </ScrollReveal>
       </div>
     </section>
   );

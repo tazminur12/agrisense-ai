@@ -23,7 +23,7 @@ export function BlogPagination({ page, totalPages, onPageChange }: BlogPaginatio
     >
       <Button
         variant="outline"
-        size="sm"
+        className="h-11 gap-2"
         onClick={() => onPageChange(page - 1)}
         disabled={page <= 1}
         aria-label={t("blogPage.prevPage")}
@@ -32,7 +32,7 @@ export function BlogPagination({ page, totalPages, onPageChange }: BlogPaginatio
         {t("blogPage.prev")}
       </Button>
 
-      <p className="text-sm text-krishi-ink/65 dark:text-krishi-dark-text/65">
+      <p className="font-data text-sm font-medium text-krishi-ink/65 dark:text-krishi-dark-text/65">
         {t("blogPage.pageOf")
           .replace("{page}", formatNumber(page, lang))
           .replace("{total}", formatNumber(totalPages, lang))}
@@ -40,7 +40,7 @@ export function BlogPagination({ page, totalPages, onPageChange }: BlogPaginatio
 
       <Button
         variant="outline"
-        size="sm"
+        className="h-11 gap-2"
         onClick={() => onPageChange(page + 1)}
         disabled={page >= totalPages}
         aria-label={t("blogPage.nextPage")}

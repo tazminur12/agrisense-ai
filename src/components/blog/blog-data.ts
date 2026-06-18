@@ -1,3 +1,6 @@
+import type { TranslationKey } from "@/lib/translations";
+import { BookOpen, Cpu, Trophy, type LucideIcon } from "lucide-react";
+
 export type BlogCategory = "farming-tips" | "technology" | "success-stories";
 
 export interface BlogAuthor {
@@ -249,3 +252,21 @@ export const blogCategoryOrder: BlogCategory[] = [
   "technology",
   "success-stories",
 ];
+
+export const blogCategoryMeta: Record<
+  BlogCategory,
+  { labelKey: TranslationKey; icon: LucideIcon }
+> = {
+  "farming-tips": {
+    labelKey: "blogPage.categoryFarmingTips",
+    icon: BookOpen,
+  },
+  technology: {
+    labelKey: "blogPage.categoryTechnology",
+    icon: Cpu,
+  },
+  "success-stories": {
+    labelKey: "blogPage.categorySuccessStories",
+    icon: Trophy,
+  },
+};

@@ -1,23 +1,33 @@
 "use client";
 
 import { forwardRef, useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Lock } from "lucide-react";
 import { Input, type InputProps } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/hooks/useLanguage";
 
-export const PasswordInput = forwardRef<HTMLInputElement, InputProps>(
-  ({ className, ...props }, ref) => {
+interface PasswordInputProps extends InputProps {
+  withIcon?: boolean;
+}
+
+export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
+  ({ className, withIcon = false, ...props }, ref) => {
     const { t } = useLanguage();
     const [visible, setVisible] = useState(false);
 
     return (
       <div className="relative">
+        {withIcon ? (
+          <Lock
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-krishi-ink/40 dark:text-krishi-dark-text/40"
+            aria-hidden
+          />
+        ) : null}
         <Input
           ref={ref}
           type={visible ? "text" : "password"}
-          className={cn("pr-11", className)}
+          className={cn(withIcon && "pl-10", "pr-11", className)}
           {...props}
         />
         <Button

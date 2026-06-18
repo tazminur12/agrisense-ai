@@ -39,7 +39,7 @@ export function GoogleAuthButton({ onClick, disabled }: GoogleAuthButtonProps) {
     <Button
       type="button"
       variant="outline"
-      className="w-full"
+      className="h-11 w-full gap-2.5 border-krishi-mist bg-white/60 text-krishi-ink hover:bg-krishi-mist/40 dark:border-krishi-dark-border dark:bg-krishi-dark-surface/60 dark:text-krishi-dark-text dark:hover:bg-krishi-dark-border/40"
       onClick={onClick}
       disabled={disabled}
     >
@@ -52,15 +52,20 @@ export function GoogleAuthButton({ onClick, disabled }: GoogleAuthButtonProps) {
 interface SubmitButtonProps {
   loading: boolean;
   label: string;
+  loadingLabel?: string;
 }
 
-export function AuthSubmitButton({ loading, label }: SubmitButtonProps) {
+export function AuthSubmitButton({ loading, label, loadingLabel }: SubmitButtonProps) {
   const { t } = useLanguage();
 
   return (
-    <Button type="submit" className="w-full" disabled={loading}>
+    <Button
+      type="submit"
+      className="h-11 w-full gap-2 bg-krishi-canopy text-white shadow-sm hover:bg-krishi-leaf dark:bg-krishi-leaf dark:hover:bg-krishi-sprout dark:hover:text-krishi-ink"
+      disabled={loading}
+    >
       {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-      {loading ? t("common.loading") : label}
+      {loading ? (loadingLabel ?? t("common.loading")) : label}
     </Button>
   );
 }
