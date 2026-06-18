@@ -1,12 +1,7 @@
 "use client";
 
-import { PageShell } from "@/components/shared/PageShell";
+import { AiAssistantChat } from "@/components/ai-assistant/AiAssistantChat";
 
 export default function AiAssistantPage() {
-  return (
-    <PageShell
-      titleKey="pages.aiAssistant"
-      descriptionKey="pages.aiAssistantDesc"
-    />
-  );
+  return <AiAssistantChat />;
 }
