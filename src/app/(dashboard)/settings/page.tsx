@@ -1,9 +1,7 @@
 "use client";
 
-import { PageShell } from "@/components/shared/PageShell";
+import { SettingsPageContent } from "@/components/settings/SettingsPageContent";
 
 export default function SettingsPage() {
-  return (
-    <PageShell titleKey="pages.settings" descriptionKey="pages.settingsDesc" />
-  );
+  return <SettingsPageContent />;
 }

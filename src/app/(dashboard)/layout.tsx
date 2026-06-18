@@ -1,5 +1,6 @@
 import { Navbar } from "@/components/layout/Navbar";
 import { Sidebar } from "@/components/layout/Sidebar";
+import { NotificationsProvider } from "@/context/NotificationsContext";
 
 export default function DashboardLayout({
   children,
@@ -7,6 +8,7 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
+    <NotificationsProvider>
     <div className="flex min-h-screen bg-krishi-rice dark:bg-krishi-dark-bg">
       <div className="hidden md:block">
         <Sidebar className="fixed inset-y-0 left-0 z-30" />
@@ -19,5 +21,6 @@ export default function DashboardLayout({
         </main>
       </div>
     </div>
+    </NotificationsProvider>
   );
 }

@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/table";
 import { WorkerFormDialog } from "@/components/farms/WorkerFormDialog";
 import { EmptyTabState } from "@/components/farms/EmptyTabState";
+import { FarmSectionHeader } from "@/components/farms/FarmSectionHeader";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useFarms } from "@/context/FarmsContext";
 import type { Farm } from "@/components/farms/farms-data";
@@ -63,12 +64,16 @@ export function FarmWorkersTab({ farm }: FarmWorkersTabProps) {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-end">
-        <Button size="lg" onClick={() => setDialogOpen(true)}>
-          <Plus className="h-5 w-5" />
-          {t("farms.addWorker")}
-        </Button>
-      </div>
+      <FarmSectionHeader
+        title={t("farms.tabWorkers")}
+        description={t("farms.workersDesc")}
+        action={
+          <Button size="lg" onClick={() => setDialogOpen(true)}>
+            <Plus className="h-5 w-5" />
+            {t("farms.addWorker")}
+          </Button>
+        }
+      />
 
       {farm.workers.length === 0 ? (
         <EmptyTabState title={t("farms.noWorkers")} />

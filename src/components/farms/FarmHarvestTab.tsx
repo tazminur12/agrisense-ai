@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/table";
 import { HarvestFormDialog } from "@/components/farms/HarvestFormDialog";
 import { EmptyTabState } from "@/components/farms/EmptyTabState";
+import { FarmSectionHeader } from "@/components/farms/FarmSectionHeader";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useFarms } from "@/context/FarmsContext";
 import type { Farm } from "@/components/farms/farms-data";
@@ -60,8 +61,18 @@ export function FarmHarvestTab({ farm }: FarmHarvestTabProps) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <Card className="sm:min-w-[200px]">
+      <FarmSectionHeader
+        title={t("farms.tabHarvest")}
+        description={t("farms.harvestDesc")}
+        action={
+          <Button size="lg" onClick={() => setDialogOpen(true)}>
+            <Plus className="h-5 w-5" />
+            {t("farms.addHarvest")}
+          </Button>
+        }
+      />
+
+      <Card className="sm:max-w-xs">
           <CardContent className="p-4">
             <p className="text-xs text-krishi-ink/60 dark:text-krishi-dark-text/60">
               {t("farms.totalYieldSeason")}
@@ -70,12 +81,7 @@ export function FarmHarvestTab({ farm }: FarmHarvestTabProps) {
               {formatNumber(totalRecords, lang)} {t("farms.harvestRecords")}
             </p>
           </CardContent>
-        </Card>
-        <Button size="lg" onClick={() => setDialogOpen(true)}>
-          <Plus className="h-5 w-5" />
-          {t("farms.addHarvest")}
-        </Button>
-      </div>
+      </Card>
 
       {farm.harvests.length === 0 ? (
         <EmptyTabState title={t("farms.noHarvest")} />

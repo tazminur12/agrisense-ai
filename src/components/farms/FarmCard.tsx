@@ -51,6 +51,9 @@ export function FarmCard({ farm }: FarmCardProps) {
           <p className="mt-2 font-mono text-sm font-medium text-krishi-canopy dark:text-krishi-sprout">
             {formatLandSize(farm.landSize, farm.landUnit, lang, t)}
           </p>
+          <p className="mt-2 text-xs font-medium text-krishi-leaf group-hover:underline">
+            {t("farms.manageFarm")} →
+          </p>
         </CardContent>
       </Card>
     </Link>

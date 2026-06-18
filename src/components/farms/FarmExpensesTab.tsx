@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/table";
 import { ExpenseFormDialog } from "@/components/farms/ExpenseFormDialog";
 import { EmptyTabState } from "@/components/farms/EmptyTabState";
+import { FarmSectionHeader } from "@/components/farms/FarmSectionHeader";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useFarms } from "@/context/FarmsContext";
 import type { Farm } from "@/components/farms/farms-data";
@@ -77,8 +78,18 @@ export function FarmExpensesTab({ farm }: FarmExpensesTabProps) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="grid gap-3 sm:grid-cols-2">
+      <FarmSectionHeader
+        title={t("farms.tabExpenses")}
+        description={t("farms.expensesDesc")}
+        action={
+          <Button size="lg" onClick={() => setDialogOpen(true)}>
+            <Plus className="h-5 w-5" />
+            {t("farms.addExpense")}
+          </Button>
+        }
+      />
+
+      <div className="grid gap-3 sm:grid-cols-2">
           <Card>
             <CardContent className="p-4">
               <p className="text-xs text-krishi-ink/60 dark:text-krishi-dark-text/60">
@@ -100,11 +111,6 @@ export function FarmExpensesTab({ farm }: FarmExpensesTabProps) {
             </CardContent>
           </Card>
         </div>
-        <Button size="lg" onClick={() => setDialogOpen(true)}>
-          <Plus className="h-5 w-5" />
-          {t("farms.addExpense")}
-        </Button>
-      </div>
 
       {farm.expenses.length === 0 ? (
         <EmptyTabState title={t("farms.noExpenses")} />

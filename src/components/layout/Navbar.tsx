@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Menu, Leaf } from "lucide-react";
 import { useState } from "react";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -54,6 +55,7 @@ export function Navbar() {
       </div>
 
       <div className="flex items-center gap-1 sm:gap-2">
+        <NotificationBell />
         <LanguageToggle />
         <ThemeToggle />
 

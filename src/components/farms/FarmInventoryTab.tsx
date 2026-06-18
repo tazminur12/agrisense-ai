@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/table";
 import { InventoryFormDialog } from "@/components/farms/InventoryFormDialog";
 import { EmptyTabState } from "@/components/farms/EmptyTabState";
+import { FarmSectionHeader } from "@/components/farms/FarmSectionHeader";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useFarms } from "@/context/FarmsContext";
 import type { Farm } from "@/components/farms/farms-data";
@@ -46,12 +47,16 @@ export function FarmInventoryTab({ farm }: FarmInventoryTabProps) {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-end">
-        <Button size="lg" onClick={() => setDialogOpen(true)}>
-          <Plus className="h-5 w-5" />
-          {t("farms.addItem")}
-        </Button>
-      </div>
+      <FarmSectionHeader
+        title={t("farms.tabInventory")}
+        description={t("farms.inventoryDesc")}
+        action={
+          <Button size="lg" onClick={() => setDialogOpen(true)}>
+            <Plus className="h-5 w-5" />
+            {t("farms.addItem")}
+          </Button>
+        }
+      />
 
       {farm.inventory.length === 0 ? (
         <EmptyTabState title={t("farms.noInventory")} />

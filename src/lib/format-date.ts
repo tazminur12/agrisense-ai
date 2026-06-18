@@ -66,6 +66,19 @@ export function formatShortDate(date: Date | string, lang: Language): string {
   return `${EN_MONTHS[month].slice(0, 3)} ${day}`;
 }
 
+export function formatLogTimestamp(date: Date | string, lang: Language): string {
+  const parsed = typeof date === "string" ? new Date(date) : date;
+  const datePart = formatShortDate(parsed, lang);
+  const hours = parsed.getHours();
+  const minutes = parsed.getMinutes().toString().padStart(2, "0");
+  const time =
+    lang === "bn"
+      ? `${toBanglaDigits(hours)}:${toBanglaDigits(minutes)}`
+      : `${hours}:${minutes}`;
+
+  return `${datePart}, ${time}`;
+}
+
 export function formatNumber(value: number, lang: Language): string {
   if (lang === "bn") {
     return toBanglaDigits(value);
