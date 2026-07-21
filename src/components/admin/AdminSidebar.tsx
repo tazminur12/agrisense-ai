@@ -10,10 +10,14 @@ import {
   Bot,
   CreditCard,
   LifeBuoy,
-  FileText,
   ScrollText,
   Settings,
   Shield,
+  Tag,
+  Wheat,
+  Newspaper,
+  Star,
+  KeyRound,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -27,12 +31,16 @@ const NAV_ITEMS: {
 }[] = [
   { href: "/admin", labelKey: "admin.navOverview", icon: LayoutDashboard, exact: true },
   { href: "/admin/users", labelKey: "admin.navUsers", icon: Users },
+  { href: "/admin/roles", labelKey: "admin.navRoles", icon: KeyRound },
   { href: "/admin/farms", labelKey: "admin.navFarms", icon: Sprout },
   { href: "/admin/marketplace", labelKey: "admin.navMarketplace", icon: Store },
   { href: "/admin/ai-performance", labelKey: "admin.navAi", icon: Bot },
   { href: "/admin/billing", labelKey: "admin.navBilling", icon: CreditCard },
+  { href: "/admin/promo-codes", labelKey: "admin.navPromoCodes", icon: Tag },
   { href: "/admin/support", labelKey: "admin.navSupport", icon: LifeBuoy },
-  { href: "/admin/content", labelKey: "admin.navContent", icon: FileText },
+  { href: "/admin/market-prices", labelKey: "admin.navMarketPrices", icon: Wheat },
+  { href: "/admin/blog", labelKey: "admin.navBlog", icon: Newspaper },
+  { href: "/admin/reviews", labelKey: "admin.navReviews", icon: Star },
   { href: "/admin/logs", labelKey: "admin.navLogs", icon: ScrollText },
   { href: "/admin/settings", labelKey: "admin.navSettings", icon: Settings },
 ];

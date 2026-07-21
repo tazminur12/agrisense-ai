@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Plus, Sprout } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { FarmCard } from "@/components/farms/FarmCard";
 import { FarmFormDialog } from "@/components/farms/FarmFormDialog";
 import { EmptyTabState } from "@/components/farms/EmptyTabState";
@@ -13,12 +14,23 @@ import { toast } from "sonner";
 
 export default function FarmsPage() {
   const { t } = useLanguage();
-  const { farms, addFarm } = useFarms();
+  const { farms, loading, addFarm } = useFarms();
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
 
-  const handleAdd = (values: FarmFormValues) => {
-    addFarm(values);
-    toast.success(t("farms.farmSaved"));
+  const handleAdd = async (values: FarmFormValues) => {
+    setSaving(true);
+    try {
+      const farm = await addFarm(values);
+      if (farm) {
+        toast.success(t("farms.farmSaved"));
+        setDialogOpen(false);
+      } else {
+        toast.error(t("auth.toastError"));
+      }
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -43,7 +55,13 @@ export default function FarmsPage() {
         </Button>
       </header>
 
-      {farms.length === 0 ? (
+      {loading ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 3 }).map((_, index) => (
+            <Skeleton key={index} className="h-48 rounded-2xl" />
+          ))}
+        </div>
+      ) : farms.length === 0 ? (
         <EmptyTabState
           title={t("farms.noFarms")}
           description={t("farms.noFarmsDesc")}
@@ -61,6 +79,7 @@ export default function FarmsPage() {
         onOpenChange={setDialogOpen}
         onSubmit={handleAdd}
         mode="add"
+        loading={saving}
       />
     </div>
   );

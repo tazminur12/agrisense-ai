@@ -21,8 +21,12 @@ export function TestimonialsSection() {
   const { t } = useLanguage();
 
   return (
-    <section className="px-4 py-16 sm:px-6 sm:py-20">
-      <div className="mx-auto max-w-7xl">
+    <section className="relative overflow-hidden px-4 py-16 sm:px-6 sm:py-20">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_100%,rgba(27,77,62,0.06)_0%,transparent_55%)] dark:bg-[radial-gradient(ellipse_at_50%_100%,rgba(63,140,95,0.1)_0%,transparent_55%)]"
+      />
+      <div className="relative mx-auto max-w-7xl">
         <ScrollReveal className="mb-12">
           <LandingSectionHeader
             badge={t("landing.testimonialsBadge")}
@@ -32,7 +36,7 @@ export function TestimonialsSection() {
         </ScrollReveal>
 
         <ScrollReveal className="mb-10 flex justify-center">
-          <div className="inline-flex items-center gap-3 rounded-full border border-krishi-mist bg-white px-5 py-2.5 shadow-sm dark:border-krishi-dark-border dark:bg-krishi-dark-surface">
+          <div className="inline-flex items-center gap-3 rounded-full border border-krishi-mist bg-white px-5 py-2.5 shadow-md dark:border-krishi-dark-border dark:bg-krishi-dark-surface">
             <StarRating />
             <span className="font-data text-lg font-bold text-krishi-canopy dark:text-krishi-sprout">
               {t("landing.ratingValue")}
@@ -47,7 +51,7 @@ export function TestimonialsSection() {
           {testimonialItems.map(
             ({ quoteKey, nameKey, locationKey, initials }, i) => (
               <ScrollReveal key={quoteKey} delay={i * 100}>
-                <blockquote className="relative flex h-full flex-col rounded-2xl border border-krishi-mist/80 bg-white p-6 shadow-sm transition-all hover:-translate-y-1 hover:shadow-md dark:border-krishi-dark-border dark:bg-krishi-dark-surface">
+                <blockquote className="relative flex h-full flex-col rounded-2xl border border-krishi-mist/80 bg-white p-6 shadow-sm transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-krishi-canopy/5 dark:border-krishi-dark-border dark:bg-krishi-dark-surface dark:hover:shadow-krishi-leaf/5">
                   <Quote
                     className="absolute right-5 top-5 h-8 w-8 text-krishi-leaf/15 dark:text-krishi-sprout/15"
                     aria-hidden

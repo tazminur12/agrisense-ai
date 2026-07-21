@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ImagePlus, X } from "lucide-react";
+import { ImagePlus, Loader2, X } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -49,18 +49,21 @@ const MAX_IMAGES = 4;
 interface AddListingDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (values: ListingFormValues, images: string[]) => void;
+  onSubmit: (values: ListingFormValues, images: File[]) => Promise<void> | void;
+  submitting?: boolean;
 }
 
 export function AddListingDialog({
   open,
   onOpenChange,
   onSubmit,
+  submitting = false,
 }: AddListingDialogProps) {
   const { t } = useLanguage();
   const schema = createListingSchema(t);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [images, setImages] = useState<string[]>([]);
+  const [imageFiles, setImageFiles] = useState<File[]>([]);
+  const [previews, setPreviews] = useState<string[]>([]);
 
   const form = useForm<ListingFormValues>({
     resolver: zodResolver(schema),
@@ -80,48 +83,67 @@ export function AddListingDialog({
   useEffect(() => {
     if (open) {
       form.reset();
-      setImages([]);
-    }
-    return () => {
-      images.forEach((url) => {
-        if (url.startsWith("blob:")) URL.revokeObjectURL(url);
+      setImageFiles([]);
+      setPreviews((prev) => {
+        prev.forEach((url) => URL.revokeObjectURL(url));
+        return [];
       });
-    };
+    }
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    return () => {
+      previews.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [previews]);
 
   const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []);
-    const remaining = MAX_IMAGES - images.length;
-    const toAdd = files.slice(0, remaining).map((f) => URL.createObjectURL(f));
-    setImages((prev) => [...prev, ...toAdd]);
+    const remaining = MAX_IMAGES - imageFiles.length;
+    const toAdd = files.slice(0, remaining);
+    if (toAdd.length === 0) return;
+
+    setImageFiles((prev) => [...prev, ...toAdd]);
+    setPreviews((prev) => [
+      ...prev,
+      ...toAdd.map((f) => URL.createObjectURL(f)),
+    ]);
     e.target.value = "";
   };
 
   const removeImage = (index: number) => {
-    setImages((prev) => {
+    setImageFiles((prev) => prev.filter((_, i) => i !== index));
+    setPreviews((prev) => {
       const url = prev[index];
-      if (url?.startsWith("blob:")) URL.revokeObjectURL(url);
+      if (url) URL.revokeObjectURL(url);
       return prev.filter((_, i) => i !== index);
     });
   };
 
-  const handleSubmit = (values: ListingFormValues) => {
-    onSubmit(values, images);
-    onOpenChange(false);
+  const handleSubmit = async (values: ListingFormValues) => {
+    await onSubmit(values, imageFiles);
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         closeLabel={t("common.cancel")}
-        className="max-h-[90vh] max-w-lg overflow-y-auto"
+        className="max-h-[90vh] max-w-lg overflow-y-auto border-krishi-mist/80 bg-krishi-rice dark:border-krishi-dark-border dark:bg-krishi-dark-surface"
       >
         <DialogHeader>
-          <DialogTitle>{t("marketplace.listNewProduct")}</DialogTitle>
+          <DialogTitle className="font-display-en text-xl tracking-tight">
+            {t("marketplace.listNewProduct")}
+          </DialogTitle>
+          <p className="text-sm text-krishi-ink/60 dark:text-krishi-dark-text/60">
+            {t("marketplace.publishHint")}
+          </p>
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
+          <form
+            onSubmit={form.handleSubmit(handleSubmit)}
+            className="space-y-4"
+          >
             <div className="grid gap-4 sm:grid-cols-2">
               <FormField
                 control={form.control}
@@ -130,7 +152,7 @@ export function AddListingDialog({
                   <FormItem>
                     <FormLabel>{t("marketplace.productNameBn")}</FormLabel>
                     <FormControl>
-                      <Input {...field} className="h-11" />
+                      <Input {...field} className="h-11" disabled={submitting} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -143,7 +165,7 @@ export function AddListingDialog({
                   <FormItem>
                     <FormLabel>{t("marketplace.productNameEn")}</FormLabel>
                     <FormControl>
-                      <Input {...field} className="h-11" />
+                      <Input {...field} className="h-11" disabled={submitting} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -157,7 +179,11 @@ export function AddListingDialog({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>{t("marketplace.category")}</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
+                  <Select
+                    onValueChange={field.onChange}
+                    value={field.value}
+                    disabled={submitting}
+                  >
                     <FormControl>
                       <SelectTrigger className="h-11">
                         <SelectValue />
@@ -187,7 +213,8 @@ export function AddListingDialog({
                       <Input
                         type="number"
                         min="0"
-                        className="h-11"
+                        className="h-11 font-mono"
+                        disabled={submitting}
                         {...field}
                         onChange={(e) => field.onChange(e.target.valueAsNumber)}
                       />
@@ -203,7 +230,7 @@ export function AddListingDialog({
                   <FormItem>
                     <FormLabel>{t("marketplace.unitBn")}</FormLabel>
                     <FormControl>
-                      <Input {...field} className="h-11" />
+                      <Input {...field} className="h-11" disabled={submitting} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -216,7 +243,7 @@ export function AddListingDialog({
                   <FormItem>
                     <FormLabel>{t("marketplace.unitEn")}</FormLabel>
                     <FormControl>
-                      <Input {...field} className="h-11" />
+                      <Input {...field} className="h-11" disabled={submitting} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -234,7 +261,8 @@ export function AddListingDialog({
                     <Input
                       type="number"
                       min="0"
-                      className="h-11"
+                      className="h-11 font-mono"
+                      disabled={submitting}
                       {...field}
                       onChange={(e) => field.onChange(e.target.valueAsNumber)}
                     />
@@ -251,7 +279,7 @@ export function AddListingDialog({
                 <FormItem>
                   <FormLabel>{t("marketplace.descriptionBn")}</FormLabel>
                   <FormControl>
-                    <Textarea {...field} rows={3} />
+                    <Textarea {...field} rows={3} disabled={submitting} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -265,7 +293,7 @@ export function AddListingDialog({
                 <FormItem>
                   <FormLabel>{t("marketplace.descriptionEn")}</FormLabel>
                   <FormControl>
-                    <Textarea {...field} rows={3} />
+                    <Textarea {...field} rows={3} disabled={submitting} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -275,27 +303,35 @@ export function AddListingDialog({
             <div className="space-y-2">
               <FormLabel>{t("marketplace.imageUpload")}</FormLabel>
               <div className="flex flex-wrap gap-2">
-                {images.map((src, i) => (
+                {previews.map((src, i) => (
                   <div
                     key={src}
-                    className="relative h-20 w-20 overflow-hidden rounded-lg border border-krishi-mist dark:border-krishi-dark-border"
+                    className="relative h-20 w-20 overflow-hidden rounded-xl border border-krishi-mist dark:border-krishi-dark-border"
                   >
-                    <Image src={src} alt="" fill className="object-cover" unoptimized />
+                    <Image
+                      src={src}
+                      alt=""
+                      fill
+                      className="object-cover"
+                      unoptimized
+                    />
                     <button
                       type="button"
                       onClick={() => removeImage(i)}
-                      className="absolute right-1 top-1 rounded-full bg-krishi-ink/60 p-0.5 text-white"
+                      disabled={submitting}
+                      className="absolute right-1 top-1 rounded-full bg-krishi-ink/70 p-0.5 text-white"
                       aria-label={t("marketplace.removeImage")}
                     >
                       <X className="h-3 w-3" />
                     </button>
                   </div>
                 ))}
-                {images.length < MAX_IMAGES && (
+                {previews.length < MAX_IMAGES && (
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="flex h-20 w-20 items-center justify-center rounded-lg border-2 border-dashed border-krishi-mist dark:border-krishi-dark-border"
+                    disabled={submitting}
+                    className="flex h-20 w-20 items-center justify-center rounded-xl border-2 border-dashed border-krishi-mist transition-colors hover:border-krishi-leaf/50 dark:border-krishi-dark-border"
                     aria-label={t("marketplace.uploadImage")}
                   >
                     <ImagePlus className="h-6 w-6 text-krishi-leaf" />
@@ -321,12 +357,20 @@ export function AddListingDialog({
                 type="button"
                 variant="secondary"
                 size="lg"
+                disabled={submitting}
                 onClick={() => onOpenChange(false)}
               >
                 {t("common.cancel")}
               </Button>
-              <Button type="submit" size="lg">
-                {t("marketplace.publish")}
+              <Button type="submit" size="lg" disabled={submitting}>
+                {submitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                    {t("common.loading")}
+                  </>
+                ) : (
+                  t("marketplace.publish")
+                )}
               </Button>
             </div>
           </form>

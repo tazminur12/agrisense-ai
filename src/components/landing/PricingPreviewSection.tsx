@@ -13,8 +13,12 @@ export function PricingPreviewSection() {
   const { t } = useLanguage();
 
   return (
-    <section className="bg-linear-to-b from-transparent via-krishi-mist/35 to-krishi-mist/35 px-4 py-16 dark:via-krishi-dark-surface/25 dark:to-krishi-dark-surface/25 sm:px-6 sm:py-20">
-      <div className="mx-auto max-w-7xl">
+    <section className="relative overflow-hidden bg-linear-to-b from-krishi-mist/35 via-krishi-mist/25 to-krishi-rice px-4 py-16 dark:from-krishi-dark-surface/30 dark:via-krishi-dark-surface/20 dark:to-krishi-dark-bg sm:px-6 sm:py-20">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[radial-gradient(ellipse_at_50%_0%,rgba(244,185,66,0.08)_0%,transparent_70%)]"
+      />
+      <div className="relative mx-auto max-w-7xl">
         <ScrollReveal className="mb-12">
           <LandingSectionHeader
             badge={t("landing.pricingBadge")}
@@ -41,24 +45,23 @@ export function PricingPreviewSection() {
               <ScrollReveal key={nameKey} delay={i * 100}>
                 <div
                   className={cn(
-                    "relative flex h-full flex-col rounded-2xl border bg-white p-6 transition-all hover:-translate-y-1 dark:bg-krishi-dark-surface",
+                    "relative flex h-full flex-col rounded-2xl border bg-white p-6 transition-all dark:bg-krishi-dark-surface",
                     highlighted
-                      ? "border-krishi-canopy shadow-xl shadow-krishi-canopy/10 ring-1 ring-krishi-canopy/20 dark:border-krishi-leaf dark:shadow-krishi-leaf/10 dark:ring-krishi-leaf/20"
-                      : "border-krishi-mist/80 hover:shadow-lg dark:border-krishi-dark-border"
+                      ? "z-10 scale-[1.02] border-krishi-canopy shadow-2xl shadow-krishi-canopy/15 ring-1 ring-krishi-canopy/20 dark:border-krishi-leaf dark:shadow-krishi-leaf/10 dark:ring-krishi-leaf/20 lg:-my-2 lg:py-8"
+                      : "border-krishi-mist/80 hover:-translate-y-1 hover:shadow-lg dark:border-krishi-dark-border"
                   )}
                 >
                   {highlighted ? (
-                    <div
-                      aria-hidden
-                      className="pointer-events-none absolute inset-x-0 top-0 h-24 rounded-t-2xl bg-linear-to-b from-krishi-canopy/8 to-transparent dark:from-krishi-leaf/10"
-                    />
+                    <>
+                      <div
+                        aria-hidden
+                        className="pointer-events-none absolute inset-x-0 top-0 h-28 rounded-t-2xl bg-linear-to-b from-krishi-canopy/10 to-transparent dark:from-krishi-leaf/10"
+                      />
+                      <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-linear-to-r from-krishi-canopy to-krishi-leaf px-3.5 py-1 text-xs font-semibold text-white shadow-md">
+                        {t("landing.mostPopular")}
+                      </span>
+                    </>
                   ) : null}
-
-                  {highlighted && (
-                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-linear-to-r from-krishi-canopy to-krishi-leaf px-3.5 py-1 text-xs font-semibold text-white shadow-sm">
-                      {t("landing.mostPopular")}
-                    </span>
-                  )}
 
                   <div className="relative">
                     <h3 className="text-lg font-semibold text-krishi-ink dark:text-krishi-dark-text">
@@ -98,8 +101,8 @@ export function PricingPreviewSection() {
 
                   <Button
                     className={cn(
-                      "relative mt-6 w-full",
-                      highlighted && "bg-krishi-canopy hover:bg-krishi-leaf"
+                      "relative mt-6 h-11 w-full",
+                      highlighted && "bg-krishi-canopy shadow-md hover:bg-krishi-leaf"
                     )}
                     variant={highlighted ? "default" : "outline"}
                     asChild
@@ -112,12 +115,20 @@ export function PricingPreviewSection() {
           )}
         </div>
 
-        <ScrollReveal className="mt-10 text-center">
+        <ScrollReveal className="mt-10 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
           <Link
             href="/pricing"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-krishi-leaf transition-colors hover:text-krishi-canopy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-krishi-leaf focus-visible:ring-offset-2 rounded-lg dark:text-krishi-sprout dark:hover:text-krishi-sprout/80"
+            className="inline-flex items-center gap-1.5 rounded-lg text-sm font-semibold text-krishi-leaf transition-colors hover:text-krishi-canopy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-krishi-leaf focus-visible:ring-offset-2 dark:text-krishi-sprout dark:hover:text-krishi-sprout/80"
           >
             {t("landing.comparePlans")}
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+          <span className="hidden text-krishi-ink/30 sm:inline dark:text-krishi-dark-text/30">·</span>
+          <Link
+            href="/roi-calculator"
+            className="inline-flex items-center gap-1.5 rounded-lg text-sm font-semibold text-krishi-leaf transition-colors hover:text-krishi-canopy dark:text-krishi-sprout"
+          >
+            {t("landing.pricingRoiLink")}
             <ArrowRight className="h-4 w-4" />
           </Link>
         </ScrollReveal>

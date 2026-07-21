@@ -1,135 +1,182 @@
 "use client";
 
-import { useState } from "react";
-import { Plus } from "lucide-react";
-import { toast } from "sonner";
-import { officerAnnouncements } from "@/components/officer/officer-data";
-import { OfficerPageHeader } from "@/components/officer/OfficerShared";
-import { Badge } from "@/components/ui/badge";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { Megaphone, Plus, Search } from "lucide-react";
+import { AnnouncementDetailPanel } from "@/components/officer/AnnouncementDetailPanel";
+import { AnnouncementListCard } from "@/components/officer/AnnouncementListCard";
+import {
+  loadOfficerAnnouncements,
+  mockOfficerProfile,
+  type OfficerAnnouncement,
+} from "@/components/officer/officer-data";
+import { OfficerPageHeader, OfficerStatCard } from "@/components/officer/OfficerShared";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { formatDisplayDate, formatNumber } from "@/lib/format-date";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { formatNumber } from "@/lib/format-date";
+import { cn } from "@/lib/utils";
 import { useLanguage } from "@/hooks/useLanguage";
+
+type AnnouncementFilter = "all" | "sent" | "scheduled" | "urgent";
 
 export function OfficerAnnouncementsPage() {
   const { t, lang } = useLanguage();
-  const [announcements, setAnnouncements] = useState(officerAnnouncements);
-  const [open, setOpen] = useState(false);
-  const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
-  const [audience, setAudience] = useState("all");
+  const [announcements, setAnnouncements] = useState<OfficerAnnouncement[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [filter, setFilter] = useState<AnnouncementFilter>("all");
+  const [search, setSearch] = useState("");
+  const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
 
-  function handleCreate() {
-    if (!title.trim() || !body.trim()) return;
-    const newAnn = {
-      id: `ann-${Date.now()}`,
-      titleBn: title,
-      titleEn: title,
-      bodyBn: body,
-      bodyEn: body,
-      audienceBn: audience === "all" ? "সমগ্র এলাকা" : audience,
-      audienceEn: audience === "all" ? "Entire region" : audience,
-      sentAt: new Date().toISOString(),
-      reachCount: 0,
-      scheduled: false,
-    };
-    setAnnouncements((prev) => [newAnn, ...prev]);
-    setOpen(false);
-    setTitle("");
-    setBody("");
-    toast.success(t("officer.announcementSent"));
+  useEffect(() => {
+    const loaded = loadOfficerAnnouncements();
+    setAnnouncements(loaded);
+    setSelectedId(loaded[0]?.id ?? null);
+  }, []);
+
+  const regionName = lang === "bn" ? mockOfficerProfile.regionBn : mockOfficerProfile.regionEn;
+
+  const stats = useMemo(() => {
+    const sent = announcements.filter((a) => !a.scheduled).length;
+    const scheduled = announcements.filter((a) => a.scheduled).length;
+    const urgent = announcements.filter((a) => a.priority === "urgent").length;
+    const totalReach = announcements.reduce((sum, a) => sum + a.reachCount, 0);
+    return { total: announcements.length, sent, scheduled, urgent, totalReach };
+  }, [announcements]);
+
+  const filtered = useMemo(() => {
+    const q = search.toLowerCase().trim();
+    return announcements.filter((ann) => {
+      if (filter === "sent" && ann.scheduled) return false;
+      if (filter === "scheduled" && !ann.scheduled) return false;
+      if (filter === "urgent" && ann.priority !== "urgent") return false;
+      if (!q) return true;
+      const title = lang === "bn" ? ann.titleBn : ann.titleEn;
+      const body = lang === "bn" ? ann.bodyBn : ann.bodyEn;
+      return title.toLowerCase().includes(q) || body.toLowerCase().includes(q);
+    });
+  }, [announcements, filter, search, lang]);
+
+  const selected = announcements.find((a) => a.id === selectedId) ?? null;
+
+  function selectAnnouncement(id: string) {
+    setSelectedId(id);
+    setMobileDetailOpen(true);
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <OfficerPageHeader
         title={t("officer.navAnnouncements")}
-        description={t("officer.announcementsDesc")}
+        description={t("officer.announcementsDescExtended").replace("{region}", regionName)}
         action={
-          <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-              <Button className="bg-krishi-soil hover:bg-krishi-soil/90">
-                <Plus className="h-4 w-4" />
-                {t("officer.createAnnouncement")}
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>{t("officer.createAnnouncement")}</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-4 pt-2">
-                <div className="space-y-2">
-                  <Label>{t("officer.annTitle")}</Label>
-                  <Input value={title} onChange={(e) => setTitle(e.target.value)} />
-                </div>
-                <div className="space-y-2">
-                  <Label>{t("officer.annBody")}</Label>
-                  <Textarea rows={4} value={body} onChange={(e) => setBody(e.target.value)} />
-                </div>
-                <div className="space-y-2">
-                  <Label>{t("officer.annAudience")}</Label>
-                  <Select value={audience} onValueChange={setAudience}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">{t("officer.audienceAll")}</SelectItem>
-                      <SelectItem value="barkhada">{t("officer.audienceVillage")}</SelectItem>
-                      <SelectItem value="rice">{t("officer.audienceCrop")}</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <Button className="w-full bg-krishi-soil" onClick={handleCreate}>
-                  {t("officer.sendAnnouncement")}
-                </Button>
-              </div>
-            </DialogContent>
-          </Dialog>
+          <Button className="h-11 gap-2 bg-krishi-soil shadow-md hover:bg-krishi-soil/90" asChild>
+            <Link href="/officer/announcements/create">
+              <Plus className="h-4 w-4" />
+              {t("officer.createAnnouncement")}
+            </Link>
+          </Button>
         }
       />
 
-      <div className="space-y-3">
-        {announcements.map((ann) => (
-          <article
-            key={ann.id}
-            className="rounded-xl border border-krishi-mist bg-white p-5 dark:border-krishi-dark-border dark:bg-krishi-dark-surface"
-          >
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <h2 className="font-semibold text-krishi-ink dark:text-krishi-dark-text">
-                {lang === "bn" ? ann.titleBn : ann.titleEn}
-              </h2>
-              {ann.scheduled && <Badge variant="warning">{t("officer.scheduled")}</Badge>}
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <OfficerStatCard
+          label={t("officer.announcementsStatTotal")}
+          value={formatNumber(stats.total, lang)}
+        />
+        <OfficerStatCard
+          label={t("officer.announcementsStatSent")}
+          value={formatNumber(stats.sent, lang)}
+        />
+        <OfficerStatCard
+          label={t("officer.announcementsStatScheduled")}
+          value={formatNumber(stats.scheduled, lang)}
+        />
+        <OfficerStatCard
+          label={t("officer.announcementsStatReach")}
+          value={formatNumber(stats.totalReach, lang)}
+          sub={t("officer.farmersReached")}
+        />
+      </div>
+
+      <div className="rounded-2xl border border-krishi-mist/80 bg-white p-4 shadow-sm dark:border-krishi-dark-border dark:bg-krishi-dark-surface sm:p-5">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <Tabs value={filter} onValueChange={(v) => setFilter(v as AnnouncementFilter)}>
+            <TabsList className="grid h-auto w-full grid-cols-2 sm:flex sm:w-auto">
+              <TabsTrigger value="all" className="min-h-10 px-4">
+                {t("officer.announcementsFilterAll")}
+              </TabsTrigger>
+              <TabsTrigger value="sent" className="min-h-10 px-4">
+                {t("officer.announcementsStatusSent")}
+              </TabsTrigger>
+              <TabsTrigger value="scheduled" className="min-h-10 px-4">
+                {t("officer.scheduled")}
+              </TabsTrigger>
+              <TabsTrigger value="urgent" className="min-h-10 px-4">
+                {t("officer.filterUrgent")}
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+          <div className="relative w-full lg:max-w-sm">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-krishi-ink/40" />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={t("officer.announcementsSearchPlaceholder")}
+              className="h-11 rounded-xl border-krishi-mist bg-krishi-rice/40 pl-10 dark:border-krishi-dark-border dark:bg-krishi-dark-bg/40"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="grid gap-5 lg:grid-cols-5">
+        <div
+          className={cn(
+            "space-y-3 lg:col-span-2",
+            mobileDetailOpen && selected ? "hidden lg:block" : "block"
+          )}
+        >
+          {filtered.length === 0 ? (
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-krishi-mist bg-krishi-rice/30 px-6 py-16 text-center dark:border-krishi-dark-border dark:bg-krishi-dark-bg/30">
+              <Megaphone className="h-10 w-10 text-krishi-soil/40 dark:text-krishi-sun/40" />
+              <p className="mt-4 text-sm font-semibold text-krishi-ink dark:text-krishi-dark-text">
+                {t("officer.announcementsListEmpty")}
+              </p>
+              <Button className="mt-4 h-11 bg-krishi-soil" asChild>
+                <Link href="/officer/announcements/create">{t("officer.createAnnouncement")}</Link>
+              </Button>
             </div>
-            <p className="mt-2 text-sm leading-relaxed text-krishi-ink/75 dark:text-krishi-dark-text/75">
-              {lang === "bn" ? ann.bodyBn : ann.bodyEn}
-            </p>
-            <div className="mt-4 flex flex-wrap gap-4 text-xs text-krishi-ink/50 dark:text-krishi-dark-text/50">
-              <span>
-                {t("officer.annAudience")}: {lang === "bn" ? ann.audienceBn : ann.audienceEn}
-              </span>
-              <span>{formatDisplayDate(new Date(ann.sentAt), lang)}</span>
-              <span>
-                {t("officer.reach")}: {formatNumber(ann.reachCount, lang)} {t("officer.farmersReached")}
-              </span>
+          ) : (
+            filtered.map((ann) => (
+              <AnnouncementListCard
+                key={ann.id}
+                item={ann}
+                selected={ann.id === selectedId}
+                onSelect={() => selectAnnouncement(ann.id)}
+              />
+            ))
+          )}
+        </div>
+
+        <div
+          className={cn(
+            "lg:col-span-3",
+            mobileDetailOpen && selected ? "block" : "hidden lg:block"
+          )}
+        >
+          {selected ? (
+            <AnnouncementDetailPanel
+              announcement={selected}
+              onBack={() => setMobileDetailOpen(false)}
+            />
+          ) : (
+            <div className="flex min-h-[480px] items-center justify-center rounded-2xl border border-dashed border-krishi-mist bg-krishi-rice/20 dark:border-krishi-dark-border dark:bg-krishi-dark-bg/20">
+              <p className="text-sm text-krishi-ink/50 dark:text-krishi-dark-text/50">
+                {t("officer.announcementsSelectHint")}
+              </p>
             </div>
-          </article>
-        ))}
+          )}
+        </div>
       </div>
     </div>
   );

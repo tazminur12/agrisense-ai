@@ -32,10 +32,18 @@ interface ProductDetailPageProps {
 export default function PublicProductDetailPage({ params }: ProductDetailPageProps) {
   const { id } = use(params);
   const { lang, t } = useLanguage();
-  const { getListing, addBuyerRequest } = useMarketplace();
+  const { getListing, addBuyerRequest, loading } = useMarketplace();
   const [requestOpen, setRequestOpen] = useState(false);
 
   const product = getListing(id);
+
+  if (loading) {
+    return (
+      <main className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+        <div className="h-64 animate-pulse rounded-2xl bg-krishi-mist/50 dark:bg-krishi-dark-border/40" />
+      </main>
+    );
+  }
 
   if (!product) {
     return (
@@ -173,15 +181,16 @@ export default function PublicProductDetailPage({ params }: ProductDetailPagePro
         open={requestOpen}
         onOpenChange={setRequestOpen}
         productName={name}
-        onSubmit={(values) => {
-          addBuyerRequest(product.id, {
+        onSubmit={async (values) => {
+          const ok = await addBuyerRequest(product.id, {
             buyerName: values.buyerName,
             quantityWanted: values.quantityWanted,
             message: values.message,
             contactPhone: values.contactPhone,
             contactEmail: values.contactEmail || undefined,
           });
-          toast.success(t("marketplace.requestSent"));
+          if (ok) toast.success(t("marketplace.requestSent"));
+          else toast.error(t("auth.toastError"));
         }}
       />
     </main>

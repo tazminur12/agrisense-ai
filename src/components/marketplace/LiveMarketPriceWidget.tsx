@@ -34,18 +34,30 @@ export function LiveMarketPriceWidget({ compact }: LiveMarketPriceWidgetProps) {
   return (
     <Card
       className={cn(
-        "overflow-hidden rounded-2xl border-krishi-mist/80 shadow-sm",
+        "overflow-hidden rounded-2xl border-krishi-mist/80 bg-white shadow-sm dark:border-krishi-dark-border dark:bg-krishi-dark-surface",
         compact && "border-0 shadow-none"
       )}
     >
-      <CardHeader className="border-b border-krishi-mist bg-linear-to-r from-krishi-canopy/[0.04] to-krishi-leaf/[0.06] pb-3 dark:border-krishi-dark-border dark:from-krishi-canopy/10 dark:to-krishi-leaf/8">
-        <CardTitle className="flex items-center gap-2 text-base">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-krishi-leaf/15 text-krishi-leaf dark:text-krishi-sprout">
-            <TrendingUp className="h-4 w-4" aria-hidden />
-          </div>
-          {t("marketplace.livePrices")}
-        </CardTitle>
-        <p className="text-xs text-krishi-ink/50 dark:text-krishi-dark-text/50">
+      <CardHeader
+        className={cn(
+          "border-b border-krishi-canopy/15 bg-linear-to-r from-krishi-canopy to-krishi-leaf px-5 py-4 text-white",
+          compact && "rounded-t-2xl"
+        )}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle className="flex items-center gap-2 text-base font-semibold">
+            <TrendingUp className="h-4 w-4 text-krishi-sun" aria-hidden />
+            {t("marketplace.livePrices")}
+          </CardTitle>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-krishi-sprout opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-krishi-sprout" />
+            </span>
+            {t("marketplace.liveIndicator")}
+          </span>
+        </div>
+        <p className="text-xs text-white/75">
           {t("marketplace.lastUpdated")}: {updatedLabel}
         </p>
       </CardHeader>
@@ -64,7 +76,7 @@ export function LiveMarketPriceWidget({ compact }: LiveMarketPriceWidgetProps) {
             return (
               <li
                 key={item.id}
-                className="flex items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-krishi-mist/20 dark:hover:bg-krishi-dark-border/20"
+                className="flex items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-krishi-mist/25 dark:hover:bg-krishi-dark-bg/50"
               >
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-krishi-ink dark:text-krishi-dark-text">

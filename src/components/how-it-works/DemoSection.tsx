@@ -108,7 +108,7 @@ export function DemoSection() {
 
                   <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
                     <Button asChild className="gap-2 bg-krishi-canopy hover:bg-krishi-leaf">
-                      <Link href="/register">
+                      <Link href="/demo">
                         {t("howItWorksPage.demoTryCta")}
                         <ArrowRight className="h-4 w-4" />
                       </Link>

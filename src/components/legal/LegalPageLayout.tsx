@@ -22,6 +22,7 @@ interface LegalPageLayoutProps {
   titleKey: TranslationKey;
   lastUpdated: Date;
   sections: LegalSection[];
+  variant?: "page" | "embedded";
 }
 
 function scrollToSection(id: string) {
@@ -36,11 +37,19 @@ export function LegalPageLayout({
   titleKey,
   lastUpdated,
   sections,
+  variant = "page",
 }: LegalPageLayoutProps) {
   const { t, lang } = useLanguage();
+  const Wrapper = variant === "embedded" ? "section" : "main";
 
   return (
-    <main className="legal-page flex flex-1 flex-col px-4 py-10 sm:px-6 sm:py-14 print:py-6">
+    <Wrapper
+      className={
+        variant === "embedded"
+          ? "legal-page px-4 py-10 sm:px-6 sm:py-14"
+          : "legal-page flex flex-1 flex-col px-4 py-10 sm:px-6 sm:py-14 print:py-6"
+      }
+    >
       <div className="mx-auto w-full max-w-6xl">
         <header className="mb-10 max-w-3xl border-b border-krishi-mist pb-8 dark:border-krishi-dark-border print:border-black/20">
           <h1 className="text-3xl font-bold tracking-tight text-krishi-ink dark:text-krishi-dark-text sm:text-4xl print:text-black">
@@ -147,6 +156,6 @@ export function LegalPageLayout({
           </div>
         </div>
       </div>
-    </main>
+    </Wrapper>
   );
 }

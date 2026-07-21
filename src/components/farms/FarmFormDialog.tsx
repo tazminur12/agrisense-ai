@@ -38,9 +38,10 @@ import type { TranslationKey } from "@/lib/translations";
 interface FarmFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (values: FarmFormValues) => void;
+  onSubmit: (values: FarmFormValues) => void | Promise<void>;
   initialValues?: Farm;
   mode?: "add" | "edit";
+  loading?: boolean;
 }
 
 const landUnits = ["bigha", "acre", "hectare"] as const;
@@ -52,6 +53,7 @@ export function FarmFormDialog({
   onSubmit,
   initialValues,
   mode = "add",
+  loading = false,
 }: FarmFormDialogProps) {
   const { t } = useLanguage();
   const schema = createFarmSchema(t);
@@ -87,9 +89,8 @@ export function FarmFormDialog({
     }
   }, [open, initialValues, form]);
 
-  const handleSubmit = (values: FarmFormValues) => {
-    onSubmit(values);
-    onOpenChange(false);
+  const handleSubmit = async (values: FarmFormValues) => {
+    await onSubmit(values);
     form.reset();
   };
 
@@ -214,8 +215,8 @@ export function FarmFormDialog({
               >
                 {t("common.cancel")}
               </Button>
-              <Button type="submit" size="lg">
-                {t("common.save")}
+              <Button type="submit" size="lg" disabled={loading}>
+                {loading ? t("common.loading") : t("common.save")}
               </Button>
             </div>
           </form>

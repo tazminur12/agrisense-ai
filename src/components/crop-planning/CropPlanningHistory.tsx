@@ -46,6 +46,7 @@ export function CropPlanningHistory({ plans }: CropPlanningHistoryProps) {
         <TableHeader>
           <TableRow>
             <TableHead>{t("cropPlanning.colDate")}</TableHead>
+            <TableHead>{t("cropPlanning.colFarm")}</TableHead>
             <TableHead>{t("cropPlanning.location")}</TableHead>
             <TableHead>{t("cropPlanning.colLand")}</TableHead>
             <TableHead>{t("cropPlanning.season")}</TableHead>
@@ -66,6 +67,9 @@ export function CropPlanningHistory({ plans }: CropPlanningHistoryProps) {
               <TableRow key={plan.id}>
                 <TableCell className="whitespace-nowrap">
                   {formatShortDate(plan.createdAt, lang)}
+                </TableCell>
+                <TableCell className="max-w-[120px] truncate">
+                  {plan.farmName ?? "—"}
                 </TableCell>
                 <TableCell className="max-w-[160px] truncate">{locationLabel}</TableCell>
                 <TableCell className="font-mono text-sm whitespace-nowrap">

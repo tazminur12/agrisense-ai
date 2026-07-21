@@ -7,6 +7,12 @@ function daysAgo(days: number): string {
   return date.toISOString();
 }
 
+function daysFromNow(days: number): string {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  return date.toISOString();
+}
+
 export type VerificationStatus = "pending" | "verified" | "corrected" | "more_info";
 export type DiseaseSeverity = "low" | "medium" | "high";
 export type FarmHealthStatus = "healthy" | "at_risk" | "critical";
@@ -74,6 +80,9 @@ export interface AdvisoryThread {
   }[];
 }
 
+export type AnnouncementAudienceType = "all" | "union" | "crop";
+export type AnnouncementPriority = "normal" | "urgent";
+
 export interface OfficerAnnouncement {
   id: string;
   titleBn: string;
@@ -82,10 +91,15 @@ export interface OfficerAnnouncement {
   bodyEn: string;
   audienceBn: string;
   audienceEn: string;
+  audienceType: AnnouncementAudienceType;
   sentAt: string;
   reachCount: number;
   scheduled: boolean;
+  scheduledFor?: string | null;
+  priority: AnnouncementPriority;
 }
+
+export type TrainingSessionType = "workshop" | "field_visit" | "demo";
 
 export interface TrainingSession {
   id: string;
@@ -100,14 +114,17 @@ export interface TrainingSession {
   attendanceNotesBn?: string;
   attendanceNotesEn?: string;
   past: boolean;
+  sessionType: TrainingSessionType;
+  unionValue?: string;
 }
 
 export interface OfficerActivityItem {
   id: string;
-  type: "verification" | "message";
+  type: "verification" | "message" | "announcement" | "training";
   titleBn: string;
   titleEn: string;
   at: string;
+  href: string;
 }
 
 export interface RegionMapPin {
@@ -132,8 +149,26 @@ export const mockOfficerProfile: OfficerProfile = {
   upazilaEn: "Kushtia Sadar",
   phone: "+880 1711-223344",
   photoUrl:
-    "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400&q=80",
+    "https://images.unsplash.com/photo-1641260783083-a0af6cf964ca?w=400&h=400&fit=crop&facepad=2&q=80",
   certified: true,
+};
+
+export const officerProfileMeta = {
+  employeeId: "SAO-KUS-2847",
+  joinedDate: "2018-03-15T00:00:00.000Z",
+  specializationBn: "ধান ও গম রোগ ব্যবস্থাপনা, মাঠ পরিদর্শন",
+  specializationEn: "Rice & wheat disease management, field inspection",
+  departmentBn: "কৃষি সম্প্রসারণ অধিদপ্তর",
+  departmentEn: "Department of Agricultural Extension",
+  officeAddressBn: "কুষ্টিয়া সদর উপজেলা কৃষি অফিস, কুষ্টিয়া-৭০০০",
+  officeAddressEn: "Kushtia Sadar Upazila Agri Office, Kushtia-7000",
+};
+
+export const officerProfileMetrics = {
+  farmersManaged: 142,
+  verificationsHandled: 124,
+  sessionsConducted: 18,
+  announcementsSent: 26,
 };
 
 export const officerOverviewStats = {
@@ -166,6 +201,7 @@ export const officerRecentActivity: OfficerActivityItem[] = [
     titleBn: "রহিম মিয়া — ব্লাস্ট যাচাইকরণ অপেক্ষমান",
     titleEn: "Rahim Mia — blast verification pending",
     at: daysAgo(0),
+    href: "/officer/verification",
   },
   {
     id: "a2",
@@ -173,6 +209,7 @@ export const officerRecentActivity: OfficerActivityItem[] = [
     titleBn: "ফাতেমা বেগম — সার প্রয়োগ সম্পর্কে প্রশ্ন",
     titleEn: "Fatema Begum — question about fertilizer",
     at: daysAgo(0),
+    href: "/officer/advisory",
   },
   {
     id: "a3",
@@ -180,6 +217,23 @@ export const officerRecentActivity: OfficerActivityItem[] = [
     titleBn: "জামাল হোসেন — টমেটো রোগ যাচাইকরণ",
     titleEn: "Jamal Hossen — tomato disease verification",
     at: daysAgo(1),
+    href: "/officer/verification",
+  },
+  {
+    id: "a4",
+    type: "announcement",
+    titleBn: "ব্লাস্ট সতর্কতা ঘোষণা পাঠানো হয়েছে",
+    titleEn: "Blast alert announcement sent",
+    at: daysAgo(2),
+    href: "/officer/announcements",
+  },
+  {
+    id: "a5",
+    type: "training",
+    titleBn: "ব্লাস্ট রোগ কর্মশালা — ৩ দিন পর",
+    titleEn: "Blast disease workshop — in 3 days",
+    at: daysAgo(0),
+    href: "/officer/training",
   },
 ];
 
@@ -484,11 +538,193 @@ export const diseaseFrequencyData = [
 export const diseaseTrendOverTime = Array.from({ length: 30 }, (_, i) => {
   const d = new Date();
   d.setDate(d.getDate() - (29 - i));
+  const base = 3 + Math.sin(i / 4) * 2;
+  const reports = Math.floor(base + (i > 22 ? (i - 22) * 0.6 : 0));
   return {
     date: d.toISOString().slice(0, 10),
-    reports: Math.floor(2 + Math.random() * 8 + (i > 20 ? 3 : 0)),
+    reports,
   };
 });
+
+export const officerRegionWeather = {
+  tempC: 31,
+  humidity: 82,
+  windKph: 12,
+  conditionMain: "Clouds" as const,
+  rainPopNext24: 0.72,
+  alertActive: true,
+  alertBn:
+    "আর্দ্র আবহাওয়ায় ব্লাস্ট ছড়ানোর ঝুঁকি বেশি — সেচ কমান ও ক্ষেত পরিদর্শন বাড়ান",
+  alertEn:
+    "Humid conditions increase blast spread risk — reduce irrigation and increase field visits",
+  agriNoteBn: "আগামী ২৪ ঘণ্টায় প্রবল বৃষ্টির সম্ভাবনা — স্প্রে ও সার প্রয়োগ পিছিয়ে দিন",
+  agriNoteEn: "Heavy rain likely in 24h — postpone spray and fertilizer application",
+};
+
+export function getOfficerMiniTrendData(days = 14) {
+  return diseaseTrendOverTime.slice(-days).map((d) => ({
+    ...d,
+    label: d.date.slice(5),
+  }));
+}
+
+export function getOfficerTrendSummary(days = 14) {
+  const data = diseaseTrendOverTime.slice(-days);
+  const total = data.reduce((sum, d) => sum + d.reports, 0);
+  const half = Math.floor(days / 2);
+  const recent = data.slice(-half);
+  const prior = data.slice(-days, -half);
+  const recentAvg = recent.reduce((s, d) => s + d.reports, 0) / recent.length;
+  const priorAvg = prior.reduce((s, d) => s + d.reports, 0) / prior.length;
+  const direction: "up" | "down" | "stable" =
+    recentAvg > priorAvg * 1.08 ? "up" : recentAvg < priorAvg * 0.92 ? "down" : "stable";
+  return { total, direction };
+}
+
+export type SeasonEventType = "boro" | "aman" | "spray" | "harvest";
+
+export type SeasonEventStatus = "active" | "upcoming" | "past";
+
+export interface SeasonCalendarEvent {
+  id: string;
+  type: SeasonEventType;
+  titleBn: string;
+  titleEn: string;
+  descBn: string;
+  descEn: string;
+  startDate: string;
+  endDate: string;
+}
+
+export const seasonCalendarEvents: SeasonCalendarEvent[] = [
+  {
+    id: "season-aman-transplant",
+    type: "aman",
+    titleBn: "আমন রোপণ সময় — চারা রোপণ",
+    titleEn: "Aman season — transplant window",
+    descBn: "আমন ধানের চারা রোপণের উপযুক্ত সময়। পানি ব্যবস্থাপনা ও বীজbed থেকে সুস্থ চারা নিশ্চিত করুন।",
+    descEn: "Optimal period for aman rice transplanting. Manage water and use healthy seedlings from seedbeds.",
+    startDate: daysAgo(18),
+    endDate: daysFromNow(42),
+  },
+  {
+    id: "season-spray-blast",
+    type: "spray",
+    titleBn: "ব্লাস্ট নিয়ন্ত্রণ — স্প্রে সময়",
+    titleEn: "Blast control — spray window",
+    descBn: "আর্দ্র আবহাওয়ায় ব্লাস্ট ঝুঁকি বেশি। ট্রাইসাইক্লাজল বা প্রয়োজনীয় fungicide স্প্রে করুন।",
+    descEn: "Humid weather increases blast risk. Apply tricyclazole or recommended fungicide spray.",
+    startDate: daysAgo(7),
+    endDate: daysFromNow(14),
+  },
+  {
+    id: "season-boro-prep",
+    type: "boro",
+    titleBn: "বোরো — পরবর্তী মৌসুম প্রস্তুতি",
+    titleEn: "Boro — next season preparation",
+    descBn: "বীজbed ও জমি প্রস্তুতির পরিকল্পনা শুরু করুন। প্রতিরোধী জাত ও সার ব্যবস্থাপনা ঠিক করুন।",
+    descEn: "Begin planning seedbed and land preparation. Arrange resistant varieties and fertilizer.",
+    startDate: daysFromNow(165),
+    endDate: daysFromNow(210),
+  },
+  {
+    id: "season-aman-harvest",
+    type: "harvest",
+    titleBn: "আমন ফলন সংগ্রহ — অনুস্মারক",
+    titleEn: "Aman harvest — reminder",
+    descBn: "আমন ধান কাটার optimum সময় নovember–december। শুষ্ক আবহাওয়ার ৫–৭ দিন আগে পরিকল্পনা করুন।",
+    descEn: "Optimal aman harvest falls in Nov–Dec. Plan 5–7 days ahead of dry weather.",
+    startDate: daysFromNow(140),
+    endDate: daysFromNow(175),
+  },
+];
+
+export function getSeasonEventStatus(
+  event: SeasonCalendarEvent,
+  now = new Date()
+): SeasonEventStatus {
+  const start = new Date(event.startDate).getTime();
+  const end = new Date(event.endDate).getTime();
+  const ts = now.getTime();
+  if (ts >= start && ts <= end) return "active";
+  if (ts < start) return "upcoming";
+  return "past";
+}
+
+export interface OutbreakHeatmapDisease {
+  key: string;
+  diseaseBn: string;
+  diseaseEn: string;
+}
+
+export interface OutbreakHeatmapRow {
+  unionValue: string;
+  unionBn: string;
+  unionEn: string;
+  /** Intensity 0–100 per disease column (same order as outbreakHeatmapDiseases) */
+  intensities: number[];
+}
+
+export const outbreakHeatmapDiseases: OutbreakHeatmapDisease[] = [
+  { key: "blast", diseaseBn: "ব্লাস্ট", diseaseEn: "Blast" },
+  { key: "early_blight", diseaseBn: "আর্লি ব্লাইট", diseaseEn: "Early Blight" },
+  { key: "bacterial", diseaseBn: "ব্যাক. ব্লাইট", diseaseEn: "Bact. Blight" },
+  { key: "leaf_blight", diseaseBn: "পাতা পোড়া", diseaseEn: "Leaf Blight" },
+];
+
+export const outbreakHeatmapRows: OutbreakHeatmapRow[] = [
+  {
+    unionValue: "barkhada",
+    unionBn: "বারখাদা ইউনিয়ন",
+    unionEn: "Barkhada Union",
+    intensities: [88, 22, 18, 12],
+  },
+  {
+    unionValue: "haripur",
+    unionBn: "হারিপুর ইউনিয়ন",
+    unionEn: "Haripur Union",
+    intensities: [35, 58, 28, 20],
+  },
+  {
+    unionValue: "mirpur",
+    unionBn: "মিরপুর ইউনিয়ন",
+    unionEn: "Mirpur Union",
+    intensities: [18, 14, 42, 24],
+  },
+  {
+    unionValue: "alamdanga",
+    unionBn: "আলমডাঙ্গা ইউনিয়ন",
+    unionEn: "Alamdanga Union",
+    intensities: [52, 30, 35, 40],
+  },
+];
+
+export type OutbreakIntensityLevel = "none" | "low" | "medium" | "high";
+
+export function getOutbreakIntensityLevel(value: number): OutbreakIntensityLevel {
+  if (value <= 0) return "none";
+  if (value < 30) return "low";
+  if (value < 60) return "medium";
+  return "high";
+}
+
+export const officerDailyBrief = {
+  summaryBn:
+    "আজ আপনার এলাকায় ব্লাস্ট রোগের প্রাদুর্ভাব বারখাদা ও আলমডাঙ্গা ইউনিয়নে সবচেয়ে বেশি। আর্দ্র আবহাওয়ায় ৭টি যাচাইকরণ অপেক্ষমান এবং ২টি জরুরি পরামর্শ খোলা আছে। আমন রোপণের সময় চলছে — কৃষকদের সময়মতো চারা রোপণ ও সেচ ব্যবস্থাপনার পরামর্শ দিন।",
+  summaryEn:
+    "Today in your region, blast disease is highest in Barkhada and Alamdanga unions. Humid weather leaves 7 verifications pending and 2 urgent advisory threads open. Aman transplant window is active — advise farmers on timely transplanting and irrigation.",
+  highlightsBn: [
+    "বারখাদায় ব্লাস্ট তীব্রতা ৮৮% — মাঠ পরিদর্শন অগ্রাধিকার",
+    "আগামী ২৪ ঘণ্টায় ৭২% বৃষ্টির সম্ভাবনা — স্প্রে পিছিয়ে দিন",
+    "আমন চারা রোপণ সময় সক্রিয় — ইউনিয়নভিত্তিক সচেতনতা বাড়ান",
+  ],
+  highlightsEn: [
+    "Blast intensity 88% in Barkhada — prioritize field visits",
+    "72% rain chance in 24h — postpone spraying",
+    "Aman transplant window active — raise union-level awareness",
+  ],
+  generatedAt: new Date().toISOString(),
+};
 
 export const cropDistributionData = [
   { cropBn: "ধান", cropEn: "Rice", value: 58 },
@@ -506,9 +742,11 @@ export const officerAnnouncements: OfficerAnnouncement[] = [
     bodyEn: "Blast disease rising this week. Reduce irrigation and consider resistant varieties.",
     audienceBn: "বারখাদা ইউনিয়ন — সব কৃষক",
     audienceEn: "Barkhada Union — all farmers",
+    audienceType: "union",
     sentAt: daysAgo(2),
     reachCount: 48,
     scheduled: false,
+    priority: "urgent",
   },
   {
     id: "ann-2",
@@ -518,9 +756,26 @@ export const officerAnnouncements: OfficerAnnouncement[] = [
     bodyEn: "Free soil testing at upazila office on July 15.",
     audienceBn: "সমগ্র উপজেলা",
     audienceEn: "Entire upazila",
+    audienceType: "all",
     sentAt: daysAgo(7),
     reachCount: 142,
     scheduled: false,
+    priority: "normal",
+  },
+  {
+    id: "ann-3",
+    titleBn: "ধান কাটার পর স্ট্রো পরিচালনা",
+    titleEn: "Post-harvest stubble management",
+    bodyBn: "আগামী সপ্তাহে ধান কাটার পর খড় পোড়াবেন না — মাটিতে মিশিয়ে জৈব সার তৈরি করুন।",
+    bodyEn: "Do not burn stubble after harvest next week — incorporate into soil for organic matter.",
+    audienceBn: "ধান (বোরো) চাষি",
+    audienceEn: "Rice (Boro) growers",
+    audienceType: "crop",
+    sentAt: daysFromNow(3),
+    reachCount: 0,
+    scheduled: true,
+    scheduledFor: daysFromNow(3),
+    priority: "normal",
   },
 ];
 
@@ -536,6 +791,8 @@ export const trainingSessions: TrainingSession[] = [
     descriptionEn: "Hands-on training on blast identification, prevention, and treatment.",
     invitedCount: 35,
     past: false,
+    sessionType: "workshop",
+    unionValue: "barkhada",
   },
   {
     id: "tr-2",
@@ -548,6 +805,8 @@ export const trainingSessions: TrainingSession[] = [
     descriptionEn: "Field inspection with tomato growers.",
     invitedCount: 12,
     past: false,
+    sessionType: "field_visit",
+    unionValue: "haripur",
   },
   {
     id: "tr-3",
@@ -562,6 +821,23 @@ export const trainingSessions: TrainingSession[] = [
     attendanceNotesBn: "৩২ জন উপস্থিত ছিলেন।",
     attendanceNotesEn: "32 attendees present.",
     past: true,
+    sessionType: "demo",
+  },
+  {
+    id: "tr-4",
+    titleBn: "আইপিএম — কীটপতঙ্গ ব্যবস্থাপনা",
+    titleEn: "IPM — pest management demo",
+    date: daysAgo(28),
+    locationBn: "মিরপুর ইউনিয়ন মাঠ",
+    locationEn: "Mirpur Union field",
+    descriptionBn: "সমন্বিত কীটপতঙ্গ ব্যবস্থাপনা ও নিরাপদ স্প্রে প্রদর্শন।",
+    descriptionEn: "Integrated pest management and safe spray demonstration.",
+    invitedCount: 28,
+    attendanceNotesBn: "২৪ জন উপস্থিত ছিলেন।",
+    attendanceNotesEn: "24 attendees present.",
+    past: true,
+    sessionType: "demo",
+    unionValue: "mirpur",
   },
 ];
 
@@ -582,4 +858,336 @@ export const regionUnions = [
   { bn: "আলমডাঙ্গা ইউনিয়ন", en: "Alamdanga Union", value: "alamdanga" },
 ];
 
+export const regionUnionOptions = regionUnions.filter((u) => u.value !== "all");
+
+export const regionCropOptions: { bn: string; en: string; value: string }[] = [
+  { bn: "ধান (বোরো)", en: "Rice (Boro)", value: "rice-boro" },
+  { bn: "ধান (আমন)", en: "Rice (Aman)", value: "rice-aman" },
+  { bn: "আলু", en: "Potato", value: "potato" },
+  { bn: "টমেটো", en: "Tomato", value: "tomato" },
+  { bn: "পেঁয়াজ", en: "Onion", value: "onion" },
+  { bn: "ভুট্টা", en: "Corn", value: "corn" },
+  { bn: "গম", en: "Wheat", value: "wheat" },
+];
+
+const ADDED_FARMERS_KEY = "agrisense-officer-added-farmers";
+const ADDED_ANNOUNCEMENTS_KEY = "agrisense-officer-added-announcements";
+const ADDED_TRAINING_KEY = "agrisense-officer-added-training";
+
+export function buildAnnouncementAudience(
+  audienceType: AnnouncementAudienceType,
+  unionValue?: string,
+  cropValue?: string
+): { audienceBn: string; audienceEn: string } {
+  if (audienceType === "all") {
+    return { audienceBn: "সমগ্র এলাকা — সব কৃষক", audienceEn: "Entire region — all farmers" };
+  }
+  if (audienceType === "union" && unionValue) {
+    const union = regionUnionOptions.find((u) => u.value === unionValue);
+    if (union) {
+      return {
+        audienceBn: `${union.bn} — সব কৃষক`,
+        audienceEn: `${union.en} — all farmers`,
+      };
+    }
+  }
+  if (audienceType === "crop" && cropValue) {
+    const crop = regionCropOptions.find((c) => c.value === cropValue);
+    if (crop) {
+      return {
+        audienceBn: `${crop.bn} চাষি`,
+        audienceEn: `${crop.en} growers`,
+      };
+    }
+  }
+  return { audienceBn: "নির্দিষ্ট শ্রোতা", audienceEn: "Targeted audience" };
+}
+
+export function estimateAnnouncementReach(audienceType: AnnouncementAudienceType): number {
+  if (audienceType === "all") return 142;
+  if (audienceType === "union") return 48;
+  return 32;
+}
+
+export function loadOfficerAnnouncements(): OfficerAnnouncement[] {
+  if (typeof window === "undefined") return officerAnnouncements;
+  try {
+    const raw = sessionStorage.getItem(ADDED_ANNOUNCEMENTS_KEY);
+    if (!raw) return officerAnnouncements;
+    const added = JSON.parse(raw) as OfficerAnnouncement[];
+    return [...added, ...officerAnnouncements].sort(
+      (a, b) => new Date(b.sentAt).getTime() - new Date(a.sentAt).getTime()
+    );
+  } catch {
+    return officerAnnouncements;
+  }
+}
+
+export function persistAddedAnnouncement(announcement: OfficerAnnouncement) {
+  if (typeof window === "undefined") return;
+  try {
+    const raw = sessionStorage.getItem(ADDED_ANNOUNCEMENTS_KEY);
+    const existing = raw ? (JSON.parse(raw) as OfficerAnnouncement[]) : [];
+    sessionStorage.setItem(ADDED_ANNOUNCEMENTS_KEY, JSON.stringify([announcement, ...existing]));
+  } catch {
+    sessionStorage.setItem(ADDED_ANNOUNCEMENTS_KEY, JSON.stringify([announcement]));
+  }
+}
+
+export function loadTrainingSessions(): TrainingSession[] {
+  if (typeof window === "undefined") return trainingSessions;
+  try {
+    const raw = sessionStorage.getItem(ADDED_TRAINING_KEY);
+    const merged = raw
+      ? [...(JSON.parse(raw) as TrainingSession[]), ...trainingSessions]
+      : trainingSessions;
+    return merged.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  } catch {
+    return trainingSessions;
+  }
+}
+
+export function persistAddedTrainingSession(session: TrainingSession) {
+  if (typeof window === "undefined") return;
+  try {
+    const raw = sessionStorage.getItem(ADDED_TRAINING_KEY);
+    const existing = raw ? (JSON.parse(raw) as TrainingSession[]) : [];
+    sessionStorage.setItem(ADDED_TRAINING_KEY, JSON.stringify([session, ...existing]));
+  } catch {
+    sessionStorage.setItem(ADDED_TRAINING_KEY, JSON.stringify([session]));
+  }
+}
+
+export const trainingSessionTypeOptions: {
+  value: TrainingSessionType;
+  bn: string;
+  en: string;
+}[] = [
+  { value: "workshop", bn: "কর্মশালা", en: "Workshop" },
+  { value: "field_visit", bn: "মাঠ পরিদর্শন", en: "Field visit" },
+  { value: "demo", bn: "প্রদর্শনী", en: "Demo" },
+];
+
+export function trainingSessionTypeLabel(
+  type: TrainingSessionType,
+  lang: "bn" | "en"
+): string {
+  const opt = trainingSessionTypeOptions.find((o) => o.value === type);
+  if (!opt) return type;
+  return lang === "bn" ? opt.bn : opt.en;
+}
+
+export function loadRegionFarmers(): RegionFarmer[] {
+  if (typeof window === "undefined") return regionFarmers;
+  try {
+    const raw = sessionStorage.getItem(ADDED_FARMERS_KEY);
+    if (!raw) return regionFarmers;
+    const added = JSON.parse(raw) as RegionFarmer[];
+    return [...regionFarmers, ...added];
+  } catch {
+    return regionFarmers;
+  }
+}
+
+export function persistAddedFarmer(farmer: RegionFarmer) {
+  if (typeof window === "undefined") return;
+  try {
+    const raw = sessionStorage.getItem(ADDED_FARMERS_KEY);
+    const existing = raw ? (JSON.parse(raw) as RegionFarmer[]) : [];
+    sessionStorage.setItem(ADDED_FARMERS_KEY, JSON.stringify([...existing, farmer]));
+  } catch {
+    sessionStorage.setItem(ADDED_FARMERS_KEY, JSON.stringify([farmer]));
+  }
+}
+
+export function regionFarmersToMapPins(farmers: RegionFarmer[]): RegionMapPin[] {
+  return farmers.map((f) => ({
+    id: f.id,
+    farmNameBn: f.farmNameBn,
+    farmNameEn: f.farmNameEn,
+    healthStatus: f.healthStatus,
+    lat: f.lat,
+    lng: f.lng,
+  }));
+}
+
 export const OFFICER_CHART_COLORS = ["#6B4226", "#3F8C5F", "#F4B942", "#8FD19E", "#C44536"];
+
+export type DashboardPriorityKind = "verification" | "advisory" | "training" | "announcement";
+
+export interface DashboardPriorityItem {
+  id: string;
+  kind: DashboardPriorityKind;
+  titleBn: string;
+  titleEn: string;
+  metaBn: string;
+  metaEn: string;
+  href: string;
+  urgent: boolean;
+  sortAt: string;
+}
+
+export function buildDashboardPriorities(): DashboardPriorityItem[] {
+  const items: DashboardPriorityItem[] = [];
+
+  verificationQueue
+    .filter((v) => v.status === "pending")
+    .sort((a, b) => Number(b.urgent) - Number(a.urgent))
+    .slice(0, 3)
+    .forEach((v) => {
+      items.push({
+        id: `pv-${v.id}`,
+        kind: "verification",
+        titleBn: `${v.farmerNameBn} — ${v.diseaseName.bn}`,
+        titleEn: `${v.farmerNameEn} — ${v.diseaseName.en}`,
+        metaBn: v.urgent ? "জরুরি যাচাইকরণ" : "অপেক্ষমান যাচাইকরণ",
+        metaEn: v.urgent ? "Urgent verification" : "Pending verification",
+        href: "/officer/verification",
+        urgent: v.urgent,
+        sortAt: v.submittedAt,
+      });
+    });
+
+  advisoryThreads
+    .filter((thread) => thread.status === "open" && thread.priority === "urgent")
+    .slice(0, 2)
+    .forEach((thread) => {
+      items.push({
+        id: `pa-${thread.id}`,
+        kind: "advisory",
+        titleBn: thread.subjectBn,
+        titleEn: thread.subjectEn,
+        metaBn: `${thread.farmerNameBn} — জরুরি পরামর্শ`,
+        metaEn: `${thread.farmerNameEn} — urgent advisory`,
+        href: "/officer/advisory",
+        urgent: true,
+        sortAt: thread.createdAt,
+      });
+    });
+
+  trainingSessions
+    .filter((s) => !s.past)
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+    .slice(0, 2)
+    .forEach((session) => {
+      const withinWeek = new Date(session.date).getTime() - Date.now() < 7 * 86400000;
+      items.push({
+        id: `pt-${session.id}`,
+        kind: "training",
+        titleBn: session.titleBn,
+        titleEn: session.titleEn,
+        metaBn: withinWeek ? "এই সপ্তাহে আসন্ন সেশন" : "আসন্ন প্রশিক্ষণ সেশন",
+        metaEn: withinWeek ? "Upcoming session this week" : "Upcoming training session",
+        href: "/officer/training",
+        urgent: withinWeek,
+        sortAt: session.date,
+      });
+    });
+
+  officerAnnouncements
+    .filter((a) => a.scheduled)
+    .slice(0, 1)
+    .forEach((ann) => {
+      items.push({
+        id: `pa-ann-${ann.id}`,
+        kind: "announcement",
+        titleBn: ann.titleBn,
+        titleEn: ann.titleEn,
+        metaBn: "নির্ধারিত ঘোষণা পাঠাতে হবে",
+        metaEn: "Scheduled announcement to send",
+        href: "/officer/announcements",
+        urgent: false,
+        sortAt: ann.scheduledFor ?? ann.sentAt,
+      });
+    });
+
+  return items.sort((a, b) => {
+    if (a.urgent !== b.urgent) return Number(b.urgent) - Number(a.urgent);
+    return new Date(a.sortAt).getTime() - new Date(b.sortAt).getTime();
+  });
+}
+
+export interface UnionHealthSnapshot {
+  unionValue: string;
+  unionBn: string;
+  unionEn: string;
+  total: number;
+  critical: number;
+  atRisk: number;
+  healthy: number;
+}
+
+export function buildUnionHealthSnapshot(farmers: RegionFarmer[]): UnionHealthSnapshot[] {
+  return regionUnionOptions
+    .map((union) => {
+      const inUnion = farmers.filter(
+        (f) => f.unionBn === union.bn || f.unionEn === union.en
+      );
+      return {
+        unionValue: union.value,
+        unionBn: union.bn,
+        unionEn: union.en,
+        total: inUnion.length,
+        critical: inUnion.filter((f) => f.healthStatus === "critical").length,
+        atRisk: inUnion.filter((f) => f.healthStatus === "at_risk").length,
+        healthy: inUnion.filter((f) => f.healthStatus === "healthy").length,
+      };
+    })
+    .filter((u) => u.total > 0)
+    .sort((a, b) => b.critical - a.critical || b.atRisk - a.atRisk);
+}
+
+export interface UpcomingScheduleItem {
+  id: string;
+  kind: "training" | "announcement";
+  titleBn: string;
+  titleEn: string;
+  date: string;
+  href: string;
+  scheduled?: boolean;
+}
+
+export function buildUpcomingScheduleItems(): UpcomingScheduleItem[] {
+  const training = trainingSessions
+    .filter((s) => !s.past)
+    .map((s) => ({
+      id: `tr-${s.id}`,
+      kind: "training" as const,
+      titleBn: s.titleBn,
+      titleEn: s.titleEn,
+      date: s.date,
+      href: "/officer/training",
+    }));
+
+  const announcements = officerAnnouncements
+    .filter((a) => a.scheduled)
+    .map((a) => ({
+      id: `ann-${a.id}`,
+      kind: "announcement" as const,
+      titleBn: a.titleBn,
+      titleEn: a.titleEn,
+      date: a.scheduledFor ?? a.sentAt,
+      href: "/officer/announcements",
+      scheduled: true,
+    }));
+
+  return [...training, ...announcements].sort(
+    (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
+  );
+}
+
+export function getOpenAdvisoryCount(): number {
+  return advisoryThreads.filter((thread) => thread.status === "open").length;
+}
+
+export function getAdvisoryPreviewThreads(limit = 3) {
+  return advisoryThreads
+    .filter((thread) => thread.status === "open")
+    .sort((a, b) => {
+      if (a.priority !== b.priority) {
+        return a.priority === "urgent" ? -1 : 1;
+      }
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    })
+    .slice(0, limit);
+}

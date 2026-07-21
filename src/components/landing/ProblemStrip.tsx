@@ -10,9 +10,13 @@ export function ProblemStrip() {
   const { t } = useLanguage();
 
   return (
-    <section className="relative px-4 py-12 sm:px-6 sm:py-16">
-      <div className="mx-auto max-w-7xl">
-        <ScrollReveal className="mb-10">
+    <section className="relative overflow-hidden px-4 py-16 sm:px-6 sm:py-20">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(196,69,54,0.04)_0%,transparent_55%)]"
+      />
+      <div className="relative mx-auto max-w-7xl">
+        <ScrollReveal className="mb-12">
           <LandingSectionHeader
             badge={t("landing.problemsBadge")}
             title={t("landing.problemsTitle")}
@@ -23,7 +27,7 @@ export function ProblemStrip() {
         <div className="grid gap-4 sm:grid-cols-3 sm:gap-6">
           {problemItems.map(({ icon: Icon, titleKey, descKey }, i) => (
             <ScrollReveal key={titleKey} delay={i * 100}>
-              <div className="group relative h-full overflow-hidden rounded-2xl border border-krishi-mist/80 bg-white p-6 transition-all hover:-translate-y-1 hover:border-krishi-danger/25 hover:shadow-lg dark:border-krishi-dark-border dark:bg-krishi-dark-surface dark:hover:border-krishi-danger/30">
+              <div className="group relative h-full overflow-hidden rounded-2xl border border-krishi-mist/80 bg-white p-6 shadow-sm transition-all hover:-translate-y-1 hover:border-krishi-danger/30 hover:shadow-xl hover:shadow-krishi-danger/5 dark:border-krishi-dark-border dark:bg-krishi-dark-surface">
                 <div
                   aria-hidden
                   className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-krishi-danger/5 transition-transform group-hover:scale-110"
@@ -42,8 +46,8 @@ export function ProblemStrip() {
           ))}
         </div>
 
-        <ScrollReveal className="mt-10 flex flex-col items-center gap-2 text-center">
-          <p className="text-sm font-medium text-krishi-leaf dark:text-krishi-sprout">
+        <ScrollReveal className="mt-12 flex flex-col items-center gap-2 text-center">
+          <p className="text-sm font-semibold text-krishi-leaf dark:text-krishi-sprout">
             {t("landing.problemsSolution")}
           </p>
           <div

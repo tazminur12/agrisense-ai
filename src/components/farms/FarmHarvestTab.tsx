@@ -34,21 +34,13 @@ interface FarmHarvestTabProps {
 
 export function FarmHarvestTab({ farm }: FarmHarvestTabProps) {
   const { lang, t } = useLanguage();
-  const { updateFarm } = useFarms();
+  const { addHarvest } = useFarms();
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const totalRecords = farm.harvests.length;
 
-  const handleAdd = (values: HarvestFormValues) => {
-    updateFarm(farm.id, (f) => ({
-      ...f,
-      harvests: [
-        { id: `h-${Date.now()}`, ...values },
-        ...f.harvests,
-      ],
-      currentCropBn: values.cropBn,
-      currentCropEn: values.cropEn,
-    }));
+  const handleAdd = async (values: HarvestFormValues) => {
+    await addHarvest(farm.id, values);
   };
 
   const sortedHarvests = useMemo(

@@ -5,6 +5,7 @@ import { Leaf, Copy, ThumbsUp, ThumbsDown, Check } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/hooks/useLanguage";
+import { ChatMarkdown } from "@/components/ai-assistant/ChatMarkdown";
 import type { ChatMessage, MessageFeedback } from "@/components/ai-assistant/chat-data";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -71,7 +72,13 @@ export function ChatMessageBubble({
               />
             </div>
           )}
-          <p className="whitespace-pre-wrap">{message.content}</p>
+          {isUser ? (
+            <p className="whitespace-pre-wrap text-[15px] leading-7">
+              {message.content}
+            </p>
+          ) : (
+            <ChatMarkdown content={message.content} variant="assistant" />
+          )}
         </div>
 
         {!isUser && (

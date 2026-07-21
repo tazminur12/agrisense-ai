@@ -33,7 +33,10 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { authenticateAndResolveLogin } from "@/lib/auth/login";
+import {
+  authenticateAndResolveLogin,
+  loginErrorTranslationKey,
+} from "@/lib/auth/login";
 import {
   createLoginSchema,
   type LoginFormValues,
@@ -64,10 +67,17 @@ export default function LoginPage() {
     setBlockedView(null);
 
     try {
-      const outcome = await authenticateAndResolveLogin(
+      const result = await authenticateAndResolveLogin(
         values.identifier,
         values.password
       );
+
+      if (!result.success) {
+        toast.error(t(loginErrorTranslationKey(result.error)));
+        return;
+      }
+
+      const outcome = result.outcome;
 
       if (outcome.kind === "pending_officer") {
         setBlockedView("pending_officer");
@@ -83,7 +93,15 @@ export default function LoginPage() {
       }
 
       toast.success(t("auth.toastLoginSuccess"));
-      router.push(outcome.href);
+      const next =
+        typeof window !== "undefined"
+          ? new URLSearchParams(window.location.search).get("next")
+          : null;
+      const destination =
+        next && next.startsWith("/") && !next.startsWith("//")
+          ? next
+          : outcome.href;
+      router.push(destination);
     } catch {
       toast.error(t("auth.toastError"));
     } finally {

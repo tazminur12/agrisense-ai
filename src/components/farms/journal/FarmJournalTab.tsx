@@ -27,7 +27,7 @@ interface FarmJournalTabProps {
 
 export function FarmJournalTab({ farm }: FarmJournalTabProps) {
   const { t } = useLanguage();
-  const { updateFarm } = useFarms();
+  const { addJournalEntry, updateJournalEntry, deleteJournalEntry } = useFarms();
 
   const [view, setView] = useState<JournalView>("grid");
   const [composerOpen, setComposerOpen] = useState(false);
@@ -47,42 +47,25 @@ export function FarmJournalTab({ farm }: FarmJournalTabProps) {
     return [a, b];
   }, [compareSelection, entries]);
 
-  const handlePost = (values: JournalComposerValues) => {
-    const newEntry: FarmJournalEntry = {
-      id: `je-${Date.now()}`,
-      farmId: farm.id,
-      imageUrl: values.imageUrl,
-      caption: values.caption,
-      cropStage: values.cropStage,
-      date: new Date().toISOString().split("T")[0]!,
-    };
-
-    updateFarm(farm.id, (f) => ({
-      ...f,
-      journalEntries: [newEntry, ...f.journalEntries],
-    }));
-    toast.success(t("journal.posted"));
+  const handlePost = async (values: JournalComposerValues) => {
+    const ok = await addJournalEntry(farm.id, values);
+    if (ok) toast.success(t("journal.posted"));
+    else toast.error(t("auth.toastError"));
   };
 
-  const handleSave = (
+  const handleSave = async (
     entryId: string,
     updates: { caption: string; cropStage: CropStage }
   ) => {
-    updateFarm(farm.id, (f) => ({
-      ...f,
-      journalEntries: f.journalEntries.map((e) =>
-        e.id === entryId ? { ...e, ...updates } : e
-      ),
-    }));
-    toast.success(t("journal.updated"));
+    const ok = await updateJournalEntry(farm.id, entryId, updates);
+    if (ok) toast.success(t("journal.updated"));
+    else toast.error(t("auth.toastError"));
   };
 
-  const handleDelete = (entryId: string) => {
-    updateFarm(farm.id, (f) => ({
-      ...f,
-      journalEntries: f.journalEntries.filter((e) => e.id !== entryId),
-    }));
-    toast.success(t("journal.deleted"));
+  const handleDelete = async (entryId: string) => {
+    const ok = await deleteJournalEntry(farm.id, entryId);
+    if (ok) toast.success(t("journal.deleted"));
+    else toast.error(t("auth.toastError"));
   };
 
   const handleCompareSelect = (entryId: string) => {

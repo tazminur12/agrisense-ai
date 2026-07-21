@@ -42,14 +42,39 @@ function daysAgo(days: number): string {
   return date.toISOString();
 }
 
+export const ALL_CROPS: MockCrop[] = [
+  { id: "crop-1",  nameBn: "ধান (বোরো)",   nameEn: "Rice (Boro)" },
+  { id: "crop-2",  nameBn: "ভুট্টা",        nameEn: "Corn" },
+  { id: "crop-3",  nameBn: "টমেটো",         nameEn: "Tomato" },
+  { id: "crop-4",  nameBn: "আলু",           nameEn: "Potato" },
+  { id: "crop-5",  nameBn: "পেঁয়াজ",       nameEn: "Onion" },
+  { id: "crop-6",  nameBn: "মরিচ",          nameEn: "Chili" },
+  { id: "crop-7",  nameBn: "বেগুন",         nameEn: "Brinjal" },
+  { id: "crop-8",  nameBn: "শসা",           nameEn: "Cucumber" },
+  { id: "crop-9",  nameBn: "কুমড়া",        nameEn: "Pumpkin" },
+  { id: "crop-10", nameBn: "মিষ্টিকুমড়া", nameEn: "Sweet Gourd" },
+  { id: "crop-11", nameBn: "ঢেঁড়স",        nameEn: "Okra" },
+  { id: "crop-12", nameBn: "পাট",           nameEn: "Jute" },
+  { id: "crop-13", nameBn: "সরিষা",         nameEn: "Mustard" },
+  { id: "crop-14", nameBn: "গম",            nameEn: "Wheat" },
+  { id: "crop-15", nameBn: "মসুর ডাল",     nameEn: "Lentil" },
+  { id: "crop-16", nameBn: "ছোলা",          nameEn: "Chickpea" },
+  { id: "crop-17", nameBn: "আখ",            nameEn: "Sugarcane" },
+  { id: "crop-18", nameBn: "কলা",           nameEn: "Banana" },
+  { id: "crop-19", nameBn: "পেঁপে",         nameEn: "Papaya" },
+  { id: "crop-20", nameBn: "আম",            nameEn: "Mango" },
+];
+
 export const mockFarms: MockFarm[] = [
   {
     id: "farm-1",
     nameBn: "উত্তর মাঠ",
     nameEn: "North Field",
     crops: [
-      { id: "crop-1", nameBn: "ধান (বোরো)", nameEn: "Rice (Boro)" },
-      { id: "crop-2", nameBn: "ভুট্টা", nameEn: "Corn" },
+      { id: "crop-1",  nameBn: "ধান (বোরো)", nameEn: "Rice (Boro)" },
+      { id: "crop-2",  nameBn: "ভুট্টা",      nameEn: "Corn" },
+      { id: "crop-14", nameBn: "গম",          nameEn: "Wheat" },
+      { id: "crop-12", nameBn: "পাট",         nameEn: "Jute" },
     ],
   },
   {
@@ -57,15 +82,35 @@ export const mockFarms: MockFarm[] = [
     nameBn: "দক্ষিণ বাগান",
     nameEn: "South Garden",
     crops: [
-      { id: "crop-3", nameBn: "টমেটো", nameEn: "Tomato" },
-      { id: "crop-4", nameBn: "আলু", nameEn: "Potato" },
+      { id: "crop-3",  nameBn: "টমেটো",   nameEn: "Tomato" },
+      { id: "crop-4",  nameBn: "আলু",     nameEn: "Potato" },
+      { id: "crop-6",  nameBn: "মরিচ",    nameEn: "Chili" },
+      { id: "crop-7",  nameBn: "বেগুন",   nameEn: "Brinjal" },
+      { id: "crop-8",  nameBn: "শসা",     nameEn: "Cucumber" },
+      { id: "crop-11", nameBn: "ঢেঁড়স",  nameEn: "Okra" },
     ],
   },
   {
     id: "farm-3",
     nameBn: "পশ্চিম প্লট",
     nameEn: "West Plot",
-    crops: [{ id: "crop-5", nameBn: "পেঁয়াজ", nameEn: "Onion" }],
+    crops: [
+      { id: "crop-5",  nameBn: "পেঁয়াজ",    nameEn: "Onion" },
+      { id: "crop-13", nameBn: "সরিষা",      nameEn: "Mustard" },
+      { id: "crop-15", nameBn: "মসুর ডাল",  nameEn: "Lentil" },
+      { id: "crop-16", nameBn: "ছোলা",       nameEn: "Chickpea" },
+    ],
+  },
+  {
+    id: "farm-4",
+    nameBn: "পূর্ব বাগান",
+    nameEn: "East Garden",
+    crops: [
+      { id: "crop-18", nameBn: "কলা",   nameEn: "Banana" },
+      { id: "crop-19", nameBn: "পেঁপে", nameEn: "Papaya" },
+      { id: "crop-20", nameBn: "আম",    nameEn: "Mango" },
+      { id: "crop-9",  nameBn: "কুমড়া", nameEn: "Pumpkin" },
+    ],
   },
 ];
 
@@ -181,11 +226,3 @@ export const mockHistoryReports: DiseaseHistoryReport[] = [
     },
   },
 ];
-
-export async function simulateDiseaseAnalysis(): Promise<DiseaseAnalysisResult> {
-  await new Promise((resolve) => setTimeout(resolve, 2200));
-  return {
-    ...mockAnalysisResult,
-    confidence: 75 + Math.floor(Math.random() * 20),
-  };
-}

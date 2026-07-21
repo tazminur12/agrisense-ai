@@ -1,3 +1,6 @@
+import { updateCurrentProfile } from "@/lib/auth/profile";
+import { createFarmOnApi } from "@/lib/farms/client";
+import { isSupabaseConfigured } from "@/lib/platform-demo";
 import type { LandUnit } from "@/components/farms/farms-data";
 import type { UserRole } from "@/types";
 
@@ -93,7 +96,27 @@ export function isOnboardingDone(): boolean {
 export async function saveOnboardingProfile(
   payload: OnboardingProfilePayload
 ): Promise<void> {
-  await new Promise((resolve) => setTimeout(resolve, 900));
+  if (isSupabaseConfigured()) {
+    const location = payload.farm?.location?.trim();
+    await updateCurrentProfile({
+      fullName: payload.fullName,
+      phone: payload.phone,
+      ...(location ? { location } : {}),
+    });
+
+    if (payload.farm && !payload.farm.skipped) {
+      await createFarmOnApi({
+        name: payload.farm.name,
+        location: payload.farm.location,
+        landSize: payload.farm.landSize,
+        landUnit: payload.farm.landUnit,
+        soilType: "loam",
+      });
+    }
+  } else {
+    await new Promise((resolve) => setTimeout(resolve, 900));
+  }
+
   localStorage.setItem(ONBOARDING_PROFILE_KEY, JSON.stringify(payload));
   setOnboardingStatus("complete");
   clearPendingOnboarding();

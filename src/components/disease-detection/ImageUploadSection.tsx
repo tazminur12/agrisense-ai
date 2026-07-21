@@ -14,10 +14,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useLanguage } from "@/hooks/useLanguage";
-import { mockFarms } from "@/components/disease-detection/disease-detection-data";
+import { ALL_CROPS, type MockFarm } from "@/components/disease-detection/disease-detection-data";
 import { cn } from "@/lib/utils";
 
 interface ImageUploadSectionProps {
+  farms: MockFarm[];
   imagePreview: string | null;
   onImageSelect: (file: File, previewUrl: string) => void;
   onImageRemove: () => void;
@@ -29,6 +30,7 @@ interface ImageUploadSectionProps {
 }
 
 export function ImageUploadSection({
+  farms,
   imagePreview,
   onImageSelect,
   onImageRemove,
@@ -43,8 +45,8 @@ export function ImageUploadSection({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
 
-  const selectedFarm = mockFarms.find((f) => f.id === farmId);
-  const crops = selectedFarm?.crops ?? [];
+  const selectedFarm = farms.find((f) => f.id === farmId);
+  const crops = selectedFarm ? selectedFarm.crops : ALL_CROPS;
 
   const handleFile = useCallback(
     (file: File) => {
@@ -176,7 +178,7 @@ export function ImageUploadSection({
               value={farmId}
               onValueChange={(value) => {
                 onFarmChange(value);
-                const farm = mockFarms.find((f) => f.id === value);
+                const farm = farms.find((f) => f.id === value);
                 if (farm?.crops[0]) onCropChange(farm.crops[0].id);
               }}
               disabled={disabled}
@@ -185,7 +187,7 @@ export function ImageUploadSection({
                 <SelectValue placeholder={t("diseaseDetection.selectFarm")} />
               </SelectTrigger>
               <SelectContent>
-                {mockFarms.map((farm) => (
+                {farms.map((farm) => (
                   <SelectItem key={farm.id} value={farm.id}>
                     {lang === "bn" ? farm.nameBn : farm.nameEn}
                   </SelectItem>
@@ -199,7 +201,7 @@ export function ImageUploadSection({
             <Select
               value={cropId}
               onValueChange={onCropChange}
-              disabled={disabled || !farmId}
+              disabled={disabled}
             >
               <SelectTrigger id="crop-select">
                 <SelectValue placeholder={t("diseaseDetection.selectCrop")} />

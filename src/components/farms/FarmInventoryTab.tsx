@@ -35,14 +35,11 @@ interface FarmInventoryTabProps {
 
 export function FarmInventoryTab({ farm }: FarmInventoryTabProps) {
   const { lang, t } = useLanguage();
-  const { updateFarm } = useFarms();
+  const { addInventoryItem } = useFarms();
   const [dialogOpen, setDialogOpen] = useState(false);
 
-  const handleAdd = (values: InventoryFormValues) => {
-    updateFarm(farm.id, (f) => ({
-      ...f,
-      inventory: [...f.inventory, { id: `inv-${Date.now()}`, ...values }],
-    }));
+  const handleAdd = async (values: InventoryFormValues) => {
+    await addInventoryItem(farm.id, values);
   };
 
   return (

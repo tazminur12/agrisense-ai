@@ -81,16 +81,20 @@ const productLinks: { href: string; labelKey: TranslationKey }[] = [
 
 const companyLinks: { href: string; labelKey: TranslationKey }[] = [
   { href: "/about", labelKey: "footer.about" },
+  { href: "/partners", labelKey: "footer.partners" },
+  { href: "/case-studies", labelKey: "footer.caseStudies" },
   { href: "/blog", labelKey: "footer.blog" },
   { href: "/contact", labelKey: "footer.contact" },
   { href: "/how-it-works", labelKey: "footer.howItWorks" },
 ];
 
 const supportLinks: { href: string; labelKey: TranslationKey }[] = [
+  { href: "/demo", labelKey: "footer.liveDemo" },
+  { href: "/roi-calculator", labelKey: "footer.roiCalculator" },
+  { href: "/security", labelKey: "footer.security" },
   { href: "/contact", labelKey: "footer.helpCenter" },
   { href: "/privacy", labelKey: "footer.privacyPolicy" },
   { href: "/terms", labelKey: "footer.termsOfService" },
-  { href: "/contact", labelKey: "footer.faq" },
 ];
 
 const socialLinks = [

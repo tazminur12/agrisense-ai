@@ -39,7 +39,7 @@ interface FarmExpensesTabProps {
 
 export function FarmExpensesTab({ farm }: FarmExpensesTabProps) {
   const { lang, t } = useLanguage();
-  const { updateFarm } = useFarms();
+  const { addExpense } = useFarms();
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const monthTotal = useMemo(
@@ -66,14 +66,8 @@ export function FarmExpensesTab({ farm }: FarmExpensesTabProps) {
     }));
   }, [farm.expenses, t]);
 
-  const handleAdd = (values: ExpenseFormValues) => {
-    updateFarm(farm.id, (f) => ({
-      ...f,
-      expenses: [
-        { id: `exp-${Date.now()}`, ...values, note: values.note ?? "" },
-        ...f.expenses,
-      ],
-    }));
+  const handleAdd = async (values: ExpenseFormValues) => {
+    await addExpense(farm.id, values);
   };
 
   return (

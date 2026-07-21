@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { BarChart3, GitCompare, Save, Sprout } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { CropPlanningEmptyState } from "@/components/crop-planning/CropPlanningEmptyState";
 import { CropPlanningForm } from "@/components/crop-planning/CropPlanningForm";
 import { CropPlanningHistory } from "@/components/crop-planning/CropPlanningHistory";
@@ -13,11 +14,18 @@ import { CropRecommendationCard } from "@/components/crop-planning/CropRecommend
 import {
   mockSavedPlans,
   planningLocations,
-  simulateCropPlanning,
   type CropPlanningInput,
   type CropRecommendation,
   type SavedCropPlan,
 } from "@/components/crop-planning/crop-planning-data";
+import type { Farm } from "@/components/farms/farms-data";
+import {
+  analyzeCropPlanOnApi,
+  fetchCropPlansFromApi,
+  saveCropPlanOnApi,
+} from "@/lib/crop-planning/client";
+import { fetchFarmsFromApi } from "@/lib/farms/client";
+import { isSupabaseConfigured } from "@/lib/platform-demo";
 import { useLanguage } from "@/hooks/useLanguage";
 import { toast } from "sonner";
 
@@ -30,16 +38,47 @@ const defaultInput: CropPlanningInput = {
 
 export default function CropPlanningPage() {
   const { lang, t } = useLanguage();
+  const usingApi = isSupabaseConfigured();
 
   const [form, setForm] = useState<CropPlanningInput>(defaultInput);
+  const [farms, setFarms] = useState<Farm[]>([]);
+  const [loading, setLoading] = useState(usingApi);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [results, setResults] = useState<CropRecommendation[] | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [compareMode, setCompareMode] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [selectedCropId, setSelectedCropId] = useState<string | null>(null);
-  const [savedPlans, setSavedPlans] = useState<SavedCropPlan[]>(mockSavedPlans);
+  const [savedPlans, setSavedPlans] = useState<SavedCropPlan[]>(
+    usingApi ? [] : mockSavedPlans
+  );
   const [isSaved, setIsSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function load() {
+      if (!usingApi) return;
+      setLoading(true);
+      try {
+        const [apiFarms, plans] = await Promise.all([
+          fetchFarmsFromApi(),
+          fetchCropPlansFromApi(),
+        ]);
+        if (cancelled) return;
+        setFarms(apiFarms);
+        setSavedPlans(plans);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [usingApi]);
 
   const currentStep = isAnalyzing ? 2 : results ? 3 : 1;
   const showEmpty = !results && !isAnalyzing;
@@ -67,7 +106,7 @@ export default function CropPlanningPage() {
     setIsSaved(false);
 
     try {
-      const recommendations = await simulateCropPlanning(form);
+      const recommendations = await analyzeCropPlanOnApi(form);
       setResults(recommendations);
       setSelectedCropId(recommendations[0]?.id ?? null);
     } catch {
@@ -77,26 +116,78 @@ export default function CropPlanningPage() {
     }
   };
 
-  const handleSavePlan = () => {
+  const handleSavePlan = async () => {
     if (!results || !selectedCropId) return;
     const chosen = results.find((r) => r.id === selectedCropId);
     if (!chosen) return;
 
-    const newPlan: SavedCropPlan = {
-      id: `plan-${Date.now()}`,
-      createdAt: new Date().toISOString(),
-      locationId: form.locationId,
-      landSize: form.landSize,
-      landUnit: form.landUnit,
-      season: form.season,
-      chosenCrop: chosen.cropName,
-      estimatedProfit: chosen.estimatedProfit,
-    };
+    setSaving(true);
+    try {
+      if (usingApi) {
+        const saved = await saveCropPlanOnApi({
+          farmId: form.farmId ?? null,
+          locationId: form.locationId,
+          landSize: form.landSize,
+          landUnit: form.landUnit,
+          season: form.season,
+          soilType: form.soilType ?? null,
+          budget: form.budget ?? null,
+          cropId: chosen.id,
+          chosenCropBn: chosen.cropName.bn,
+          chosenCropEn: chosen.cropName.en,
+          estimatedProfit: chosen.estimatedProfit,
+          estimatedCost: chosen.estimatedCost,
+          expectedYieldValue: chosen.expectedYield.value,
+          expectedYieldUnitBn: chosen.expectedYield.unit.bn,
+          expectedYieldUnitEn: chosen.expectedYield.unit.en,
+          roi: chosen.roi,
+          matchScore: chosen.matchScore,
+          costBreakdown: chosen.costBreakdown,
+          timeline: chosen.timeline,
+          riskFactors: chosen.riskFactors,
+          recommendations: results,
+        });
 
-    setSavedPlans((prev) => [newPlan, ...prev]);
-    setIsSaved(true);
-    toast.success(t("cropPlanning.planSaved"));
+        if (!saved) {
+          toast.error(t("auth.toastError"));
+          return;
+        }
+
+        setSavedPlans((prev) => [saved, ...prev]);
+        setIsSaved(true);
+        toast.success(t("cropPlanning.planSaved"));
+        return;
+      }
+
+      const newPlan: SavedCropPlan = {
+        id: `plan-${Date.now()}`,
+        createdAt: new Date().toISOString(),
+        locationId: form.locationId,
+        landSize: form.landSize,
+        landUnit: form.landUnit,
+        season: form.season,
+        chosenCrop: chosen.cropName,
+        estimatedProfit: chosen.estimatedProfit,
+        farmId: form.farmId,
+      };
+
+      setSavedPlans((prev) => [newPlan, ...prev]);
+      setIsSaved(true);
+      toast.success(t("cropPlanning.planSaved"));
+    } finally {
+      setSaving(false);
+    }
   };
+
+  if (loading) {
+    return (
+      <div className="space-y-8">
+        <Skeleton className="h-16 w-full max-w-lg" />
+        <Skeleton className="h-72 w-full rounded-2xl" />
+        <Skeleton className="h-40 w-full rounded-2xl" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8">
@@ -121,9 +212,10 @@ export default function CropPlanningPage() {
       <CropPlanningForm
         value={form}
         onChange={setForm}
-        onSubmit={handleAnalyze}
-        disabled={isAnalyzing}
+        onSubmit={() => void handleAnalyze()}
+        disabled={isAnalyzing || saving}
         error={formError}
+        farms={farms}
       />
 
       {isAnalyzing && <CropPlanningLoader />}
@@ -176,11 +268,15 @@ export default function CropPlanningPage() {
               type="button"
               size="lg"
               className="min-h-[44px] w-full sm:w-auto"
-              onClick={handleSavePlan}
-              disabled={isSaved || !selectedCropId}
+              onClick={() => void handleSavePlan()}
+              disabled={isSaved || !selectedCropId || saving}
             >
               <Save className="h-4 w-4" aria-hidden />
-              {isSaved ? t("cropPlanning.planSaved") : t("cropPlanning.savePlan")}
+              {isSaved
+                ? t("cropPlanning.planSaved")
+                : saving
+                  ? t("common.loading")
+                  : t("cropPlanning.savePlan")}
             </Button>
             {selectedCropId && (
               <p className="text-sm text-krishi-ink/60 dark:text-krishi-dark-text/60">

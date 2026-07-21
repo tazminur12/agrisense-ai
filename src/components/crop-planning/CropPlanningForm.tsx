@@ -1,6 +1,6 @@
 "use client";
 
-import { MapPin } from "lucide-react";
+import { MapPin, Sprout } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,7 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { LAND_UNIT_KEYS, SOIL_TYPE_KEYS } from "@/components/farms/farm-utils";
-import type { LandUnit, SoilType } from "@/components/farms/farms-data";
+import type { Farm, LandUnit, SoilType } from "@/components/farms/farms-data";
 import {
   planningLocations,
   type CropPlanningInput,
@@ -30,7 +30,19 @@ const SEASON_KEYS = {
 } as const;
 
 const LAND_UNITS: LandUnit[] = ["bigha", "acre", "hectare"];
-const SOIL_TYPES: SoilType[] = ["clay", "sandy", "loam"];
+const SOIL_TYPES: SoilType[] = ["clay", "sandy", "loam", "silt"];
+
+export function matchLocationIdFromFarmLocation(location: string): string {
+  const normalized = location.toLowerCase();
+  const found = planningLocations.find(
+    (loc) =>
+      normalized.includes(loc.districtBn) ||
+      normalized.includes(loc.districtEn.toLowerCase()) ||
+      normalized.includes(loc.upazilaBn) ||
+      normalized.includes(loc.upazilaEn.toLowerCase())
+  );
+  return found?.id ?? planningLocations[0]?.id ?? "";
+}
 
 interface CropPlanningFormProps {
   value: CropPlanningInput;
@@ -38,6 +50,7 @@ interface CropPlanningFormProps {
   onSubmit: () => void;
   disabled?: boolean;
   error?: string | null;
+  farms?: Farm[];
 }
 
 export function CropPlanningForm({
@@ -46,6 +59,7 @@ export function CropPlanningForm({
   onSubmit,
   disabled,
   error,
+  farms = [],
 }: CropPlanningFormProps) {
   const { lang, t } = useLanguage();
 
@@ -54,12 +68,57 @@ export function CropPlanningForm({
     val: CropPlanningInput[K]
   ) => onChange({ ...value, [key]: val });
 
+  const handleFarmSelect = (farmId: string) => {
+    if (farmId === "none") {
+      onChange({ ...value, farmId: undefined });
+      return;
+    }
+
+    const farm = farms.find((f) => f.id === farmId);
+    if (!farm) return;
+
+    onChange({
+      ...value,
+      farmId: farm.id,
+      landSize: farm.landSize,
+      landUnit: farm.landUnit,
+      soilType: farm.soilType,
+      locationId: matchLocationIdFromFarmLocation(farm.location),
+    });
+  };
+
   return (
     <Card>
       <CardHeader className="pb-4">
         <CardTitle className="text-lg">{t("cropPlanning.formTitle")}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-5">
+        {farms.length > 0 && (
+          <div className="space-y-2">
+            <Label htmlFor="plan-farm" className="flex items-center gap-2">
+              <Sprout className="h-4 w-4 text-krishi-leaf" aria-hidden />
+              {t("cropPlanning.selectFarmOptional")}
+            </Label>
+            <Select
+              value={value.farmId ?? "none"}
+              onValueChange={handleFarmSelect}
+              disabled={disabled}
+            >
+              <SelectTrigger id="plan-farm">
+                <SelectValue placeholder={t("cropPlanning.selectFarmOptional")} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">{t("cropPlanning.noFarmSelected")}</SelectItem>
+                {farms.map((farm) => (
+                  <SelectItem key={farm.id} value={farm.id}>
+                    {farm.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
+
         <div className="space-y-2">
           <Label htmlFor="plan-location" className="flex items-center gap-2">
             <MapPin className="h-4 w-4 text-krishi-leaf" aria-hidden />

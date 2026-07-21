@@ -33,7 +33,7 @@ export function RegionMiniMap({ pins }: RegionMiniMapProps) {
     <div>
       <svg
         viewBox="0 0 320 200"
-        className="h-auto w-full rounded-lg bg-krishi-mist/30 dark:bg-krishi-dark-border/30"
+        className="h-auto w-full rounded-xl bg-linear-to-br from-krishi-mist/40 to-krishi-leaf/5 dark:from-krishi-dark-border/30 dark:to-krishi-leaf/5"
         aria-label={t("officer.regionMapTitle")}
       >
         <rect x="10" y="10" width="300" height="180" rx="8" fill="var(--krishi-mist)" opacity="0.25" />

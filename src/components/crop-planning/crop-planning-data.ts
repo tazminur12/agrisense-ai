@@ -50,6 +50,7 @@ export interface CropPlanningInput {
   season: Season;
   soilType?: SoilType;
   budget?: number;
+  farmId?: string;
 }
 
 export interface SavedCropPlan {
@@ -61,6 +62,8 @@ export interface SavedCropPlan {
   season: Season;
   chosenCrop: BilingualText;
   estimatedProfit: number;
+  farmId?: string;
+  farmName?: string;
 }
 
 export const planningLocations: PlanningLocation[] = [

@@ -1,12 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Camera } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Card,
   CardContent,
@@ -15,15 +16,50 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { mockUserProfile } from "@/components/settings/settings-data";
+import {
+  fetchCurrentProfile,
+  updateCurrentProfile,
+  uploadAvatar,
+} from "@/lib/auth/profile";
 import { useLanguage } from "@/hooks/useLanguage";
 
 export function ProfileTab() {
   const { t } = useLanguage();
   const fileRef = useRef<HTMLInputElement>(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [profile, setProfile] = useState(mockUserProfile);
   const [avatarPreview, setAvatarPreview] = useState<string | undefined>(
     profile.avatarUrl
   );
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function load() {
+      setLoading(true);
+      const apiProfile = await fetchCurrentProfile();
+      if (cancelled) return;
+
+      if (apiProfile) {
+        setProfile({
+          name: apiProfile.fullName,
+          email: apiProfile.email,
+          phone: apiProfile.phone ?? "",
+          location: apiProfile.location ?? "",
+          avatarUrl: apiProfile.avatarUrl ?? undefined,
+        });
+        setAvatarPreview(apiProfile.avatarUrl ?? undefined);
+      }
+
+      setLoading(false);
+    }
+
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const initials = profile.name
     .split(" ")
@@ -32,17 +68,60 @@ export function ProfileTab() {
     .slice(0, 2)
     .toUpperCase();
 
-  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const url = URL.createObjectURL(file);
-    setAvatarPreview(url);
+
+    const preview = URL.createObjectURL(file);
+    setAvatarPreview(preview);
+
+    const result = await uploadAvatar(file);
+    if (result.success) {
+      setAvatarPreview(result.avatarUrl);
+      toast.success(t("settings.saveSuccess"));
+    } else {
+      toast.error(t("auth.toastError"));
+    }
   };
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    toast.success(t("settings.saveSuccess"));
+    setSaving(true);
+
+    try {
+      const result = await updateCurrentProfile({
+        fullName: profile.name,
+        phone: profile.phone,
+        location: profile.location || null,
+      });
+
+      if (result.success) {
+        toast.success(t("settings.saveSuccess"));
+      } else if (result.error === "phone_taken") {
+        toast.error(t("auth.toastPhoneTaken"));
+      } else {
+        toast.error(t("auth.toastError"));
+      }
+    } finally {
+      setSaving(false);
+    }
   };
+
+  if (loading) {
+    return (
+      <Card>
+        <CardHeader>
+          <Skeleton className="h-6 w-40" />
+          <Skeleton className="h-4 w-64" />
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <Skeleton className="h-24 w-24 rounded-full" />
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-10 w-full" />
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <Card>
@@ -107,9 +186,8 @@ export function ProfileTab() {
                 id="profile-email"
                 type="email"
                 value={profile.email}
-                onChange={(e) =>
-                  setProfile((p) => ({ ...p, email: e.target.value }))
-                }
+                readOnly
+                className="bg-krishi-mist/30 dark:bg-krishi-dark-bg/50"
               />
             </div>
             <div className="space-y-2 sm:col-span-2">
@@ -124,8 +202,8 @@ export function ProfileTab() {
             </div>
           </div>
 
-          <Button type="submit" className="min-h-[44px]">
-            {t("common.save")}
+          <Button type="submit" className="min-h-[44px]" disabled={saving}>
+            {saving ? t("common.loading") : t("common.save")}
           </Button>
         </form>
       </CardContent>

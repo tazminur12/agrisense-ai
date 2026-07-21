@@ -1,4 +1,3 @@
-import { createClient } from "@/lib/supabase/client";
 import { isPlatformDemoMode, isSupabaseConfigured } from "@/lib/platform-demo";
 import type { AdminProfile, PlatformRole } from "@/types/admin";
 
@@ -7,6 +6,23 @@ export function isAdminDevBypass(): boolean {
   if (isPlatformDemoMode()) return true;
   if (!isSupabaseConfigured()) return true;
   return false;
+}
+
+async function fetchSessionProfile(): Promise<AdminProfile | null> {
+  try {
+    const response = await fetch("/api/auth/profile", {
+      credentials: "same-origin",
+    });
+
+    if (!response.ok) {
+      return null;
+    }
+
+    const data = (await response.json()) as { profile?: AdminProfile | null };
+    return data.profile ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export async function checkSuperAdminAccess(): Promise<{
@@ -25,41 +41,19 @@ export async function checkSuperAdminAccess(): Promise<{
     };
   }
 
-  try {
-    const supabase = createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+  const profile = await fetchSessionProfile();
 
-    if (!user) {
-      return { authorized: false, profile: null };
-    }
-
-    const { data: profile, error } = await supabase
-      .from("profiles")
-      .select("id, role, full_name, email")
-      .eq("id", user.id)
-      .single();
-
-    if (error || !profile) {
-      return { authorized: false, profile: null };
-    }
-
-    const role = profile.role as PlatformRole;
-    if (role !== "super_admin") {
-      return { authorized: false, profile: null };
-    }
-
-    return {
-      authorized: true,
-      profile: {
-        id: profile.id,
-        role,
-        fullName: profile.full_name ?? user.email ?? "Admin",
-        email: profile.email ?? user.email ?? "",
-      },
-    };
-  } catch {
+  if (!profile || profile.role !== "super_admin") {
     return { authorized: false, profile: null };
   }
+
+  return {
+    authorized: true,
+    profile: {
+      id: profile.id,
+      role: profile.role as PlatformRole,
+      fullName: profile.fullName,
+      email: profile.email,
+    },
+  };
 }

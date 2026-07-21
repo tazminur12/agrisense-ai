@@ -1,0 +1,354 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Profile {
+  id                 String    @id @db.Uuid
+  email              String?
+  phone              String?   @unique
+  fullName           String?   @map("full_name")
+  role               String    @default("farmer")
+  status             String    @default("active")
+  plan               String    @default("free")
+  verificationStatus String?   @map("verification_status")
+  avatarUrl          String?   @map("avatar_url")
+  location           String?
+  bio                String?
+  lastActiveAt       DateTime? @map("last_active_at") @db.Timestamptz(6)
+  deletedAt          DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  farms              Farm[]
+  diseaseReports     DiseaseReport[]
+  cropPlans          CropPlan[]
+  marketplaceListings MarketplaceListing[]
+  marketplaceRequests MarketplaceBuyerRequest[]
+  marketplaceOrders   MarketplaceOrder[]
+  chatConversations   ChatConversation[]
+
+  @@index([email])
+  @@index([role])
+  @@index([status])
+  @@index([plan])
+  @@index([deletedAt])
+  @@map("profiles")
+}
+
+model RoleConfig {
+  role           String   @id
+  labelBn        String   @map("label_bn")
+  labelEn        String   @map("label_en")
+  descriptionBn  String   @map("description_bn") @db.Text
+  descriptionEn  String   @map("description_en") @db.Text
+  isSystem       Boolean  @default(true) @map("is_system")
+  isActive       Boolean  @default(true) @map("is_active")
+  sortOrder      Int      @default(0) @map("sort_order")
+  permissions    Json
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([isActive])
+  @@map("role_configs")
+}
+
+model Farm {
+  id            String   @id @default(uuid()) @db.Uuid
+  ownerId       String   @map("owner_id") @db.Uuid
+  name          String
+  location      String
+  landSize      Float    @map("land_size")
+  landUnit      String   @map("land_unit")
+  soilType      String   @map("soil_type")
+  currentCropBn String   @default("—") @map("current_crop_bn")
+  currentCropEn String   @default("—") @map("current_crop_en")
+  thumbnailUrl  String?  @map("thumbnail_url")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  owner          Profile            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  expenses       FarmExpense[]
+  workers        FarmWorker[]
+  harvests       HarvestRecord[]
+  inventory      InventoryItem[]
+  journalEntries FarmJournalEntry[]
+  diseaseReports DiseaseReport[]
+  cropPlans      CropPlan[]
+
+  @@index([ownerId])
+  @@map("farms")
+}
+
+model FarmExpense {
+  id       String   @id @default(uuid()) @db.Uuid
+  farmId   String   @map("farm_id") @db.Uuid
+  date     DateTime @db.Date
+  category String
+  amount   Float
+  note     String   @default("")
+  farm     Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+
+  @@index([farmId, date])
+  @@map("farm_expenses")
+}
+
+model FarmWorker {
+  id           String @id @default(uuid()) @db.Uuid
+  farmId       String @map("farm_id") @db.Uuid
+  name         String
+  roleBn       String @map("role_bn")
+  roleEn       String @map("role_en")
+  phone        String
+  dailyWage    Float  @map("daily_wage")
+  status       String @default("active")
+  presentToday Boolean @default(false) @map("present_today")
+  farm         Farm   @relation(fields: [farmId], references: [id], onDelete: Cascade)
+
+  @@index([farmId])
+  @@map("farm_workers")
+}
+
+model HarvestRecord {
+  id           String   @id @default(uuid()) @db.Uuid
+  farmId       String   @map("farm_id") @db.Uuid
+  cropBn       String   @map("crop_bn")
+  cropEn       String   @map("crop_en")
+  date         DateTime @db.Date
+  quantity     Float
+  unit         String
+  qualityGrade String   @map("quality_grade")
+  farm         Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+
+  @@index([farmId, date])
+  @@map("harvest_records")
+}
+
+model InventoryItem {
+  id                String @id @default(uuid()) @db.Uuid
+  farmId            String @map("farm_id") @db.Uuid
+  nameBn            String @map("name_bn")
+  nameEn            String @map("name_en")
+  category          String
+  quantity          Float
+  unitBn            String @map("unit_bn")
+  unitEn            String @map("unit_en")
+  lowStockThreshold Float  @map("low_stock_threshold")
+  farm              Farm   @relation(fields: [farmId], references: [id], onDelete: Cascade)
+
+  @@index([farmId])
+  @@map("inventory_items")
+}
+
+model FarmJournalEntry {
+  id                    String   @id @default(uuid()) @db.Uuid
+  farmId                String   @map("farm_id") @db.Uuid
+  imageUrl              String   @map("image_url")
+  caption               String   @default("")
+  cropStage             String   @map("crop_stage")
+  date                  DateTime @db.Date
+  linkedDiseaseReportId String?  @map("linked_disease_report_id") @db.Uuid
+  createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  farm                  Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+
+  @@index([farmId, date])
+  @@map("farm_journal_entries")
+}
+
+model DiseaseReport {
+  id              String   @id @default(uuid()) @db.Uuid
+  userId          String   @map("user_id") @db.Uuid
+  farmId          String?  @map("farm_id") @db.Uuid
+  cropId          String   @map("crop_id")
+  cropNameBn      String   @map("crop_name_bn")
+  cropNameEn      String   @map("crop_name_en")
+  imageUrl        String   @map("image_url")
+  diseaseSlug     String   @map("disease_slug")
+  diseaseNameBn   String   @map("disease_name_bn")
+  diseaseNameEn   String   @map("disease_name_en")
+  confidence      Float
+  isHealthy       Boolean  @default(false) @map("is_healthy")
+  isLowConfidence Boolean  @default(false) @map("is_low_confidence")
+  causeBn         String   @map("cause_bn") @db.Text
+  causeEn         String   @map("cause_en") @db.Text
+  treatmentBn     String[] @map("treatment_bn")
+  treatmentEn     String[] @map("treatment_en")
+  pesticideBn     String   @map("pesticide_bn") @db.Text
+  pesticideEn     String   @map("pesticide_en") @db.Text
+  topPredictions  Json?    @map("top_predictions")
+  modelSource     String?  @map("model_source")
+  detectedAt      DateTime @default(now()) @map("detected_at") @db.Timestamptz(6)
+  status          String   @default("open")
+
+  user Profile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  farm Farm?   @relation(fields: [farmId], references: [id], onDelete: SetNull)
+
+  @@index([userId, detectedAt])
+  @@index([farmId, detectedAt])
+  @@map("disease_reports")
+}
+
+model CropPlan {
+  id                   String   @id @default(uuid()) @db.Uuid
+  userId               String   @map("user_id") @db.Uuid
+  farmId               String?  @map("farm_id") @db.Uuid
+  locationId           String   @map("location_id")
+  landSize             Float    @map("land_size")
+  landUnit             String   @map("land_unit")
+  season               String
+  soilType             String?  @map("soil_type")
+  budget               Float?
+  cropId               String?  @map("crop_id")
+  chosenCropBn         String   @map("chosen_crop_bn")
+  chosenCropEn         String   @map("chosen_crop_en")
+  estimatedProfit      Float    @map("estimated_profit")
+  estimatedCost        Float?   @map("estimated_cost")
+  expectedYieldValue   Float?   @map("expected_yield_value")
+  expectedYieldUnitBn  String?  @map("expected_yield_unit_bn")
+  expectedYieldUnitEn  String?  @map("expected_yield_unit_en")
+  roi                  Float?
+  matchScore           Float?   @map("match_score")
+  costSeeds            Float?   @map("cost_seeds")
+  costFertilizer       Float?   @map("cost_fertilizer")
+  costLabor            Float?   @map("cost_labor")
+  costPesticide        Float?   @map("cost_pesticide")
+  costIrrigation       Float?   @map("cost_irrigation")
+  plantingWeek         Int?     @map("planting_week")
+  careWeeks            Int?     @map("care_weeks")
+  harvestWeek          Int?     @map("harvest_week")
+  riskFactorsBn        String[] @map("risk_factors_bn")
+  riskFactorsEn        String[] @map("risk_factors_en")
+  recommendations      Json?
+  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user Profile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  farm Farm?   @relation(fields: [farmId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([farmId])
+  @@map("crop_plans")
+}
+
+model MarketplaceListing {
+  id             String   @id @default(uuid()) @db.Uuid
+  sellerId       String   @map("seller_id") @db.Uuid
+  nameBn         String   @map("name_bn")
+  nameEn         String   @map("name_en")
+  category       String
+  cropTypeBn     String   @map("crop_type_bn")
+  cropTypeEn     String   @map("crop_type_en")
+  quantity       Float
+  unitBn         String   @map("unit_bn")
+  unitEn         String   @map("unit_en")
+  pricePerUnit   Float    @map("price_per_unit")
+  descriptionBn  String   @map("description_bn")
+  descriptionEn  String   @map("description_en")
+  images         String[] @default([])
+  status         String   @default("active")
+  locationBn     String   @map("location_bn")
+  locationEn     String   @map("location_en")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  seller   Profile                   @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  requests MarketplaceBuyerRequest[]
+  orders   MarketplaceOrder[]
+
+  @@index([sellerId, createdAt])
+  @@index([status, createdAt])
+  @@index([category])
+  @@map("marketplace_listings")
+}
+
+model MarketplaceBuyerRequest {
+  id              String   @id @default(uuid()) @db.Uuid
+  listingId       String   @map("listing_id") @db.Uuid
+  buyerUserId     String?  @map("buyer_user_id") @db.Uuid
+  buyerName       String   @map("buyer_name")
+  quantityWanted  Float    @map("quantity_wanted")
+  message         String
+  contactPhone    String   @map("contact_phone")
+  contactEmail    String?  @map("contact_email")
+  status          String   @default("pending")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  listing MarketplaceListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  buyer   Profile?           @relation(fields: [buyerUserId], references: [id], onDelete: SetNull)
+  order   MarketplaceOrder?
+
+  @@index([listingId, createdAt])
+  @@index([buyerUserId])
+  @@index([status])
+  @@map("marketplace_buyer_requests")
+}
+
+model MarketplaceOrder {
+  id               String    @id @default(uuid()) @db.Uuid
+  sellerId         String    @map("seller_id") @db.Uuid
+  listingId        String    @map("listing_id") @db.Uuid
+  buyerRequestId   String?   @unique @map("buyer_request_id") @db.Uuid
+  buyerName        String    @map("buyer_name")
+  buyerPhone       String    @map("buyer_phone")
+  buyerEmail       String?   @map("buyer_email")
+  productNameBn    String    @map("product_name_bn")
+  productNameEn    String    @map("product_name_en")
+  quantity         Float
+  unitBn           String    @map("unit_bn")
+  unitEn           String    @map("unit_en")
+  pricePerUnit     Float     @map("price_per_unit")
+  totalAmount      Float     @map("total_amount")
+  paymentMethod    String    @default("cod") @map("payment_method")
+  paymentStatus    String    @default("unpaid") @map("payment_status")
+  paymentTxnId     String?   @map("payment_txn_id")
+  paymentNote      String?   @map("payment_note")
+  paidAt           DateTime? @map("paid_at") @db.Timestamptz(6)
+  deliveryStatus   String    @default("preparing") @map("delivery_status")
+  deliveryMethod   String    @default("dropoff") @map("delivery_method")
+  deliveryAddress  String?   @map("delivery_address")
+  deliveryNote     String?   @map("delivery_note")
+  scheduledAt      DateTime? @map("scheduled_at") @db.Timestamptz(6)
+  deliveredAt      DateTime? @map("delivered_at") @db.Timestamptz(6)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  seller       Profile                 @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  listing      MarketplaceListing      @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  buyerRequest MarketplaceBuyerRequest? @relation(fields: [buyerRequestId], references: [id], onDelete: SetNull)
+
+  @@index([sellerId, createdAt])
+  @@index([paymentStatus])
+  @@index([deliveryStatus])
+  @@map("marketplace_orders")
+}
+
+model ChatConversation {
+  id        String        @id @default(uuid()) @db.Uuid
+  userId    String        @map("user_id") @db.Uuid
+  title     String        @default("")
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+  user      Profile       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages  ChatMessage[]
+
+  @@index([userId, updatedAt])
+  @@map("chat_conversations")
+}
+
+model ChatMessage {
+  id             String           @id @default(uuid()) @db.Uuid
+  conversationId String           @map("conversation_id") @db.Uuid
+  role           String
+  content        String
+  imageUrl       String?          @map("image_url")
+  feedback       String?
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  conversation   ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@map("chat_messages")
+}

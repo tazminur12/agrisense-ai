@@ -17,6 +17,7 @@
 /.next/
 /out/
 
+ .env.local
 # production
 /build
 
@@ -39,3 +40,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# ML artifacts
+/ml/venv/
+/ml/datasets/
+/ml/models/*.pt
+/ml/reports/
+__pycache__/
+*.pyc

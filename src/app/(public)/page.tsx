@@ -2,6 +2,9 @@ import { FeaturesGrid } from "@/components/landing/FeaturesGrid";
 import { FinalCtaSection } from "@/components/landing/FinalCtaSection";
 import { HeroSection } from "@/components/landing/HeroSection";
 import { HowItWorksSection } from "@/components/landing/HowItWorksSection";
+import { LandingExploreStrip } from "@/components/landing/LandingExploreStrip";
+import { LandingTrustBar } from "@/components/landing/LandingTrustBar";
+import { PartnersStrip } from "@/components/landing/PartnersStrip";
 import { PricingPreviewSection } from "@/components/landing/PricingPreviewSection";
 import { ProblemStrip } from "@/components/landing/ProblemStrip";
 import { StatsBar } from "@/components/landing/StatsBar";
@@ -12,11 +15,14 @@ export default function LandingPage() {
     <main className="flex flex-1 flex-col">
       <HeroSection />
       <StatsBar />
+      <PartnersStrip />
       <ProblemStrip />
       <FeaturesGrid />
       <HowItWorksSection />
+      <LandingExploreStrip />
       <TestimonialsSection />
       <PricingPreviewSection />
+      <LandingTrustBar />
       <FinalCtaSection />
     </main>
   );

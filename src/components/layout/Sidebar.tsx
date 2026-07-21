@@ -11,6 +11,8 @@ import {
   Settings,
   Sprout,
   Store,
+  Truck,
+  User,
   Wheat,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -32,7 +34,9 @@ const navItems: {
   { href: "/weather", labelKey: "nav.weather", icon: CloudSun },
   { href: "/crop-planning", labelKey: "nav.cropPlanning", icon: Wheat },
   { href: "/marketplace/manage", labelKey: "nav.marketplace", icon: Store },
+  { href: "/delivery-payment", labelKey: "nav.deliveryPayment", icon: Truck },
   { href: "/ai-assistant", labelKey: "nav.aiAssistant", icon: Bot },
+  { href: "/profile", labelKey: "nav.profile", icon: User },
   { href: "/settings", labelKey: "nav.settings", icon: Settings },
 ];
 

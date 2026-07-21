@@ -12,13 +12,19 @@ export function MarketplaceMobilePriceStrip() {
   const { marketPrices } = useMarketplace();
 
   return (
-    <section className="border-b border-krishi-mist bg-white lg:hidden dark:border-krishi-dark-border dark:bg-krishi-dark-surface">
+    <section className="border-b border-krishi-mist/80 bg-linear-to-r from-krishi-canopy/5 via-white to-krishi-sun/5 lg:hidden dark:border-krishi-dark-border dark:from-krishi-dark-bg dark:via-krishi-dark-surface dark:to-krishi-dark-bg">
       <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6">
-        <div className="mb-2 flex items-center gap-2">
-          <TrendingUp className="h-4 w-4 text-krishi-leaf dark:text-krishi-sprout" />
-          <p className="text-xs font-semibold uppercase tracking-wider text-krishi-ink/55 dark:text-krishi-dark-text/55">
-            {t("marketplace.livePricesMobile")}
-          </p>
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <TrendingUp className="h-4 w-4 text-krishi-leaf dark:text-krishi-sprout" />
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-krishi-canopy dark:text-krishi-sprout">
+              {t("marketplace.livePricesMobile")}
+            </p>
+          </div>
+          <span className="inline-flex items-center gap-1 rounded-full bg-krishi-sprout/15 px-2 py-0.5 text-[10px] font-semibold text-krishi-leaf dark:text-krishi-sprout">
+            <span className="h-1.5 w-1.5 rounded-full bg-krishi-sprout" />
+            {t("marketplace.liveIndicator")}
+          </span>
         </div>
         <div className="-mx-1 flex gap-2.5 overflow-x-auto px-1 pb-1 scrollbar-none snap-x snap-mandatory">
           {marketPrices.map((item) => {
@@ -34,7 +40,7 @@ export function MarketplaceMobilePriceStrip() {
             return (
               <div
                 key={item.id}
-                className="min-w-[9.5rem] shrink-0 snap-start rounded-xl border border-krishi-mist/80 bg-krishi-rice/50 px-3 py-2.5 dark:border-krishi-dark-border dark:bg-krishi-dark-bg/50"
+                className="min-w-[9.5rem] shrink-0 snap-start rounded-xl border border-krishi-mist/80 bg-white/90 px-3 py-2.5 shadow-sm dark:border-krishi-dark-border dark:bg-krishi-dark-surface/90"
               >
                 <p className="truncate text-sm font-semibold text-krishi-ink dark:text-krishi-dark-text">
                   {crop}

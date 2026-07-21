@@ -24,6 +24,7 @@ import {
   type ForgotPasswordFormValues,
 } from "@/lib/auth-schemas";
 import { useLanguage } from "@/hooks/useLanguage";
+import { requestPasswordReset } from "@/lib/auth/forgot-password";
 
 export default function ForgotPasswordPage() {
   const { t, lang } = useLanguage();
@@ -43,10 +44,16 @@ export default function ForgotPasswordPage() {
     }
   }, [lang, form]);
 
-  async function onSubmit(_values: ForgotPasswordFormValues) {
+  async function onSubmit(values: ForgotPasswordFormValues) {
     setLoading(true);
     try {
-      await new Promise((resolve) => setTimeout(resolve, 1200));
+      const result = await requestPasswordReset(values.identifier);
+
+      if (!result.success) {
+        toast.error(t("auth.toastError"));
+        return;
+      }
+
       setSubmitted(true);
       toast.success(t("auth.toastResetSuccess"));
     } catch {

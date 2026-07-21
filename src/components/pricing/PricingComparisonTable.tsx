@@ -77,8 +77,12 @@ export function PricingComparisonTable() {
   ];
 
   return (
-    <section id="compare" className="scroll-mt-28 px-4 py-16 sm:px-6 sm:py-20">
-      <div className="mx-auto max-w-7xl">
+    <section id="compare" className="relative scroll-mt-28 px-4 py-16 sm:px-6 sm:py-24">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-linear-to-b from-krishi-mist/30 via-transparent to-krishi-mist/20 dark:from-krishi-dark-surface/30 dark:to-krishi-dark-surface/10"
+      />
+      <div className="relative mx-auto max-w-7xl">
         <ScrollReveal className="mb-10">
           <LandingSectionHeader
             badge={t("pricingPage.compareBadge")}
@@ -132,10 +136,11 @@ export function PricingComparisonTable() {
 
         {/* Desktop table */}
         <ScrollReveal className="hidden lg:block">
-          <div className="overflow-x-auto rounded-2xl border border-krishi-mist shadow-sm dark:border-krishi-dark-border">
+          <div className="overflow-hidden rounded-2xl border border-krishi-mist bg-white shadow-lg dark:border-krishi-dark-border dark:bg-krishi-dark-surface">
+            <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] border-collapse">
               <thead>
-                <tr className="border-b border-krishi-mist dark:border-krishi-dark-border">
+                <tr className="border-b border-krishi-mist bg-krishi-rice/60 dark:border-krishi-dark-border dark:bg-krishi-dark-bg/60">
                   <HeaderCell className="min-w-[220px]">
                     {t("pricingPage.compareFeature")}
                   </HeaderCell>
@@ -178,6 +183,7 @@ export function PricingComparisonTable() {
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         </ScrollReveal>
       </div>

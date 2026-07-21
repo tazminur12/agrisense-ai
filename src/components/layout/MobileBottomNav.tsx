@@ -14,11 +14,14 @@ import {
   Settings,
   ShoppingBag,
   Sprout,
+  Truck,
+  User,
   Wheat,
 } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useNotifications } from "@/context/NotificationsContext";
 import { useLanguage } from "@/hooks/useLanguage";
+import { logoutSession } from "@/lib/auth/logout";
 import type { TranslationKey } from "@/lib/translations";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -98,10 +101,23 @@ const moreItems: {
     match: (p) => p === "/crop-planning" || p.startsWith("/crop-planning/"),
   },
   {
+    href: "/delivery-payment",
+    labelKey: "nav.deliveryPayment",
+    icon: Truck,
+    match: (p) =>
+      p === "/delivery-payment" || p.startsWith("/delivery-payment/"),
+  },
+  {
     href: "/notifications",
     labelKey: "mobileNav.notifications",
     icon: Bell,
     match: (p) => p === "/notifications" || p.startsWith("/notifications/"),
+  },
+  {
+    href: "/profile",
+    labelKey: "nav.profile",
+    icon: User,
+    match: (p) => p === "/profile" || p.startsWith("/profile/"),
   },
   {
     href: "/settings",
@@ -226,8 +242,9 @@ export function MobileBottomNav() {
   const moreActive = isMoreSectionActive(pathname);
   const hasUnread = unreadCount > 0;
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     setMoreOpen(false);
+    await logoutSession();
     toast.success(t("mobileNav.logoutSuccess"));
     router.push("/login");
   };

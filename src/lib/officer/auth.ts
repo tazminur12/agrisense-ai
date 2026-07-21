@@ -1,13 +1,29 @@
-import { createClient } from "@/lib/supabase/client";
 import { mockOfficerProfile } from "@/components/officer/officer-data";
 import { isPlatformDemoMode, isSupabaseConfigured } from "@/lib/platform-demo";
-import type { OfficerProfile } from "@/types/admin";
+import type { AdminProfile, OfficerProfile } from "@/types/admin";
 
 export function isOfficerDevBypass(): boolean {
   if (process.env.NEXT_PUBLIC_OFFICER_DEV_BYPASS === "true") return true;
   if (isPlatformDemoMode()) return true;
   if (!isSupabaseConfigured()) return true;
   return false;
+}
+
+async function fetchSessionProfile(): Promise<AdminProfile | null> {
+  try {
+    const response = await fetch("/api/auth/profile", {
+      credentials: "same-origin",
+    });
+
+    if (!response.ok) {
+      return null;
+    }
+
+    const data = (await response.json()) as { profile?: AdminProfile | null };
+    return data.profile ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export async function checkAgricultureOfficerAccess(): Promise<{
@@ -18,48 +34,27 @@ export async function checkAgricultureOfficerAccess(): Promise<{
     return { authorized: true, profile: mockOfficerProfile };
   }
 
-  try {
-    const supabase = createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+  const profile = await fetchSessionProfile();
 
-    if (!user) {
-      return { authorized: false, profile: null };
-    }
-
-    const { data: profile, error } = await supabase
-      .from("profiles")
-      .select("id, role, full_name, email")
-      .eq("id", user.id)
-      .single();
-
-    if (error || !profile) {
-      return { authorized: false, profile: null };
-    }
-
-    if (profile.role !== "agriculture_officer") {
-      return { authorized: false, profile: null };
-    }
-
-    return {
-      authorized: true,
-      profile: {
-        id: profile.id,
-        role: "agriculture_officer",
-        fullName: profile.full_name ?? user.email ?? "Officer",
-        email: profile.email ?? user.email ?? "",
-        designationBn: mockOfficerProfile.designationBn,
-        designationEn: mockOfficerProfile.designationEn,
-        regionBn: mockOfficerProfile.regionBn,
-        regionEn: mockOfficerProfile.regionEn,
-        upazilaBn: mockOfficerProfile.upazilaBn,
-        upazilaEn: mockOfficerProfile.upazilaEn,
-        phone: mockOfficerProfile.phone,
-        certified: mockOfficerProfile.certified,
-      },
-    };
-  } catch {
+  if (!profile || profile.role !== "agriculture_officer") {
     return { authorized: false, profile: null };
   }
+
+  return {
+    authorized: true,
+    profile: {
+      id: profile.id,
+      role: "agriculture_officer",
+      fullName: profile.fullName,
+      email: profile.email,
+      designationBn: mockOfficerProfile.designationBn,
+      designationEn: mockOfficerProfile.designationEn,
+      regionBn: mockOfficerProfile.regionBn,
+      regionEn: mockOfficerProfile.regionEn,
+      upazilaBn: mockOfficerProfile.upazilaBn,
+      upazilaEn: mockOfficerProfile.upazilaEn,
+      phone: mockOfficerProfile.phone,
+      certified: mockOfficerProfile.certified,
+    },
+  };
 }

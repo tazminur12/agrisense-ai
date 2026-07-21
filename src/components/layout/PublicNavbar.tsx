@@ -19,6 +19,7 @@ import type { LucideIcon } from "lucide-react";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { useAuthUser } from "@/hooks/useAuthUser";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/hooks/useLanguage";
 import type { TranslationKey } from "@/lib/translations";
@@ -124,6 +125,7 @@ function NavLinks({
 
 export function PublicNavbar() {
   const { t } = useLanguage();
+  const { isAuthenticated, loading: authLoading } = useAuthUser();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -134,18 +136,21 @@ export function PublicNavbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const showLoggedIn = !authLoading && isAuthenticated;
+
   return (
     <header className="sticky top-0 z-50">
-      {/* Announcement strip */}
       <div className="border-b border-krishi-canopy/20 bg-krishi-canopy text-white">
         <div className="mx-auto flex max-w-7xl items-center justify-center gap-2 px-4 py-2 text-center text-xs font-medium sm:text-sm">
           <Leaf className="hidden h-3.5 w-3.5 shrink-0 text-krishi-sprout sm:block" aria-hidden />
           <span>{t("publicNav.announcement")}</span>
           <Link
-            href="/register"
+            href={showLoggedIn ? "/dashboard" : "/register"}
             className="inline-flex items-center gap-1 underline-offset-4 transition-colors hover:text-krishi-sprout hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-krishi-sprout focus-visible:ring-offset-2 focus-visible:ring-offset-krishi-canopy rounded-sm"
           >
-            {t("publicNav.announcementCta")}
+            {showLoggedIn
+              ? t("publicNav.announcementCtaLoggedIn")
+              : t("publicNav.announcementCta")}
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
@@ -196,22 +201,47 @@ export function PublicNavbar() {
 
           <div className="hidden items-center gap-2.5 lg:flex">
             <LanguageToggle />
-            <Button
-              variant="ghost"
-              asChild
-              className="text-krishi-ink/80 hover:text-krishi-canopy dark:text-krishi-dark-text/80"
-            >
-              <Link href="/login">{t("nav.login")}</Link>
-            </Button>
-            <Button
-              asChild
-              className="gap-1.5 bg-krishi-canopy shadow-sm hover:bg-krishi-leaf dark:bg-krishi-leaf dark:hover:bg-krishi-sprout dark:hover:text-krishi-ink"
-            >
-              <Link href="/register">
-                {t("common.getStarted")}
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
+            {authLoading ? (
+              <div className="h-10 w-40 rounded-xl bg-krishi-mist/50 dark:bg-krishi-dark-border/50" />
+            ) : showLoggedIn ? (
+              <>
+                <Button
+                  variant="ghost"
+                  asChild
+                  className="text-krishi-ink/80 hover:text-krishi-canopy dark:text-krishi-dark-text/80"
+                >
+                  <Link href="/profile">{t("publicNav.myProfile")}</Link>
+                </Button>
+                <Button
+                  asChild
+                  className="gap-1.5 bg-krishi-canopy shadow-sm hover:bg-krishi-leaf dark:bg-krishi-leaf dark:hover:bg-krishi-sprout dark:hover:text-krishi-ink"
+                >
+                  <Link href="/dashboard">
+                    {t("publicNav.goToDashboard")}
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button
+                  variant="ghost"
+                  asChild
+                  className="text-krishi-ink/80 hover:text-krishi-canopy dark:text-krishi-dark-text/80"
+                >
+                  <Link href="/login">{t("nav.login")}</Link>
+                </Button>
+                <Button
+                  asChild
+                  className="gap-1.5 bg-krishi-canopy shadow-sm hover:bg-krishi-leaf dark:bg-krishi-leaf dark:hover:bg-krishi-sprout dark:hover:text-krishi-ink"
+                >
+                  <Link href="/register">
+                    {t("common.getStarted")}
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </Button>
+              </>
+            )}
           </div>
 
           <div className="flex items-center gap-1.5 lg:hidden">
@@ -266,19 +296,39 @@ export function PublicNavbar() {
 
                   <div className="mt-8 space-y-3 border-t border-krishi-mist pt-6 dark:border-krishi-dark-border">
                     <p className="px-1 text-xs text-krishi-ink/55 dark:text-krishi-dark-text/55">
-                      {t("publicNav.mobileCtaHint")}
+                      {showLoggedIn
+                        ? t("publicNav.mobileCtaHintLoggedIn")
+                        : t("publicNav.mobileCtaHint")}
                     </p>
-                    <Button variant="outline" asChild className="h-11 w-full">
-                      <Link href="/login" onClick={() => setMobileOpen(false)}>
-                        {t("nav.login")}
-                      </Link>
-                    </Button>
-                    <Button asChild className="h-11 w-full gap-1.5 bg-krishi-canopy">
-                      <Link href="/register" onClick={() => setMobileOpen(false)}>
-                        {t("common.getStarted")}
-                        <ArrowRight className="h-4 w-4" />
-                      </Link>
-                    </Button>
+                    {showLoggedIn ? (
+                      <>
+                        <Button variant="outline" asChild className="h-11 w-full">
+                          <Link href="/profile" onClick={() => setMobileOpen(false)}>
+                            {t("publicNav.myProfile")}
+                          </Link>
+                        </Button>
+                        <Button asChild className="h-11 w-full gap-1.5 bg-krishi-canopy">
+                          <Link href="/dashboard" onClick={() => setMobileOpen(false)}>
+                            {t("publicNav.goToDashboard")}
+                            <ArrowRight className="h-4 w-4" />
+                          </Link>
+                        </Button>
+                      </>
+                    ) : (
+                      <>
+                        <Button variant="outline" asChild className="h-11 w-full">
+                          <Link href="/login" onClick={() => setMobileOpen(false)}>
+                            {t("nav.login")}
+                          </Link>
+                        </Button>
+                        <Button asChild className="h-11 w-full gap-1.5 bg-krishi-canopy">
+                          <Link href="/register" onClick={() => setMobileOpen(false)}>
+                            {t("common.getStarted")}
+                            <ArrowRight className="h-4 w-4" />
+                          </Link>
+                        </Button>
+                      </>
+                    )}
                   </div>
                 </div>
               </SheetContent>

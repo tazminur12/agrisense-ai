@@ -1,6 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   Search,
   MoreHorizontal,
@@ -8,12 +10,12 @@ import {
   UserX,
   Users,
   UserCheck,
+  UserPlus,
   Crown,
-  ChevronRight,
   Mail,
   Phone,
-  Sprout,
-  LifeBuoy,
+  MapPin,
+  ChevronRight,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -21,7 +23,14 @@ import {
   AdminPagination,
   exportToCsv,
 } from "@/components/admin/AdminShared";
-import { adminUsers, type AdminUser } from "@/components/admin/admin-data";
+import { AdminCreateUserDialog } from "@/components/admin/AdminCreateUserDialog";
+import { AdminUserListCard } from "@/components/admin/AdminUserListCard";
+import type { AdminUser } from "@/components/admin/admin-data";
+import {
+  PLAN_LABEL,
+  PLAN_VARIANT,
+  resolveRoleLabelKey,
+} from "@/components/admin/admin-user-ui";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -50,12 +59,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
-import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -63,85 +66,87 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { formatLogTimestamp, formatNumber, formatShortDate } from "@/lib/format-date";
+import {
+  bulkAdminUsersApi,
+  deleteAdminUserApi,
+  fetchAdminUsers,
+  patchAdminUserApi,
+} from "@/lib/admin/users-api";
+import type { AdminUserDto } from "@/lib/db/admin-users";
+import { formatNumber } from "@/lib/format-date";
+import { formatRelativeTime } from "@/lib/format-relative-time";
 import { useLanguage } from "@/hooks/useLanguage";
 import { cn } from "@/lib/utils";
-import type { PlatformRole, SubscriptionPlan, UserStatus } from "@/types/admin";
-import type { TranslationKey } from "@/lib/translations";
+import type { SubscriptionPlan } from "@/types/admin";
 
 const PAGE_SIZE = 6;
 
-const PLAN_LABEL: Record<
-  SubscriptionPlan,
-  "admin.planFree" | "admin.planPro" | "admin.planEnterprise"
-> = {
-  free: "admin.planFree",
-  pro: "admin.planPro",
-  enterprise: "admin.planEnterprise",
-};
-
-const ROLE_KEYS: Record<PlatformRole, TranslationKey> = {
-  farmer: "admin.roleFarmer",
-  farm_owner: "admin.roleFarmOwner",
-  buyer: "admin.roleBuyer",
-  expert: "admin.roleExpert",
-  company: "admin.roleCompany",
-  super_admin: "admin.roleSuperAdmin",
-  agriculture_officer: "admin.roleAgricultureOfficer",
-};
-
-const PLAN_VARIANT: Record<SubscriptionPlan, "secondary" | "default" | "warning"> = {
-  free: "secondary",
-  pro: "default",
-  enterprise: "warning",
-};
+type QuickTab = "all" | "active" | "suspended" | "paid";
 
 export function AdminUsersPage() {
   const { lang, t } = useLanguage();
-  const [users, setUsers] = useState(adminUsers);
+  const searchParams = useSearchParams();
+  const roleFromQuery = searchParams.get("role") ?? "all";
+  const [users, setUsers] = useState<AdminUserDto[]>([]);
+  const [total, setTotal] = useState(0);
+  const [stats, setStats] = useState({
+    total: 0,
+    active: 0,
+    suspended: 0,
+    paid: 0,
+  });
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [roleFilter, setRoleFilter] = useState("all");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [quickTab, setQuickTab] = useState<QuickTab>("all");
+  const [roleFilter, setRoleFilter] = useState(roleFromQuery);
   const [planFilter, setPlanFilter] = useState("all");
-  const [statusFilter, setStatusFilter] = useState("all");
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [detailUser, setDetailUser] = useState<AdminUser | null>(null);
-  const [deleteUser, setDeleteUser] = useState<AdminUser | null>(null);
-  const [planUser, setPlanUser] = useState<AdminUser | null>(null);
+  const [deleteUser, setDeleteUser] = useState<AdminUserDto | null>(null);
+  const [planUser, setPlanUser] = useState<AdminUserDto | null>(null);
   const [newPlan, setNewPlan] = useState<SubscriptionPlan>("pro");
+  const [createOpen, setCreateOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
 
-  const stats = useMemo(
-    () => ({
-      total: users.length,
-      active: users.filter((u) => u.status === "active").length,
-      suspended: users.filter((u) => u.status === "suspended").length,
-      pro: users.filter((u) => u.plan === "pro" || u.plan === "enterprise").length,
-    }),
-    [users]
-  );
+  useEffect(() => {
+    setRoleFilter(roleFromQuery);
+    setPage(1);
+  }, [roleFromQuery]);
 
-  const filtered = useMemo(() => {
-    const q = search.toLowerCase().trim();
-    return users
-      .filter((u) => {
-        const matchSearch =
-          !q ||
-          u.name.toLowerCase().includes(q) ||
-          u.email.toLowerCase().includes(q) ||
-          u.phone.includes(q);
-        const matchRole = roleFilter === "all" || u.role === roleFilter;
-        const matchPlan = planFilter === "all" || u.plan === planFilter;
-        const matchStatus = statusFilter === "all" || u.status === statusFilter;
-        return matchSearch && matchRole && matchPlan && matchStatus;
-      })
-      .sort(
-        (a, b) =>
-          new Date(b.joinedAt).getTime() - new Date(a.joinedAt).getTime()
-      );
-  }, [users, search, roleFilter, planFilter, statusFilter]);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedSearch(search.trim()), 300);
+    return () => window.clearTimeout(timer);
+  }, [search]);
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const paged = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const loadUsers = useCallback(async () => {
+    setLoading(true);
+    try {
+      const result = await fetchAdminUsers({
+        q: debouncedSearch || undefined,
+        role: roleFilter,
+        plan: planFilter,
+        tab: quickTab,
+        page,
+        pageSize: PAGE_SIZE,
+      });
+      setUsers(result.users);
+      setTotal(result.total);
+      setStats(result.stats);
+    } catch {
+      toast.error(t("auth.toastError"));
+      setUsers([]);
+      setTotal(0);
+    } finally {
+      setLoading(false);
+    }
+  }, [debouncedSearch, roleFilter, planFilter, quickTab, page, t]);
+
+  useEffect(() => {
+    void loadUsers();
+  }, [loadUsers]);
+
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   const toggleSelect = (id: string) => {
     setSelected((prev) => {
@@ -153,73 +158,120 @@ export function AdminUsersPage() {
   };
 
   const toggleAll = () => {
-    if (selected.size === paged.length) setSelected(new Set());
-    else setSelected(new Set(paged.map((u) => u.id)));
+    if (selected.size === users.length) setSelected(new Set());
+    else setSelected(new Set(users.map((u) => u.id)));
   };
 
-  const updateUser = (id: string, patch: Partial<AdminUser>) => {
-    setUsers((prev) =>
-      prev.map((u) => (u.id === id ? { ...u, ...patch } : u))
-    );
-    if (detailUser?.id === id) {
-      setDetailUser((d) => (d ? { ...d, ...patch } : null));
+  const suspendUser = async (id: string) => {
+    setBusy(true);
+    try {
+      await patchAdminUserApi(id, { status: "suspended" });
+      toast.success(t("admin.userSuspended"));
+      await loadUsers();
+    } catch {
+      toast.error(t("auth.toastError"));
+    } finally {
+      setBusy(false);
     }
   };
 
-  const suspendUser = (id: string) => {
-    updateUser(id, { status: "suspended" });
-    toast.success(t("admin.userSuspended"));
+  const reactivateUser = async (id: string) => {
+    setBusy(true);
+    try {
+      await patchAdminUserApi(id, { status: "active" });
+      toast.success(t("admin.userReactivated"));
+      await loadUsers();
+    } catch {
+      toast.error(t("auth.toastError"));
+    } finally {
+      setBusy(false);
+    }
   };
 
-  const reactivateUser = (id: string) => {
-    updateUser(id, { status: "active" });
-    toast.success(t("admin.userReactivated"));
-  };
-
-  const confirmPlanChange = () => {
+  const confirmPlanChange = async () => {
     if (!planUser) return;
-    updateUser(planUser.id, { plan: newPlan });
-    setPlanUser(null);
-    toast.success(t("admin.planChanged"));
+    setBusy(true);
+    try {
+      await patchAdminUserApi(planUser.id, { plan: newPlan });
+      setPlanUser(null);
+      toast.success(t("admin.planChanged"));
+      await loadUsers();
+    } catch {
+      toast.error(t("auth.toastError"));
+    } finally {
+      setBusy(false);
+    }
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (!deleteUser) return;
-    setUsers((prev) => prev.filter((u) => u.id !== deleteUser.id));
-    if (detailUser?.id === deleteUser.id) setDetailUser(null);
-    setDeleteUser(null);
-    toast.success(t("admin.userDeleted"));
+    setBusy(true);
+    try {
+      await deleteAdminUserApi(deleteUser.id);
+      setDeleteUser(null);
+      toast.success(t("admin.userDeleted"));
+      await loadUsers();
+    } catch {
+      toast.error(t("auth.toastError"));
+    } finally {
+      setBusy(false);
+    }
   };
 
-  const bulkSuspend = () => {
-    setUsers((prev) =>
-      prev.map((u) =>
-        selected.has(u.id) ? { ...u, status: "suspended" as UserStatus } : u
-      )
-    );
-    setSelected(new Set());
-    toast.success(t("admin.bulkSuspended"));
+  const bulkSuspend = async () => {
+    if (selected.size === 0) return;
+    setBusy(true);
+    try {
+      await bulkAdminUsersApi("suspend", Array.from(selected));
+      setSelected(new Set());
+      toast.success(t("admin.bulkSuspended"));
+      await loadUsers();
+    } catch {
+      toast.error(t("auth.toastError"));
+    } finally {
+      setBusy(false);
+    }
   };
 
-  const handleExport = () => {
-    exportToCsv(
-      "users.csv",
-      ["Name", "Email", "Phone", "Role", "Plan", "Status"],
-      filtered.map((u) => [
-        u.name,
-        u.email,
-        u.phone,
-        u.role,
-        u.plan,
-        u.status,
-      ])
-    );
+  const handleExport = async () => {
+    try {
+      const result = await fetchAdminUsers({
+        q: debouncedSearch || undefined,
+        role: roleFilter,
+        plan: planFilter,
+        tab: quickTab,
+        page: 1,
+        pageSize: 50,
+      });
+      exportToCsv(
+        "users.csv",
+        ["Name", "Email", "Phone", "Role", "Plan", "Status", "District"],
+        result.users.map((u) => [
+          u.name,
+          u.email,
+          u.phone,
+          u.role,
+          u.plan,
+          u.status,
+          u.districtEn,
+        ])
+      );
+    } catch {
+      toast.error(t("auth.toastError"));
+    }
   };
 
-  const openPlanDialog = (user: AdminUser) => {
-    setPlanUser(user);
+  const openPlanDialog = (user: AdminUserDto | AdminUser) => {
+    setPlanUser(user as AdminUserDto);
     setNewPlan(user.plan === "free" ? "pro" : user.plan);
   };
+
+  const quickTabs: { id: QuickTab; label: string; count: number }[] = [
+    { id: "all", label: t("admin.filterAll"), count: stats.total },
+    { id: "active", label: t("admin.tabActive"), count: stats.active },
+    { id: "suspended", label: t("admin.tabSuspended"), count: stats.suspended },
+    { id: "paid", label: t("admin.tabPaid"), count: stats.paid },
+  ];
 
   return (
     <div className="space-y-6">
@@ -227,21 +279,35 @@ export function AdminUsersPage() {
         title={t("admin.navUsers")}
         description={t("admin.usersDesc")}
         action={
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {selected.size > 0 && (
               <Button
                 size="sm"
                 variant="outline"
                 className="gap-2 border-krishi-danger/40 text-krishi-danger"
-                onClick={bulkSuspend}
+                onClick={() => void bulkSuspend()}
+                disabled={busy}
               >
                 <UserX className="h-4 w-4" />
                 {t("admin.bulkSuspend")} ({formatNumber(selected.size, lang)})
               </Button>
             )}
-            <Button size="sm" variant="outline" className="gap-2" onClick={handleExport}>
+            <Button
+              size="sm"
+              variant="outline"
+              className="gap-2"
+              onClick={() => void handleExport()}
+            >
               <Download className="h-4 w-4" />
               {t("admin.export")}
+            </Button>
+            <Button
+              size="sm"
+              className="gap-2 bg-krishi-canopy hover:bg-krishi-leaf"
+              onClick={() => setCreateOpen(true)}
+            >
+              <UserPlus className="h-4 w-4" />
+              {t("admin.createUser")}
             </Button>
           </div>
         }
@@ -269,13 +335,45 @@ export function AdminUsersPage() {
         <StatMini
           icon={Crown}
           label={t("admin.paidUsersCount")}
-          value={formatNumber(stats.pro, lang)}
+          value={formatNumber(stats.paid, lang)}
           accent="bg-krishi-sun/20 text-krishi-soil"
         />
       </div>
 
-      <Card className="overflow-hidden shadow-sm">
-        <CardHeader className="border-b border-krishi-mist bg-krishi-mist/30 pb-4 dark:border-krishi-dark-border dark:bg-krishi-dark-border/30">
+      <Card className="overflow-hidden rounded-2xl border-krishi-mist shadow-sm">
+        <CardHeader className="space-y-4 border-b border-krishi-mist bg-krishi-rice/50 pb-4 dark:border-krishi-dark-border dark:bg-krishi-dark-bg/40">
+          <div className="flex flex-wrap gap-2">
+            {quickTabs.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  setQuickTab(tab.id);
+                  setPage(1);
+                  setSelected(new Set());
+                }}
+                className={cn(
+                  "inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors",
+                  quickTab === tab.id
+                    ? "border-krishi-canopy bg-krishi-canopy text-white dark:border-krishi-leaf dark:bg-krishi-leaf"
+                    : "border-krishi-mist bg-white text-krishi-ink/70 hover:border-krishi-leaf/50 dark:border-krishi-dark-border dark:bg-krishi-dark-surface dark:text-krishi-dark-text/70"
+                )}
+              >
+                {tab.label}
+                <span
+                  className={cn(
+                    "font-mono text-xs",
+                    quickTab === tab.id
+                      ? "text-white/80"
+                      : "text-krishi-ink/45 dark:text-krishi-dark-text/45"
+                  )}
+                >
+                  {formatNumber(tab.count, lang)}
+                </span>
+              </button>
+            ))}
+          </div>
+
           <div className="flex flex-col gap-3 lg:flex-row">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-krishi-ink/40 dark:text-krishi-dark-text/40" />
@@ -286,7 +384,7 @@ export function AdminUsersPage() {
                   setPage(1);
                 }}
                 placeholder={t("admin.searchUsers")}
-                className="bg-white pl-9 dark:bg-krishi-dark-surface"
+                className="rounded-xl bg-white pl-9 dark:bg-krishi-dark-surface"
               />
             </div>
             <div className="flex flex-col gap-2 sm:flex-row">
@@ -297,7 +395,7 @@ export function AdminUsersPage() {
                   setPage(1);
                 }}
               >
-                <SelectTrigger className="bg-white sm:w-36 dark:bg-krishi-dark-surface">
+                <SelectTrigger className="rounded-xl bg-white sm:w-36 dark:bg-krishi-dark-surface">
                   <SelectValue placeholder={t("admin.filterRole")} />
                 </SelectTrigger>
                 <SelectContent>
@@ -316,7 +414,7 @@ export function AdminUsersPage() {
                   setPage(1);
                 }}
               >
-                <SelectTrigger className="bg-white sm:w-32 dark:bg-krishi-dark-surface">
+                <SelectTrigger className="rounded-xl bg-white sm:w-32 dark:bg-krishi-dark-surface">
                   <SelectValue placeholder={t("admin.filterPlan")} />
                 </SelectTrigger>
                 <SelectContent>
@@ -326,286 +424,246 @@ export function AdminUsersPage() {
                   <SelectItem value="enterprise">{t("admin.planEnterprise")}</SelectItem>
                 </SelectContent>
               </Select>
-              <Select
-                value={statusFilter}
-                onValueChange={(v) => {
-                  setStatusFilter(v);
-                  setPage(1);
-                }}
-              >
-                <SelectTrigger className="bg-white sm:w-32 dark:bg-krishi-dark-surface">
-                  <SelectValue placeholder={t("admin.filterStatus")} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">{t("admin.filterAll")}</SelectItem>
-                  <SelectItem value="active">{t("admin.statusActive")}</SelectItem>
-                  <SelectItem value="suspended">{t("admin.statusSuspended")}</SelectItem>
-                </SelectContent>
-              </Select>
             </div>
           </div>
           <p className="text-xs text-krishi-ink/50 dark:text-krishi-dark-text/50">
-            {formatNumber(filtered.length, lang)} {t("admin.usersListed")}
+            {formatNumber(total, lang)} {t("admin.usersListed")}
           </p>
         </CardHeader>
 
         <CardContent className="p-0">
-          {paged.length === 0 ? (
+          {loading ? (
+            <div className="space-y-3 p-4">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="h-16 animate-pulse rounded-xl bg-krishi-mist/60 dark:bg-krishi-dark-border/50"
+                />
+              ))}
+            </div>
+          ) : users.length === 0 ? (
             <EmptyState message={t("admin.noUsersFound")} />
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow className="border-krishi-mist bg-krishi-mist/20 hover:bg-krishi-mist/20 dark:border-krishi-dark-border dark:bg-krishi-dark-border/20">
-                  <TableHead className="w-10">
-                    <Checkbox
-                      checked={paged.length > 0 && selected.size === paged.length}
-                      onCheckedChange={toggleAll}
-                    />
-                  </TableHead>
-                  <TableHead className="font-semibold text-krishi-ink/70 dark:text-krishi-dark-text/70">
-                    {t("admin.colUser")}
-                  </TableHead>
-                  <TableHead className="font-semibold text-krishi-ink/70 dark:text-krishi-dark-text/70">
-                    {t("admin.colContact")}
-                  </TableHead>
-                  <TableHead className="font-semibold text-krishi-ink/70 dark:text-krishi-dark-text/70">
-                    {t("admin.colRole")}
-                  </TableHead>
-                  <TableHead className="font-semibold text-krishi-ink/70 dark:text-krishi-dark-text/70">
-                    {t("admin.colPlan")}
-                  </TableHead>
-                  <TableHead className="font-semibold text-krishi-ink/70 dark:text-krishi-dark-text/70">
-                    {t("admin.colStatus")}
-                  </TableHead>
-                  <TableHead className="font-semibold text-krishi-ink/70 dark:text-krishi-dark-text/70">
-                    {t("admin.colJoined")}
-                  </TableHead>
-                  <TableHead className="w-16" />
-                </TableRow>
-              </TableHeader>
-              <TableBody className="bg-white dark:bg-krishi-dark-surface">
-                {paged.map((user, i) => (
-                  <TableRow
+            <>
+              <div className="grid gap-3 p-4 md:hidden">
+                {users.map((user) => (
+                  <AdminUserListCard
                     key={user.id}
-                    className={cn(
-                      "cursor-pointer border-krishi-mist transition-colors hover:bg-krishi-mist/25 dark:border-krishi-dark-border dark:hover:bg-krishi-dark-border/20",
-                      i % 2 === 1 && "bg-krishi-mist/15 dark:bg-krishi-dark-border/10",
-                      user.status === "suspended" && "opacity-75"
-                    )}
-                    onClick={() => setDetailUser(user)}
-                  >
-                    <TableCell onClick={(e) => e.stopPropagation()}>
-                      <Checkbox
-                        checked={selected.has(user.id)}
-                        onCheckedChange={() => toggleSelect(user.id)}
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-3">
-                        <Avatar className="h-9 w-9">
-                          <AvatarFallback
-                            className={cn(
-                              "text-xs font-semibold",
-                              user.status === "active"
-                                ? "bg-krishi-leaf/20 text-krishi-canopy dark:text-krishi-sprout"
-                                : "bg-krishi-mist text-krishi-ink/50 dark:bg-krishi-dark-border"
-                            )}
-                          >
-                            {user.avatarInitials}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div>
-                          <p className="font-medium">{user.name}</p>
-                          <code className="text-[10px] text-krishi-ink/40 dark:text-krishi-dark-text/40">
-                            {user.id}
-                          </code>
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="space-y-0.5 text-sm">
-                        <p className="flex items-center gap-1.5 text-krishi-ink/80 dark:text-krishi-dark-text/80">
-                          <Mail className="h-3.5 w-3.5 shrink-0 text-krishi-ink/40" />
-                          <span className="truncate">{user.email}</span>
-                        </p>
-                        <p className="flex items-center gap-1.5 font-mono text-xs text-krishi-ink/60 dark:text-krishi-dark-text/60">
-                          <Phone className="h-3.5 w-3.5 shrink-0 text-krishi-ink/40" />
-                          {user.phone}
-                        </p>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="secondary">
-                        {t(ROLE_KEYS[user.role])}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={PLAN_VARIANT[user.plan]}>
-                        {t(PLAN_LABEL[user.plan])}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <Badge
-                        variant={user.status === "active" ? "success" : "danger"}
-                      >
-                        {user.status === "active"
-                          ? t("admin.statusActive")
-                          : t("admin.statusSuspended")}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-sm text-krishi-ink/60 dark:text-krishi-dark-text/60">
-                      {formatShortDate(user.joinedAt, lang)}
-                    </TableCell>
-                    <TableCell onClick={(e) => e.stopPropagation()}>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-8 w-8">
-                            <MoreHorizontal className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={() => setDetailUser(user)}>
-                            {t("admin.viewProfile")}
-                          </DropdownMenuItem>
-                          {user.status === "active" ? (
-                            <DropdownMenuItem onClick={() => suspendUser(user.id)}>
-                              {t("admin.suspend")}
-                            </DropdownMenuItem>
-                          ) : (
-                            <DropdownMenuItem onClick={() => reactivateUser(user.id)}>
-                              {t("admin.reactivateUser")}
-                            </DropdownMenuItem>
-                          )}
-                          <DropdownMenuItem onClick={() => openPlanDialog(user)}>
-                            {t("admin.changePlan")}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            className="text-krishi-danger"
-                            onClick={() => setDeleteUser(user)}
-                          >
-                            {t("admin.delete")}
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
-                  </TableRow>
+                    user={user as AdminUser}
+                    selected={selected.has(user.id)}
+                    onToggleSelect={toggleSelect}
+                    onSuspend={(id) => void suspendUser(id)}
+                    onReactivate={(id) => void reactivateUser(id)}
+                    onChangePlan={openPlanDialog}
+                    onDelete={(u) => setDeleteUser(u as AdminUserDto)}
+                  />
                 ))}
-              </TableBody>
-            </Table>
+              </div>
+
+              <div className="hidden md:block">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="border-krishi-mist bg-krishi-mist/20 hover:bg-krishi-mist/20 dark:border-krishi-dark-border dark:bg-krishi-dark-border/20">
+                      <TableHead className="w-10">
+                        <Checkbox
+                          checked={users.length > 0 && selected.size === users.length}
+                          onCheckedChange={toggleAll}
+                        />
+                      </TableHead>
+                      <TableHead className="font-semibold text-krishi-ink/70 dark:text-krishi-dark-text/70">
+                        {t("admin.colUser")}
+                      </TableHead>
+                      <TableHead className="font-semibold text-krishi-ink/70 dark:text-krishi-dark-text/70">
+                        {t("admin.colContact")}
+                      </TableHead>
+                      <TableHead className="hidden font-semibold text-krishi-ink/70 lg:table-cell dark:text-krishi-dark-text/70">
+                        {t("admin.colDistrict")}
+                      </TableHead>
+                      <TableHead className="font-semibold text-krishi-ink/70 dark:text-krishi-dark-text/70">
+                        {t("admin.colRole")}
+                      </TableHead>
+                      <TableHead className="font-semibold text-krishi-ink/70 dark:text-krishi-dark-text/70">
+                        {t("admin.colPlan")}
+                      </TableHead>
+                      <TableHead className="font-semibold text-krishi-ink/70 dark:text-krishi-dark-text/70">
+                        {t("admin.colStatus")}
+                      </TableHead>
+                      <TableHead className="hidden font-semibold text-krishi-ink/70 xl:table-cell dark:text-krishi-dark-text/70">
+                        {t("admin.colLastActive")}
+                      </TableHead>
+                      <TableHead className="w-20" />
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody className="bg-white dark:bg-krishi-dark-surface">
+                    {users.map((user, i) => (
+                      <TableRow
+                        key={user.id}
+                        className={cn(
+                          "group border-krishi-mist transition-colors hover:bg-krishi-mist/25 dark:border-krishi-dark-border dark:hover:bg-krishi-dark-border/20",
+                          i % 2 === 1 && "bg-krishi-mist/15 dark:bg-krishi-dark-border/10",
+                          user.status === "suspended" && "opacity-75"
+                        )}
+                      >
+                        <TableCell>
+                          <Checkbox
+                            checked={selected.has(user.id)}
+                            onCheckedChange={() => toggleSelect(user.id)}
+                          />
+                        </TableCell>
+                        <TableCell>
+                          <Link
+                            href={`/admin/users/${user.id}`}
+                            className="flex items-center gap-3"
+                          >
+                            <Avatar className="h-9 w-9">
+                              <AvatarFallback
+                                className={cn(
+                                  "text-xs font-semibold",
+                                  user.status === "active"
+                                    ? "bg-krishi-leaf/20 text-krishi-canopy dark:text-krishi-sprout"
+                                    : "bg-krishi-mist text-krishi-ink/50 dark:bg-krishi-dark-border"
+                                )}
+                              >
+                                {user.avatarInitials}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div>
+                              <p className="font-medium transition-colors group-hover:text-krishi-canopy dark:group-hover:text-krishi-sprout">
+                                {user.name}
+                              </p>
+                              <code className="text-[10px] text-krishi-ink/40 dark:text-krishi-dark-text/40">
+                                {user.id}
+                              </code>
+                            </div>
+                          </Link>
+                        </TableCell>
+                        <TableCell>
+                          <div className="space-y-0.5 text-sm">
+                            <p className="flex items-center gap-1.5 text-krishi-ink/80 dark:text-krishi-dark-text/80">
+                              <Mail className="h-3.5 w-3.5 shrink-0 text-krishi-ink/40" />
+                              <span className="max-w-[180px] truncate">{user.email}</span>
+                            </p>
+                            <p className="flex items-center gap-1.5 font-mono text-xs text-krishi-ink/60 dark:text-krishi-dark-text/60">
+                              <Phone className="h-3.5 w-3.5 shrink-0 text-krishi-ink/40" />
+                              {user.phone}
+                            </p>
+                          </div>
+                        </TableCell>
+                        <TableCell className="hidden lg:table-cell">
+                          <span className="inline-flex items-center gap-1.5 text-sm text-krishi-ink/70 dark:text-krishi-dark-text/70">
+                            <MapPin className="h-3.5 w-3.5 shrink-0 text-krishi-ink/35" />
+                            {lang === "bn" ? user.districtBn : user.districtEn}
+                          </span>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="secondary">
+                            {(() => {
+                              const key = resolveRoleLabelKey(user.role);
+                              return key ? t(key) : user.role;
+                            })()}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant={PLAN_VARIANT[user.plan]}>
+                            {t(PLAN_LABEL[user.plan])}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <Badge
+                            variant={user.status === "active" ? "success" : "danger"}
+                          >
+                            {user.status === "active"
+                              ? t("admin.statusActive")
+                              : t("admin.statusSuspended")}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="hidden text-sm text-krishi-ink/60 xl:table-cell dark:text-krishi-dark-text/60">
+                          {formatRelativeTime(user.lastActiveAt, lang)}
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center justify-end gap-1">
+                            <Button
+                              asChild
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-krishi-canopy opacity-0 transition-opacity group-hover:opacity-100 dark:text-krishi-sprout"
+                            >
+                              <Link
+                                href={`/admin/users/${user.id}`}
+                                aria-label={t("admin.viewDetails")}
+                              >
+                                <ChevronRight className="h-4 w-4" />
+                              </Link>
+                            </Button>
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="icon" className="h-8 w-8">
+                                  <MoreHorizontal className="h-4 w-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuItem asChild>
+                                  <Link href={`/admin/users/${user.id}`}>
+                                    {t("admin.viewDetails")}
+                                  </Link>
+                                </DropdownMenuItem>
+                                {user.status === "active" ? (
+                                  <DropdownMenuItem
+                                    disabled={busy}
+                                    onClick={() => void suspendUser(user.id)}
+                                  >
+                                    {t("admin.suspend")}
+                                  </DropdownMenuItem>
+                                ) : (
+                                  <DropdownMenuItem
+                                    disabled={busy}
+                                    onClick={() => void reactivateUser(user.id)}
+                                  >
+                                    {t("admin.reactivateUser")}
+                                  </DropdownMenuItem>
+                                )}
+                                <DropdownMenuItem onClick={() => openPlanDialog(user)}>
+                                  {t("admin.changePlan")}
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  className="text-krishi-danger"
+                                  onClick={() => setDeleteUser(user)}
+                                >
+                                  {t("admin.delete")}
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </>
           )}
 
-          {filtered.length > 0 && (
+          {!loading && total > 0 && (
             <div className="border-t border-krishi-mist px-4 dark:border-krishi-dark-border">
               <AdminPagination
                 page={page}
                 totalPages={totalPages}
                 onPageChange={setPage}
-                label={`${formatNumber(filtered.length, lang)} ${t("admin.usersCount")}`}
+                label={`${formatNumber(total, lang)} ${t("admin.usersCount")}`}
               />
             </div>
           )}
         </CardContent>
       </Card>
 
-      <Sheet open={!!detailUser} onOpenChange={() => setDetailUser(null)}>
-        <SheetContent className="w-full sm:max-w-md">
-          {detailUser && (
-            <>
-              <SheetHeader>
-                <SheetTitle>{t("admin.userDetailTitle")}</SheetTitle>
-              </SheetHeader>
-              <div className="mt-6 space-y-6">
-                <div className="flex items-center gap-4">
-                  <Avatar className="h-14 w-14">
-                    <AvatarFallback className="bg-krishi-leaf/20 text-lg font-semibold text-krishi-canopy dark:text-krishi-sprout">
-                      {detailUser.avatarInitials}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <p className="text-lg font-semibold">{detailUser.name}</p>
-                    <div className="mt-1 flex flex-wrap gap-1.5">
-                      <Badge variant="secondary">
-                        {t(ROLE_KEYS[detailUser.role])}
-                      </Badge>
-                      <Badge variant={PLAN_VARIANT[detailUser.plan]}>
-                        {t(PLAN_LABEL[detailUser.plan])}
-                      </Badge>
-                      <Badge
-                        variant={
-                          detailUser.status === "active" ? "success" : "danger"
-                        }
-                      >
-                        {detailUser.status === "active"
-                          ? t("admin.statusActive")
-                          : t("admin.statusSuspended")}
-                      </Badge>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-3 rounded-xl border border-krishi-mist p-4 dark:border-krishi-dark-border">
-                  <DetailRow
-                    icon={Mail}
-                    label={t("auth.email")}
-                    value={detailUser.email}
-                  />
-                  <DetailRow
-                    icon={Phone}
-                    label={t("auth.phone")}
-                    value={detailUser.phone}
-                  />
-                  <DetailRow
-                    label={t("admin.colJoined")}
-                    value={formatLogTimestamp(detailUser.joinedAt, lang)}
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <StatBox
-                    icon={Sprout}
-                    label={t("admin.userFarms")}
-                    value={formatNumber(detailUser.farmCount, lang)}
-                  />
-                  <StatBox
-                    icon={LifeBuoy}
-                    label={t("admin.userTickets")}
-                    value={formatNumber(detailUser.ticketCount, lang)}
-                  />
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  {detailUser.status === "active" ? (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="gap-2 border-krishi-danger/40 text-krishi-danger"
-                      onClick={() => suspendUser(detailUser.id)}
-                    >
-                      <UserX className="h-4 w-4" />
-                      {t("admin.suspend")}
-                    </Button>
-                  ) : (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => reactivateUser(detailUser.id)}
-                    >
-                      {t("admin.reactivateUser")}
-                    </Button>
-                  )}
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => openPlanDialog(detailUser)}
-                  >
-                    {t("admin.changePlan")}
-                  </Button>
-                </div>
-              </div>
-            </>
-          )}
-        </SheetContent>
-      </Sheet>
+      <AdminCreateUserDialog
+        open={createOpen}
+        onOpenChange={setCreateOpen}
+        onCreated={() => {
+          setPage(1);
+          void loadUsers();
+        }}
+      />
 
       <Dialog open={!!planUser} onOpenChange={() => setPlanUser(null)}>
         <DialogContent>
@@ -630,7 +688,9 @@ export function AdminUsersPage() {
             <Button variant="outline" onClick={() => setPlanUser(null)}>
               {t("common.cancel")}
             </Button>
-            <Button onClick={confirmPlanChange}>{t("common.save")}</Button>
+            <Button disabled={busy} onClick={() => void confirmPlanChange()}>
+              {t("common.save")}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -645,7 +705,11 @@ export function AdminUsersPage() {
             <Button variant="outline" onClick={() => setDeleteUser(null)}>
               {t("common.cancel")}
             </Button>
-            <Button className="bg-krishi-danger" onClick={confirmDelete}>
+            <Button
+              className="bg-krishi-danger"
+              disabled={busy}
+              onClick={() => void confirmDelete()}
+            >
               {t("admin.delete")}
             </Button>
           </DialogFooter>
@@ -667,7 +731,7 @@ function StatMini({
   accent: string;
 }) {
   return (
-    <Card>
+    <Card className="rounded-2xl border-krishi-mist shadow-sm">
       <CardContent className="flex items-center gap-3 p-4">
         <div
           className={cn(
@@ -687,52 +751,6 @@ function StatMini({
         </div>
       </CardContent>
     </Card>
-  );
-}
-
-function DetailRow({
-  icon: Icon,
-  label,
-  value,
-}: {
-  icon?: React.ComponentType<{ className?: string }>;
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="flex items-start gap-3">
-      {Icon && (
-        <Icon className="mt-0.5 h-4 w-4 shrink-0 text-krishi-ink/40 dark:text-krishi-dark-text/40" />
-      )}
-      <div className={cn(!Icon && "pl-7")}>
-        <p className="text-xs text-krishi-ink/50 dark:text-krishi-dark-text/50">
-          {label}
-        </p>
-        <p className="text-sm">{value}</p>
-      </div>
-    </div>
-  );
-}
-
-function StatBox({
-  icon: Icon,
-  label,
-  value,
-}: {
-  icon: React.ComponentType<{ className?: string }>;
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="rounded-xl border border-krishi-mist bg-krishi-mist/20 p-4 dark:border-krishi-dark-border dark:bg-krishi-dark-border/20">
-      <div className="flex items-center gap-2 text-krishi-ink/50 dark:text-krishi-dark-text/50">
-        <Icon className="h-4 w-4" />
-        <p className="text-xs">{label}</p>
-      </div>
-      <p className="mt-2 font-mono text-2xl font-semibold text-krishi-canopy dark:text-krishi-sprout">
-        {value}
-      </p>
-    </div>
   );
 }
 

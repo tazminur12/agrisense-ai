@@ -3,6 +3,7 @@
 import { use } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { FarmDashboardShell } from "@/components/farms/FarmDashboardShell";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useFarms } from "@/context/FarmsContext";
@@ -18,8 +19,17 @@ export default function FarmDashboardLayout({
 }: FarmDashboardLayoutProps) {
   const { id } = use(params);
   const { t } = useLanguage();
-  const { getFarm } = useFarms();
+  const { getFarm, loading } = useFarms();
   const farm = getFarm(id);
+
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <Skeleton className="h-40 w-full rounded-2xl" />
+        <Skeleton className="h-96 w-full rounded-2xl" />
+      </div>
+    );
+  }
 
   if (!farm) {
     return (

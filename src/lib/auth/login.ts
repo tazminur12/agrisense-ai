@@ -1,5 +1,7 @@
-import { createClient } from "@/lib/supabase/client";
-import { isSupabaseConfigured } from "@/lib/platform-demo";
+import {
+  isSupabaseConfigured,
+  isSupabaseMissingAnonKey,
+} from "@/lib/platform-demo";
 import type { PlatformRole } from "@/types/admin";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -19,6 +21,18 @@ export type LoginResolution =
   | { kind: "pending_officer" }
   | { kind: "suspended" }
   | { kind: "rejected" };
+
+export type LoginErrorCode =
+  | "invalid_credentials"
+  | "invalid_request"
+  | "supabase_not_configured"
+  | "database_not_configured"
+  | "server_error"
+  | "network_error";
+
+export type LoginResult =
+  | { success: true; outcome: LoginResolution }
+  | { success: false; error: LoginErrorCode };
 
 export function resolveLoginDestination(profile: UserLoginProfile): LoginResolution {
   if (profile.status === "suspended") {
@@ -49,10 +63,6 @@ export function resolveLoginDestination(profile: UserLoginProfile): LoginResolut
   }
 }
 
-/**
- * Mock profile lookup for demo / local dev before Supabase profiles are wired.
- * Use identifier hints: admin@, officer@, pending.officer@, suspended@, rejected@, buyer@
- */
 function mockProfileFromIdentifier(identifier: string): UserLoginProfile {
   const id = identifier.trim().toLowerCase();
 
@@ -62,7 +72,11 @@ function mockProfileFromIdentifier(identifier: string): UserLoginProfile {
   if (id.includes("rejected")) {
     return { role: "farmer", status: "rejected" };
   }
-  if (id.includes("pending.officer") || id.includes("officer.pending") || id.includes("pending-officer")) {
+  if (
+    id.includes("pending.officer") ||
+    id.includes("officer.pending") ||
+    id.includes("pending-officer")
+  ) {
     return {
       role: "agriculture_officer",
       status: "active",
@@ -86,55 +100,74 @@ function mockProfileFromIdentifier(identifier: string): UserLoginProfile {
   return { role: "farmer", status: "active" };
 }
 
-async function fetchSupabaseProfile(
+async function loginWithSupabase(
   identifier: string,
   password: string
-): Promise<UserLoginProfile | null> {
-  if (!isSupabaseConfigured() || !EMAIL_REGEX.test(identifier.trim())) {
-    return null;
-  }
-
+): Promise<LoginResult> {
   try {
-    const supabase = createClient();
-    const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
-      email: identifier.trim(),
-      password,
+    const response = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ identifier, password }),
+      credentials: "same-origin",
     });
 
-    if (authError || !authData.user) {
-      return null;
-    }
-
-    const { data: profile, error: profileError } = await supabase
-      .from("profiles")
-      .select("role, status, verification_status")
-      .eq("id", authData.user.id)
-      .single();
-
-    if (profileError || !profile) {
-      return { role: "farmer", status: "active" };
-    }
-
-    return {
-      role: (profile.role as PlatformRole) ?? "farmer",
-      status: (profile.status as AccountStatus) ?? "active",
-      verification_status: profile.verification_status as
-        | OfficerVerificationStatus
-        | undefined,
+    const data = (await response.json()) as {
+      outcome?: LoginResolution;
+      error?: LoginErrorCode;
     };
+
+    if (!response.ok) {
+      return {
+        success: false,
+        error: data.error ?? "server_error",
+      };
+    }
+
+    if (!data.outcome) {
+      return { success: false, error: "server_error" };
+    }
+
+    return { success: true, outcome: data.outcome };
   } catch {
-    return null;
+    return { success: false, error: "network_error" };
   }
 }
 
 export async function authenticateAndResolveLogin(
   identifier: string,
   password: string
-): Promise<LoginResolution> {
-  await new Promise((resolve) => setTimeout(resolve, 900));
+): Promise<LoginResult> {
+  if (isSupabaseMissingAnonKey()) {
+    return { success: false, error: "supabase_not_configured" };
+  }
 
-  const supabaseProfile = await fetchSupabaseProfile(identifier, password);
-  const profile = supabaseProfile ?? mockProfileFromIdentifier(identifier);
+  if (!isSupabaseConfigured()) {
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    return {
+      success: true,
+      outcome: resolveLoginDestination(mockProfileFromIdentifier(identifier)),
+    };
+  }
 
-  return resolveLoginDestination(profile);
+  return loginWithSupabase(identifier, password);
 }
+
+export function loginErrorTranslationKey(
+  error: LoginErrorCode
+):
+  | "auth.toastInvalidCredentials"
+  | "auth.toastError"
+  | "auth.toastSupabaseNotConfigured" {
+  switch (error) {
+    case "invalid_credentials":
+      return "auth.toastInvalidCredentials";
+    case "supabase_not_configured":
+    case "database_not_configured":
+      return "auth.toastSupabaseNotConfigured";
+    default:
+      return "auth.toastError";
+  }
+}
+
+export { EMAIL_REGEX };

@@ -83,36 +83,24 @@ export const aboutValues: {
 export const aboutTeam: {
   nameKey: TranslationKey;
   roleKey: TranslationKey;
-  image: string;
   initials: string;
+  image?: string;
 }[] = [
   {
     nameKey: "aboutPage.team1Name",
     roleKey: "aboutPage.team1Role",
-    image:
-      "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&q=80",
-    initials: "IH",
+    initials: "TRT",
+    image: "/team/tanim.jpeg",
   },
   {
     nameKey: "aboutPage.team2Name",
     roleKey: "aboutPage.team2Role",
-    image:
-      "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&q=80",
-    initials: "FA",
+    initials: "MHS",
   },
   {
     nameKey: "aboutPage.team3Name",
     roleKey: "aboutPage.team3Role",
-    image:
-      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&q=80",
-    initials: "RU",
-  },
-  {
-    nameKey: "aboutPage.team4Name",
-    roleKey: "aboutPage.team4Role",
-    image:
-      "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400&q=80",
-    initials: "SH",
+    initials: "SAH",
   },
 ];
 

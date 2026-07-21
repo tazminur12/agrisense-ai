@@ -16,7 +16,11 @@ export function PricingFaq() {
   const { t } = useLanguage();
 
   return (
-    <section className="px-4 pb-16 sm:px-6 sm:pb-20">
+    <section className="relative px-4 pb-16 sm:px-6 sm:pb-24">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-krishi-mist to-transparent dark:via-krishi-dark-border"
+      />
       <div className="mx-auto max-w-7xl">
         <ScrollReveal className="mb-10">
           <LandingSectionHeader
@@ -45,11 +49,18 @@ export function PricingFaq() {
             <Accordion
               type="single"
               collapsible
-              className="rounded-2xl border border-krishi-mist bg-white px-4 shadow-sm dark:border-krishi-dark-border dark:bg-krishi-dark-surface sm:px-6"
+              className="overflow-hidden rounded-2xl border border-krishi-mist bg-white shadow-md dark:border-krishi-dark-border dark:bg-krishi-dark-surface"
             >
               {faqItems.map(({ questionKey, answerKey }, i) => (
-                <AccordionItem key={questionKey} value={`faq-${i}`}>
-                  <AccordionTrigger className="py-5 text-left text-base font-semibold leading-snug hover:no-underline">
+                <AccordionItem
+                  key={questionKey}
+                  value={`faq-${i}`}
+                  className="border-krishi-mist px-4 last:border-b-0 dark:border-krishi-dark-border sm:px-6"
+                >
+                  <AccordionTrigger className="gap-4 py-5 text-left text-base font-semibold leading-snug hover:no-underline [&>svg]:text-krishi-leaf">
+                    <span className="font-data text-sm font-bold text-krishi-leaf/70 dark:text-krishi-sprout/70">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
                     {t(questionKey)}
                   </AccordionTrigger>
                   <AccordionContent className="pb-5 text-sm leading-relaxed text-krishi-ink/75 dark:text-krishi-dark-text/75">

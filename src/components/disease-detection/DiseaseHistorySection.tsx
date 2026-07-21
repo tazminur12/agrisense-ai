@@ -30,14 +30,17 @@ import { EmptyCropIllustration } from "@/components/illustrations/EmptyCropIllus
 import { useLanguage } from "@/hooks/useLanguage";
 import { formatPercent, formatShortDate } from "@/lib/format-date";
 import type { DiseaseHistoryReport } from "@/components/disease-detection/disease-detection-data";
-import { mockFarms } from "@/components/disease-detection/disease-detection-data";
 import { cn } from "@/lib/utils";
 
 interface DiseaseHistorySectionProps {
   reports: DiseaseHistoryReport[];
+  farms?: Array<{ id: string; nameBn: string; nameEn: string }>;
 }
 
-export function DiseaseHistorySection({ reports }: DiseaseHistorySectionProps) {
+export function DiseaseHistorySection({
+  reports,
+  farms = [],
+}: DiseaseHistorySectionProps) {
   const { lang, t } = useLanguage();
   const [farmFilter, setFarmFilter] = useState<string>("all");
   const [dateFrom, setDateFrom] = useState("");
@@ -89,7 +92,7 @@ export function DiseaseHistorySection({ reports }: DiseaseHistorySectionProps) {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">{t("diseaseDetection.allFarms")}</SelectItem>
-                    {mockFarms.map((farm) => (
+                    {farms.map((farm) => (
                       <SelectItem key={farm.id} value={farm.id}>
                         {lang === "bn" ? farm.nameBn : farm.nameEn}
                       </SelectItem>

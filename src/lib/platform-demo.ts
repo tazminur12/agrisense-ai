@@ -10,6 +10,13 @@ export function isSupabaseConfigured(): boolean {
   return true;
 }
 
+/** URL is set but anon key is missing — blocks fake demo login. */
+export function isSupabaseMissingAnonKey(): boolean {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+  return Boolean(url && !key);
+}
+
 /** Enables both /admin and /officer without real Supabase roles. */
 export function isPlatformDemoMode(): boolean {
   return process.env.NEXT_PUBLIC_DEMO_MODE === "true";

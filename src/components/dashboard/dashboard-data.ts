@@ -8,6 +8,10 @@ export interface DashboardStats {
     temperatureC: number;
     condition: WeatherCondition;
   };
+  activeListings?: number;
+  pendingDeliveries?: number;
+  unpaidOrders?: number;
+  cropPlans?: number;
 }
 
 export interface DiseaseReport {
@@ -32,12 +36,26 @@ export interface CropHealthPoint {
   score: number;
 }
 
+export interface DashboardActivityItem {
+  id: string;
+  type: "order" | "plan" | "farm" | "disease";
+  titleBn: string;
+  titleEn: string;
+  metaBn: string;
+  metaEn: string;
+  href: string;
+  at: string;
+}
+
 export interface DashboardData {
   farmerName: string;
+  location?: string | null;
+  avatarUrl?: string | null;
   stats: DashboardStats;
   recentDiseaseReports: DiseaseReport[];
   weatherAlert: WeatherAlert | null;
   cropHealthTrend: CropHealthPoint[];
+  activity?: DashboardActivityItem[];
 }
 
 function daysAgo(days: number): string {
@@ -48,6 +66,7 @@ function daysAgo(days: number): string {
 
 export const mockDashboardData: DashboardData = {
   farmerName: "রহিম উদ্দিন",
+  location: "টাঙ্গাইল",
   stats: {
     totalFarms: 3,
     activeCrops: 7,
@@ -56,6 +75,10 @@ export const mockDashboardData: DashboardData = {
       temperatureC: 32,
       condition: "cloudy",
     },
+    activeListings: 2,
+    pendingDeliveries: 1,
+    unpaidOrders: 1,
+    cropPlans: 3,
   },
   recentDiseaseReports: [
     {
@@ -76,24 +99,6 @@ export const mockDashboardData: DashboardData = {
       confidence: 87,
       detectedAt: daysAgo(3),
     },
-    {
-      id: "dr-003",
-      cropThumbnail:
-        "https://images.unsplash.com/photo-1594282290618-4fd182d240d3?w=80&h=80&fit=crop",
-      diseaseNameBn: "টমেটোর ব্যাকটেরিয়াল উইল্ট",
-      diseaseNameEn: "Tomato Bacterial Wilt",
-      confidence: 91,
-      detectedAt: daysAgo(5),
-    },
-    {
-      id: "dr-004",
-      cropThumbnail:
-        "https://images.unsplash.com/photo-1560493676-04071c5f467b?w=80&h=80&fit=crop",
-      diseaseNameBn: "ভুট্টার রাস্ট",
-      diseaseNameEn: "Corn Rust",
-      confidence: 78,
-      detectedAt: daysAgo(6),
-    },
   ],
   weatherAlert: {
     id: "wa-001",
@@ -113,9 +118,51 @@ export const mockDashboardData: DashboardData = {
     { date: daysAgo(1), score: 81 },
     { date: daysAgo(0), score: 83 },
   ],
+  activity: [
+    {
+      id: "act-1",
+      type: "order",
+      titleBn: "মিষ্টি আম (হিমসাগর)",
+      titleEn: "Himsagar Mangoes",
+      metaBn: "পেমেন্ট: pending · ডেলিভারি: preparing",
+      metaEn: "Payment: pending · Delivery: preparing",
+      href: "/delivery-payment",
+      at: daysAgo(0),
+    },
+    {
+      id: "act-2",
+      type: "plan",
+      titleBn: "ধান (বোরো)",
+      titleEn: "Rice (Boro)",
+      metaBn: "ফসল পরিকল্পনা · আনুমানিক লাভ ৳142500",
+      metaEn: "Crop plan · Est. profit ৳142500",
+      href: "/crop-planning",
+      at: daysAgo(2),
+    },
+  ],
 };
 
 export async function fetchDashboardData(): Promise<DashboardData> {
-  await new Promise((resolve) => setTimeout(resolve, 900));
-  return mockDashboardData;
+  const { isSupabaseConfigured } = await import("@/lib/platform-demo");
+
+  if (!isSupabaseConfigured()) {
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    return mockDashboardData;
+  }
+
+  try {
+    const response = await fetch("/api/dashboard", {
+      credentials: "same-origin",
+      cache: "no-store",
+    });
+
+    if (!response.ok) {
+      return mockDashboardData;
+    }
+
+    const data = (await response.json()) as { dashboard?: DashboardData };
+    return data.dashboard ?? mockDashboardData;
+  } catch {
+    return mockDashboardData;
+  }
 }

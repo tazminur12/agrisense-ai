@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { Hind_Siliguri, Inter } from "next/font/google";
 import { FontWrapper } from "@/components/shared/FontWrapper";
 import { ThemeProvider } from "@/components/shared/ThemeProvider";
@@ -33,12 +34,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="bn" suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: langInitScript }} />
-      </head>
       <body
         className={`${hindSiliguri.variable} ${inter.variable} min-h-full antialiased bg-background text-foreground`}
       >
+        <Script
+          id="agrisense-lang-init"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{ __html: langInitScript }}
+        />
         <ThemeProvider>
           <LanguageProvider>
             <MarketplaceProvider>

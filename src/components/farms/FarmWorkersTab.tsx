@@ -34,32 +34,17 @@ interface FarmWorkersTabProps {
 
 export function FarmWorkersTab({ farm }: FarmWorkersTabProps) {
   const { lang, t } = useLanguage();
-  const { updateFarm } = useFarms();
+  const { addWorker, setWorkerAttendance } = useFarms();
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const activeWorkers = farm.workers.filter((w) => w.status === "active");
 
-  const handleAdd = (values: WorkerFormValues) => {
-    updateFarm(farm.id, (f) => ({
-      ...f,
-      workers: [
-        ...f.workers,
-        {
-          id: `w-${Date.now()}`,
-          ...values,
-          presentToday: false,
-        },
-      ],
-    }));
+  const handleAdd = async (values: WorkerFormValues) => {
+    await addWorker(farm.id, values);
   };
 
-  const toggleAttendance = (workerId: string, present: boolean) => {
-    updateFarm(farm.id, (f) => ({
-      ...f,
-      workers: f.workers.map((w) =>
-        w.id === workerId ? { ...w, presentToday: present } : w
-      ),
-    }));
+  const toggleAttendance = async (workerId: string, present: boolean) => {
+    await setWorkerAttendance(farm.id, workerId, present);
   };
 
   return (

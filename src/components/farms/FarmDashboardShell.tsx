@@ -19,12 +19,19 @@ interface FarmDashboardShellProps {
 
 export function FarmDashboardShell({ farm, children }: FarmDashboardShellProps) {
   const { t } = useLanguage();
-  const { updateFarm } = useFarms();
+  const { updateFarmMeta } = useFarms();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
 
-  const handleEdit = (values: FarmFormValues) => {
-    updateFarm(farm.id, (f) => ({ ...f, ...values }));
+  const handleEdit = async (values: FarmFormValues) => {
+    setSaving(true);
+    try {
+      const ok = await updateFarmMeta(farm.id, values);
+      if (ok) setEditOpen(false);
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -75,6 +82,7 @@ export function FarmDashboardShell({ farm, children }: FarmDashboardShellProps) 
         onSubmit={handleEdit}
         initialValues={farm}
         mode="edit"
+        loading={saving}
       />
     </div>
   );

@@ -2,42 +2,37 @@
 
 import { useMemo, useState } from "react";
 import {
-  Download,
-  Search,
-  ScrollText,
   AlertTriangle,
-  UserPlus,
-  LogIn,
-  CreditCard,
+  Download,
+  ScrollText,
+  Search,
   Shield,
-  ChevronRight,
-  Activity,
+  Copy,
+  Check,
+  LogIn,
+  UserPlus,
+  CreditCard,
 } from "lucide-react";
+import { AdminLogListCard } from "@/components/admin/AdminLogListCard";
 import {
   AdminPageHeader,
   AdminPagination,
   exportToCsv,
 } from "@/components/admin/AdminShared";
 import { adminLogs, type AdminLog } from "@/components/admin/admin-data";
+import {
+  EVENT_ACCENT,
+  EVENT_ICON,
+  EVENT_LABEL,
+  EVENT_VARIANT,
+  isLogToday,
+  isSystemUser,
+  getLogUserInitial,
+} from "@/components/admin/admin-logs-ui";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import {
   Sheet,
   SheetContent,
@@ -45,74 +40,32 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { formatLogTimestamp, formatNumber } from "@/lib/format-date";
+import { formatRelativeTime } from "@/lib/format-relative-time";
 import { useLanguage } from "@/hooks/useLanguage";
 import { cn } from "@/lib/utils";
 import type { LogEventType } from "@/types/admin";
-import type { TranslationKey } from "@/lib/translations";
 
-const PAGE_SIZE = 8;
+const PAGE_SIZE = 6;
 
-const EVENT_VARIANT: Record<
-  LogEventType,
-  "default" | "danger" | "success" | "warning"
-> = {
-  login: "default",
-  signup: "success",
-  api_error: "danger",
-  payment: "warning",
-  admin_action: "default",
-};
-
-const EVENT_LABEL: Record<LogEventType, TranslationKey> = {
-  login: "admin.eventLogin",
-  signup: "admin.eventSignup",
-  api_error: "admin.eventApiError",
-  payment: "admin.eventPayment",
-  admin_action: "admin.eventAdmin",
-};
-
-const EVENT_ICON: Record<
-  LogEventType,
-  React.ComponentType<{ className?: string }>
-> = {
-  login: LogIn,
-  signup: UserPlus,
-  api_error: AlertTriangle,
-  payment: CreditCard,
-  admin_action: Shield,
-};
-
-const EVENT_ACCENT: Record<LogEventType, string> = {
-  login: "bg-krishi-canopy/10 text-krishi-canopy dark:bg-krishi-leaf/15 dark:text-krishi-sprout",
-  signup: "bg-krishi-sprout/20 text-krishi-canopy dark:text-krishi-sprout",
-  api_error: "bg-krishi-danger/10 text-krishi-danger",
-  payment: "bg-krishi-sun/20 text-krishi-soil",
-  admin_action: "bg-krishi-leaf/10 text-krishi-leaf",
-};
-
-function isToday(iso: string): boolean {
-  const d = new Date(iso);
-  const now = new Date();
-  return (
-    d.getFullYear() === now.getFullYear() &&
-    d.getMonth() === now.getMonth() &&
-    d.getDate() === now.getDate()
-  );
-}
+type LogQuickTab = "all" | LogEventType;
 
 export function AdminLogsPage() {
   const { lang, t } = useLanguage();
   const [search, setSearch] = useState("");
-  const [eventFilter, setEventFilter] = useState("all");
+  const [quickTab, setQuickTab] = useState<LogQuickTab>("all");
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<AdminLog | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const stats = useMemo(
     () => ({
       total: adminLogs.length,
-      today: adminLogs.filter((l) => isToday(l.timestamp)).length,
+      today: adminLogs.filter((l) => isLogToday(l.timestamp)).length,
       errors: adminLogs.filter((l) => l.eventType === "api_error").length,
       admin: adminLogs.filter((l) => l.eventType === "admin_action").length,
+      login: adminLogs.filter((l) => l.eventType === "login").length,
+      signup: adminLogs.filter((l) => l.eventType === "signup").length,
+      payment: adminLogs.filter((l) => l.eventType === "payment").length,
     }),
     []
   );
@@ -125,245 +78,323 @@ export function AdminLogsPage() {
           !q ||
           log.userName.toLowerCase().includes(q) ||
           log.details.toLowerCase().includes(q) ||
-          log.eventType.toLowerCase().includes(q);
-        const matchEvent =
-          eventFilter === "all" || log.eventType === eventFilter;
-        return matchSearch && matchEvent;
+          log.eventType.toLowerCase().includes(q) ||
+          log.id.toLowerCase().includes(q);
+        const matchTab =
+          quickTab === "all" || log.eventType === quickTab;
+        return matchSearch && matchTab;
       })
       .sort(
         (a, b) =>
           new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
       );
-  }, [search, eventFilter]);
+  }, [search, quickTab]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const paged = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
+  const quickTabs: {
+    id: LogQuickTab;
+    label: string;
+    count: number;
+    icon: React.ComponentType<{ className?: string }>;
+  }[] = [
+    { id: "all", label: t("admin.filterAll"), count: stats.total, icon: ScrollText },
+    { id: "api_error", label: t("admin.eventApiError"), count: stats.errors, icon: AlertTriangle },
+    { id: "admin_action", label: t("admin.eventAdmin"), count: stats.admin, icon: Shield },
+    { id: "login", label: t("admin.eventLogin"), count: stats.login, icon: LogIn },
+    { id: "signup", label: t("admin.eventSignup"), count: stats.signup, icon: UserPlus },
+    { id: "payment", label: t("admin.eventPayment"), count: stats.payment, icon: CreditCard },
+  ];
+
   const handleExport = () => {
     exportToCsv(
       "system-logs.csv",
-      ["Timestamp", "Event", "User", "Details"],
-      filtered.map((l) => [l.timestamp, l.eventType, l.userName, l.details])
+      ["Timestamp", "Event", "User", "Details", "ID"],
+      filtered.map((l) => [l.timestamp, l.eventType, l.userName, l.details, l.id])
     );
+  };
+
+  const copyLogId = async (id: string) => {
+    try {
+      await navigator.clipboard.writeText(id);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
   };
 
   return (
     <div className="space-y-6">
       <AdminPageHeader
         title={t("admin.navLogs")}
-        description={t("admin.logsDesc")}
+        description={t("admin.logsDescExtended")}
         action={
-          <Button size="sm" variant="outline" className="gap-2" onClick={handleExport}>
+          <Button
+            size="sm"
+            variant="outline"
+            className="gap-2 rounded-xl border-krishi-mist bg-white dark:bg-krishi-dark-surface"
+            onClick={handleExport}
+          >
             <Download className="h-4 w-4" />
             {t("admin.export")}
           </Button>
         }
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatMini
-          icon={ScrollText}
-          label={t("admin.totalLogsCount")}
-          value={formatNumber(stats.total, lang)}
-          accent="bg-krishi-canopy/10 text-krishi-canopy dark:bg-krishi-leaf/15 dark:text-krishi-sprout"
+      <section className="relative overflow-hidden rounded-2xl border border-krishi-mist/80 bg-white shadow-sm dark:border-krishi-dark-border dark:bg-krishi-dark-surface">
+        <div
+          className="pointer-events-none absolute -left-24 -top-24 h-64 w-64 rounded-full bg-krishi-canopy/10 blur-3xl"
+          aria-hidden
         />
-        <StatMini
-          icon={Activity}
-          label={t("admin.logsTodayCount")}
-          value={formatNumber(stats.today, lang)}
-          accent="bg-krishi-leaf/10 text-krishi-leaf"
+        <div
+          className="pointer-events-none absolute -bottom-20 -right-20 h-56 w-56 rounded-full bg-krishi-sun/12 blur-3xl"
+          aria-hidden
         />
-        <StatMini
-          icon={AlertTriangle}
-          label={t("admin.logsErrorsCount")}
-          value={formatNumber(stats.errors, lang)}
-          accent="bg-krishi-danger/10 text-krishi-danger"
-        />
-        <StatMini
-          icon={Shield}
-          label={t("admin.logsAdminActions")}
-          value={formatNumber(stats.admin, lang)}
-          accent="bg-krishi-sun/20 text-krishi-soil"
-        />
-      </div>
+        <div className="relative border-b border-krishi-mist/80 bg-krishi-rice/40 px-5 py-3 dark:border-krishi-dark-border dark:bg-krishi-dark-bg/40 sm:px-8">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-krishi-soil dark:text-krishi-sun">
+            <ScrollText className="h-3.5 w-3.5" />
+            {t("admin.logsPlatformBadge")}
+          </div>
+        </div>
+        <div className="relative grid gap-4 p-5 sm:grid-cols-2 sm:p-8 xl:grid-cols-4">
+          <HeroStat
+            label={t("admin.totalLogsCount")}
+            value={formatNumber(stats.total, lang)}
+            hint={t("admin.logsTotalHint")}
+            accent="text-krishi-canopy dark:text-krishi-sprout"
+          />
+          <HeroStat
+            label={t("admin.logsTodayCount")}
+            value={formatNumber(stats.today, lang)}
+            hint={t("admin.logsTodayHint")}
+            accent="text-krishi-leaf"
+            live={stats.today > 0}
+            liveLabel={t("admin.logsLiveBadge")}
+          />
+          <HeroStat
+            label={t("admin.logsErrorsCount")}
+            value={formatNumber(stats.errors, lang)}
+            hint={t("admin.logsErrorsHint")}
+            accent="text-krishi-danger"
+          />
+          <HeroStat
+            label={t("admin.logsAdminActions")}
+            value={formatNumber(stats.admin, lang)}
+            hint={t("admin.logsAdminHint")}
+            accent="text-krishi-soil dark:text-krishi-sun"
+          />
+        </div>
+      </section>
 
-      <Card className="overflow-hidden shadow-sm">
-        <CardHeader className="border-b border-krishi-mist bg-krishi-mist/30 pb-4 dark:border-krishi-dark-border dark:bg-krishi-dark-border/30">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div className="relative flex-1 sm:max-w-xs">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-krishi-ink/40 dark:text-krishi-dark-text/40" />
-              <Input
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setPage(1);
-                }}
-                placeholder={t("admin.searchLogs")}
-                className="bg-white pl-9 dark:bg-krishi-dark-surface"
-              />
+      <Card className="overflow-hidden rounded-2xl border-krishi-mist shadow-sm">
+        <CardHeader className="space-y-4 border-b border-krishi-mist bg-krishi-rice/50 pb-4 dark:border-krishi-dark-border dark:bg-krishi-dark-bg/40">
+          <div>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-krishi-ink/45 dark:text-krishi-dark-text/45">
+              {t("admin.logsQueueLabel")}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {quickTabs.map((tab) => {
+                const Icon = tab.icon;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      setQuickTab(tab.id);
+                      setPage(1);
+                    }}
+                    className={cn(
+                      "inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors",
+                      quickTab === tab.id
+                        ? "border-krishi-canopy bg-krishi-canopy text-white dark:border-krishi-leaf dark:bg-krishi-leaf"
+                        : "border-krishi-mist bg-white text-krishi-ink/70 hover:border-krishi-leaf/50 dark:border-krishi-dark-border dark:bg-krishi-dark-surface dark:text-krishi-dark-text/70"
+                    )}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                    {tab.label}
+                    <span className="font-mono text-xs opacity-80">
+                      {formatNumber(tab.count, lang)}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
-            <Select
-              value={eventFilter}
-              onValueChange={(v) => {
-                setEventFilter(v);
+          </div>
+
+          <div className="relative max-w-md">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-krishi-ink/40 dark:text-krishi-dark-text/40" />
+            <Input
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
                 setPage(1);
               }}
-            >
-              <SelectTrigger className="w-full bg-white sm:w-44 dark:bg-krishi-dark-surface">
-                <SelectValue placeholder={t("admin.colEventType")} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">{t("admin.filterAll")}</SelectItem>
-                <SelectItem value="login">{t("admin.eventLogin")}</SelectItem>
-                <SelectItem value="signup">{t("admin.eventSignup")}</SelectItem>
-                <SelectItem value="api_error">{t("admin.eventApiError")}</SelectItem>
-                <SelectItem value="payment">{t("admin.eventPayment")}</SelectItem>
-                <SelectItem value="admin_action">{t("admin.eventAdmin")}</SelectItem>
-              </SelectContent>
-            </Select>
+              placeholder={t("admin.searchLogs")}
+              className="rounded-xl bg-white pl-9 dark:bg-krishi-dark-surface"
+            />
           </div>
         </CardHeader>
 
-        <CardContent className="p-0">
+        <CardContent className="p-4">
           {paged.length === 0 ? (
-            <EmptyState message={t("admin.noLogsFound")} />
+            <div className="flex flex-col items-center py-16 text-center">
+              <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-krishi-mist/60 dark:bg-krishi-dark-border/60">
+                <ScrollText className="h-8 w-8 text-krishi-leaf/60" />
+              </div>
+              <p className="text-sm font-medium text-krishi-ink/70 dark:text-krishi-dark-text/70">
+                {t("admin.noLogsFound")}
+              </p>
+              <p className="mt-1 max-w-sm text-xs text-krishi-ink/45 dark:text-krishi-dark-text/45">
+                {t("admin.logsEmptyHint")}
+              </p>
+            </div>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow className="border-krishi-mist bg-krishi-mist/20 hover:bg-krishi-mist/20 dark:border-krishi-dark-border dark:bg-krishi-dark-border/20">
-                  <TableHead className="font-semibold text-krishi-ink/70 dark:text-krishi-dark-text/70">
-                    {t("admin.colTimestamp")}
-                  </TableHead>
-                  <TableHead className="font-semibold text-krishi-ink/70 dark:text-krishi-dark-text/70">
-                    {t("admin.colEventType")}
-                  </TableHead>
-                  <TableHead className="font-semibold text-krishi-ink/70 dark:text-krishi-dark-text/70">
-                    {t("admin.colUser")}
-                  </TableHead>
-                  <TableHead className="font-semibold text-krishi-ink/70 dark:text-krishi-dark-text/70">
-                    {t("admin.colDetails")}
-                  </TableHead>
-                  <TableHead className="w-10" />
-                </TableRow>
-              </TableHeader>
-              <TableBody className="bg-white dark:bg-krishi-dark-surface">
-                {paged.map((log, i) => {
-                  const Icon = EVENT_ICON[log.eventType];
-                  return (
-                    <TableRow
-                      key={log.id}
-                      className={cn(
-                        "cursor-pointer border-krishi-mist transition-colors hover:bg-krishi-mist/25 dark:border-krishi-dark-border dark:hover:bg-krishi-dark-border/20",
-                        i % 2 === 1 &&
-                          "bg-krishi-mist/15 dark:bg-krishi-dark-border/10"
-                      )}
-                      onClick={() => setSelected(log)}
-                    >
-                      <TableCell className="whitespace-nowrap">
-                        <div className="flex flex-col">
-                          <span className="text-sm font-medium">
-                            {formatLogTimestamp(log.timestamp, lang)}
-                          </span>
-                          {isToday(log.timestamp) && (
-                            <span className="text-xs text-krishi-leaf">
-                              {t("admin.logToday")}
-                            </span>
-                          )}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-2">
-                          <div
-                            className={cn(
-                              "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg",
-                              EVENT_ACCENT[log.eventType]
-                            )}
-                          >
-                            <Icon className="h-3.5 w-3.5" />
-                          </div>
-                          <Badge variant={EVENT_VARIANT[log.eventType]}>
-                            {t(EVENT_LABEL[log.eventType])}
-                          </Badge>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-2">
-                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-krishi-mist text-xs font-semibold text-krishi-canopy dark:bg-krishi-dark-border dark:text-krishi-sprout">
-                            {log.userName === "system"
-                              ? "S"
-                              : log.userName.charAt(0)}
-                          </div>
-                          <span className="text-sm">{log.userName}</span>
-                        </div>
-                      </TableCell>
-                      <TableCell className="max-w-xs truncate text-sm text-krishi-ink/70 dark:text-krishi-dark-text/70">
-                        {log.details}
-                      </TableCell>
-                      <TableCell>
-                        <ChevronRight className="h-4 w-4 text-krishi-ink/30 dark:text-krishi-dark-text/30" />
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          )}
-
-          {filtered.length > 0 && (
-            <div className="border-t border-krishi-mist px-4 dark:border-krishi-dark-border">
+            <>
+              <div className="grid gap-3 lg:grid-cols-2">
+                {paged.map((log) => (
+                  <AdminLogListCard
+                    key={log.id}
+                    log={log}
+                    onSelect={setSelected}
+                    highlight={log.eventType === "api_error" && isLogToday(log.timestamp)}
+                  />
+                ))}
+              </div>
               <AdminPagination
                 page={page}
                 totalPages={totalPages}
                 onPageChange={setPage}
-                label={`${formatNumber(filtered.length, lang)} ${t("admin.logsCount")}`}
+                label={`${formatNumber(filtered.length, lang)} ${t("admin.logsListed")}`}
               />
-            </div>
+            </>
           )}
         </CardContent>
       </Card>
 
-      <Sheet open={!!selected} onOpenChange={() => setSelected(null)}>
-        <SheetContent className="w-full sm:max-w-md">
+      <Sheet
+        open={!!selected}
+        onOpenChange={(open) => {
+          if (!open) {
+            setSelected(null);
+            setCopied(false);
+          }
+        }}
+      >
+        <SheetContent className="w-full overflow-y-auto border-krishi-mist p-0 sm:max-w-md dark:border-krishi-dark-border">
           {selected && (
             <>
-              <SheetHeader>
-                <SheetTitle>{t("admin.logDetailTitle")}</SheetTitle>
-              </SheetHeader>
-              <div className="mt-6 space-y-5">
-                <DetailRow
-                  label={t("admin.colTimestamp")}
-                  value={formatLogTimestamp(selected.timestamp, lang)}
+              <div
+                className={cn(
+                  "relative overflow-hidden border-b border-krishi-mist px-6 pb-6 pt-8 dark:border-krishi-dark-border",
+                  "bg-gradient-to-br from-krishi-rice via-white to-krishi-mist/40 dark:from-krishi-dark-bg dark:via-krishi-dark-surface dark:to-krishi-dark-border/30"
+                )}
+              >
+                <div
+                  className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-krishi-leaf/10 blur-2xl"
+                  aria-hidden
                 />
-                <DetailRow
-                  label={t("admin.colEventType")}
-                  value={
-                    <div className="flex items-center gap-2">
-                      <Badge variant={EVENT_VARIANT[selected.eventType]}>
-                        {t(EVENT_LABEL[selected.eventType])}
-                      </Badge>
+                <SheetHeader className="relative text-left">
+                  <SheetTitle className="text-lg">{t("admin.logDetailTitle")}</SheetTitle>
+                </SheetHeader>
+                <div className="relative mt-5 flex items-start gap-4">
+                  <div
+                    className={cn(
+                      "flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl shadow-sm",
+                      EVENT_ACCENT[selected.eventType]
+                    )}
+                  >
+                    {(() => {
+                      const Icon = EVENT_ICON[selected.eventType];
+                      return <Icon className="h-7 w-7" />;
+                    })()}
+                  </div>
+                  <div className="min-w-0">
+                    <Badge variant={EVENT_VARIANT[selected.eventType]}>
+                      {t(EVENT_LABEL[selected.eventType])}
+                    </Badge>
+                    <p className="mt-2 font-mono text-xs text-krishi-ink/50 dark:text-krishi-dark-text/50">
+                      {selected.id}
+                    </p>
+                    <p className="mt-1 text-sm font-medium text-krishi-leaf">
+                      {formatRelativeTime(selected.timestamp, lang)}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-5 p-6">
+                <DetailBlock label={t("admin.colTimestamp")}>
+                  <p className="text-sm font-medium">
+                    {formatLogTimestamp(selected.timestamp, lang)}
+                  </p>
+                  {isLogToday(selected.timestamp) && (
+                    <span className="mt-1 inline-flex items-center gap-1 text-xs text-krishi-leaf">
+                      <span className="h-1.5 w-1.5 rounded-full bg-krishi-leaf" />
+                      {t("admin.logToday")}
+                    </span>
+                  )}
+                </DetailBlock>
+
+                <DetailBlock label={t("admin.colUser")}>
+                  <div className="flex items-center gap-3">
+                    <div
+                      className={cn(
+                        "flex h-10 w-10 items-center justify-center rounded-xl text-sm font-semibold",
+                        isSystemUser(selected.userName)
+                          ? "bg-krishi-ink/10 text-krishi-ink/70 dark:bg-krishi-dark-border"
+                          : "bg-krishi-canopy/10 text-krishi-canopy dark:bg-krishi-leaf/15 dark:text-krishi-sprout"
+                      )}
+                    >
+                      {getLogUserInitial(selected.userName)}
                     </div>
-                  }
-                />
-                <DetailRow
-                  label={t("admin.colUser")}
-                  value={selected.userName}
-                />
-                <DetailRow
-                  label={t("admin.colDetails")}
-                  value={
-                    <p className="text-sm leading-relaxed text-krishi-ink/80 dark:text-krishi-dark-text/80">
+                    <div>
+                      <p className="font-medium">{selected.userName}</p>
+                      {isSystemUser(selected.userName) && (
+                        <p className="text-xs text-krishi-ink/50 dark:text-krishi-dark-text/50">
+                          {t("admin.logSystemActor")}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </DetailBlock>
+
+                <DetailBlock label={t("admin.colDetails")}>
+                  <div className="rounded-xl border border-krishi-mist bg-krishi-rice/50 p-4 dark:border-krishi-dark-border dark:bg-krishi-dark-bg/50">
+                    <p className="text-sm leading-relaxed text-krishi-ink/85 dark:text-krishi-dark-text/85">
                       {selected.details}
                     </p>
-                  }
-                />
-                <DetailRow
-                  label="ID"
-                  value={
-                    <code className="rounded bg-krishi-mist px-2 py-0.5 font-mono text-xs dark:bg-krishi-dark-border">
+                  </div>
+                </DetailBlock>
+
+                <DetailBlock label="ID">
+                  <div className="flex items-center gap-2">
+                    <code className="flex-1 truncate rounded-lg bg-krishi-mist px-3 py-2 font-mono text-xs dark:bg-krishi-dark-border">
                       {selected.id}
                     </code>
-                  }
-                />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="shrink-0 gap-1.5 rounded-xl"
+                      onClick={() => copyLogId(selected.id)}
+                      aria-label={t("admin.logCopyId")}
+                    >
+                      {copied ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-krishi-leaf" />
+                          {t("admin.logCopied")}
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" />
+                          {t("admin.logCopyId")}
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                </DetailBlock>
               </div>
             </>
           )}
@@ -373,65 +404,51 @@ export function AdminLogsPage() {
   );
 }
 
-function StatMini({
-  icon: Icon,
+function HeroStat({
   label,
   value,
+  hint,
   accent,
+  live,
+  liveLabel,
 }: {
-  icon: React.ComponentType<{ className?: string }>;
   label: string;
   value: string;
+  hint: string;
   accent: string;
+  live?: boolean;
+  liveLabel?: string;
 }) {
   return (
-    <Card>
-      <CardContent className="flex items-center gap-3 p-4">
-        <div
-          className={cn(
-            "flex h-10 w-10 items-center justify-center rounded-xl",
-            accent
-          )}
-        >
-          <Icon className="h-5 w-5" />
-        </div>
-        <div>
-          <p className="text-xs text-krishi-ink/60 dark:text-krishi-dark-text/60">
-            {label}
-          </p>
-          <p className="font-mono text-xl font-semibold text-krishi-canopy dark:text-krishi-sprout">
-            {value}
-          </p>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
-function DetailRow({
-  label,
-  value,
-}: {
-  label: string;
-  value: React.ReactNode;
-}) {
-  return (
-    <div>
-      <p className="text-xs font-medium uppercase tracking-wide text-krishi-ink/50 dark:text-krishi-dark-text/50">
-        {label}
-      </p>
-      <div className="mt-1">{value}</div>
+    <div className="rounded-xl border border-krishi-mist/60 bg-white/80 p-4 dark:border-krishi-dark-border dark:bg-krishi-dark-bg/50">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs text-krishi-ink/55 dark:text-krishi-dark-text/55">{label}</p>
+        {live && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-krishi-sprout/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-krishi-leaf">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-krishi-leaf" />
+            {liveLabel}
+          </span>
+        )}
+      </div>
+      <p className={cn("mt-1 font-mono text-3xl font-semibold", accent)}>{value}</p>
+      <p className="mt-1 text-xs text-krishi-ink/45 dark:text-krishi-dark-text/45">{hint}</p>
     </div>
   );
 }
 
-function EmptyState({ message }: { message: string }) {
+function DetailBlock({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="flex flex-col items-center justify-center py-16 text-center">
-      <ScrollText className="mb-3 h-10 w-10 text-krishi-ink/20 dark:text-krishi-dark-text/20" />
-      <p className="text-sm text-krishi-ink/50 dark:text-krishi-dark-text/50">
-        {message}
+    <div>
+      <p className="text-xs font-semibold uppercase tracking-wider text-krishi-ink/45 dark:text-krishi-dark-text/45">
+        {label}
       </p>
+      <div className="mt-2">{children}</div>
     </div>
   );
 }

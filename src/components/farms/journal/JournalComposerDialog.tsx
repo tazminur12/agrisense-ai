@@ -26,6 +26,7 @@ import { cn } from "@/lib/utils";
 
 export interface JournalComposerValues {
   imageUrl: string;
+  imageFile?: File;
   caption: string;
   cropStage: CropStage;
 }
@@ -46,12 +47,14 @@ export function JournalComposerDialog({
   const cameraInputRef = useRef<HTMLInputElement>(null);
 
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [imageFile, setImageFile] = useState<File | null>(null);
   const [caption, setCaption] = useState("");
   const [cropStage, setCropStage] = useState<CropStage>("growth");
 
   const reset = useCallback(() => {
     if (imagePreview?.startsWith("blob:")) URL.revokeObjectURL(imagePreview);
     setImagePreview(null);
+    setImageFile(null);
     setCaption("");
     setCropStage("growth");
   }, [imagePreview]);
@@ -65,11 +68,17 @@ export function JournalComposerDialog({
     if (!file.type.startsWith("image/")) return;
     if (imagePreview?.startsWith("blob:")) URL.revokeObjectURL(imagePreview);
     setImagePreview(URL.createObjectURL(file));
+    setImageFile(file);
   };
 
   const handlePost = () => {
     if (!imagePreview) return;
-    onPost({ imageUrl: imagePreview, caption, cropStage });
+    onPost({
+      imageUrl: imagePreview,
+      imageFile: imageFile ?? undefined,
+      caption,
+      cropStage,
+    });
     reset();
     onOpenChange(false);
   };

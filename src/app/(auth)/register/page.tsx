@@ -38,6 +38,10 @@ import {
 import { useLanguage } from "@/hooks/useLanguage";
 import type { UserRole } from "@/types";
 import { writePendingOnboarding } from "@/lib/onboarding";
+import {
+  registerAccount,
+  registerErrorTranslationKey,
+} from "@/lib/auth/register";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -68,7 +72,19 @@ export default function RegisterPage() {
   async function onSubmit(values: RegisterFormValues) {
     setLoading(true);
     try {
-      await new Promise((resolve) => setTimeout(resolve, 1200));
+      const result = await registerAccount({
+        fullName: values.fullName,
+        phone: values.phone,
+        email: values.email,
+        password: values.password,
+        role: values.role,
+      });
+
+      if (!result.success) {
+        toast.error(t(registerErrorTranslationKey(result.error)));
+        return;
+      }
+
       writePendingOnboarding({
         fullName: values.fullName,
         email: values.email,

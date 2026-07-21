@@ -8,6 +8,7 @@ import { PricingFaq } from "@/components/pricing/PricingFaq";
 import { PricingFinalCta } from "@/components/pricing/PricingFinalCta";
 import { PricingHero } from "@/components/pricing/PricingHero";
 import { PricingQuickStats } from "@/components/pricing/PricingQuickStats";
+import { PricingRoiBanner } from "@/components/pricing/PricingRoiBanner";
 import { PricingTrustBar } from "@/components/pricing/PricingTrustBar";
 import { LandingSectionHeader } from "@/components/landing/LandingSectionHeader";
 import { ScrollReveal } from "@/components/landing/ScrollReveal";
@@ -22,14 +23,22 @@ export function PricingPageContent() {
     <main className="flex flex-1 flex-col">
       <PricingHero />
       <PricingQuickStats />
-      <PricingTrustBar />
 
       <section
         id="plans"
-        className="scroll-mt-28 px-4 py-12 sm:px-6 sm:py-16 lg:py-20"
+        className="relative scroll-mt-28 overflow-hidden px-4 py-14 sm:px-6 sm:py-20 lg:py-24"
       >
-        <div className="mx-auto max-w-7xl">
-          <ScrollReveal className="mb-10">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(63,140,95,0.08)_0%,transparent_55%),radial-gradient(ellipse_at_bottom_right,rgba(244,185,66,0.06)_0%,transparent_50%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(63,140,95,0.12)_0%,transparent_55%)]"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-krishi-leaf/30 to-transparent"
+        />
+
+        <div className="relative mx-auto max-w-7xl">
+          <ScrollReveal className="mb-12">
             <LandingSectionHeader
               badge={t("pricingPage.plansBadge")}
               title={t("pricingPage.plansTitle")}
@@ -37,13 +46,15 @@ export function PricingPageContent() {
             />
           </ScrollReveal>
 
-          <BillingToggle period={period} onChange={setPeriod} />
+          <ScrollReveal className="mb-10 flex justify-center">
+            <BillingToggle period={period} onChange={setPeriod} />
+          </ScrollReveal>
 
-          <div className="mt-10">
-            <PricingCards period={period} />
-          </div>
+          <PricingCards period={period} />
         </div>
       </section>
+
+      <PricingRoiBanner />
 
       <PricingComparisonTable />
       <PricingFaq />
@@ -51,3 +62,4 @@ export function PricingPageContent() {
     </main>
   );
 }
+

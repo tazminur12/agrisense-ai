@@ -13,12 +13,14 @@ interface AnalysisResultCardProps {
   result: DiseaseAnalysisResult;
   onSave: () => void;
   isSaved?: boolean;
+  saving?: boolean;
 }
 
 export function AnalysisResultCard({
   result,
   onSave,
   isSaved,
+  saving,
 }: AnalysisResultCardProps) {
   const { lang, t } = useLanguage();
 
@@ -117,10 +119,14 @@ export function AnalysisResultCard({
             size="lg"
             className="flex-1"
             onClick={onSave}
-            disabled={isSaved}
+            disabled={isSaved || saving}
           >
             <Bookmark className="h-5 w-5" />
-            {isSaved ? t("diseaseDetection.reportSaved") : t("diseaseDetection.saveReport")}
+            {isSaved
+              ? t("diseaseDetection.reportSaved")
+              : saving
+                ? t("common.loading")
+                : t("diseaseDetection.saveReport")}
           </Button>
           <Button
             type="button"
