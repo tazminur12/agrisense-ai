@@ -14,12 +14,12 @@ const AVATAR_GRADIENTS = [
 ];
 
 export function AboutTeam() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
 
   return (
-    <section className="border-t border-krishi-mist/80 bg-krishi-mist/15 px-4 py-16 dark:border-krishi-dark-border dark:bg-krishi-dark-surface/20 sm:px-6 sm:py-24">
+    <section className="px-4 py-16 sm:px-6 sm:py-20">
       <div className="mx-auto max-w-7xl">
-        <ScrollReveal className="mb-12">
+        <ScrollReveal className="mb-12 sm:mb-14">
           <LandingSectionHeader
             badge={t("aboutPage.teamBadge")}
             title={t("aboutPage.teamTitle")}
@@ -27,13 +27,13 @@ export function AboutTeam() {
           />
         </ScrollReveal>
 
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
           {aboutTeam.map(({ nameKey, roleKey, initials, image }, i) => (
             <ScrollReveal key={nameKey} delay={i * 60}>
-              <article className="group overflow-hidden rounded-2xl border border-krishi-mist/80 bg-white transition-all hover:-translate-y-0.5 hover:shadow-lg dark:border-krishi-dark-border dark:bg-krishi-dark-surface">
+              <article className="group">
                 <div
                   className={cn(
-                    "relative aspect-4/3 overflow-hidden sm:aspect-square",
+                    "relative aspect-[4/5] overflow-hidden rounded-2xl",
                     !image &&
                       cn(
                         "flex items-center justify-center bg-linear-to-br",
@@ -47,13 +47,13 @@ export function AboutTeam() {
                         src={image}
                         alt={t(nameKey)}
                         fill
-                        className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                        className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                         sizes="(max-width: 640px) 100vw, 33vw"
                         priority={i === 0}
                       />
                       <div
                         aria-hidden
-                        className="absolute inset-0 bg-linear-to-t from-krishi-canopy/40 via-transparent to-transparent opacity-0 transition-opacity group-hover:opacity-100"
+                        className="absolute inset-0 bg-[linear-gradient(180deg,transparent_55%,rgba(14,26,20,0.5)_100%)]"
                       />
                     </>
                   ) : (
@@ -68,11 +68,16 @@ export function AboutTeam() {
                     </>
                   )}
                 </div>
-                <div className="p-5 sm:p-6">
-                  <h3 className="text-lg font-bold text-krishi-ink dark:text-krishi-dark-text">
+                <div className="mt-4">
+                  <h3
+                    className={cn(
+                      "text-lg font-semibold tracking-tight text-krishi-ink dark:text-krishi-dark-text",
+                      lang === "bn" ? "font-display-bn" : undefined
+                    )}
+                  >
                     {t(nameKey)}
                   </h3>
-                  <p className="mt-2 text-sm font-medium leading-relaxed text-krishi-leaf dark:text-krishi-sprout">
+                  <p className="mt-1 text-sm font-medium text-krishi-leaf dark:text-krishi-sprout">
                     {t(roleKey)}
                   </p>
                 </div>

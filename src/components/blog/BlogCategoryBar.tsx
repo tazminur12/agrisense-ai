@@ -20,51 +20,53 @@ export function BlogCategoryBar({ activeCategory, onChange }: BlogCategoryBarPro
   const { t } = useLanguage();
 
   return (
-    <div
-      role="tablist"
-      aria-label={t("blogPage.filterLabel")}
-      className="flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-    >
-      <button
-        type="button"
-        role="tab"
-        aria-selected={activeCategory === ALL_CATEGORY}
-        onClick={() => onChange(ALL_CATEGORY)}
-        className={cn(
-          "inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 py-2.5 text-sm font-semibold transition-colors",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-krishi-leaf focus-visible:ring-offset-2",
-          activeCategory === ALL_CATEGORY
-            ? "border-krishi-canopy bg-krishi-canopy text-white dark:border-krishi-leaf dark:bg-krishi-leaf dark:text-krishi-dark-bg"
-            : "border-krishi-mist bg-white text-krishi-ink/70 hover:border-krishi-leaf/40 dark:border-krishi-dark-border dark:bg-krishi-dark-surface dark:text-krishi-dark-text/70"
-        )}
+    <div className="overflow-hidden rounded-2xl border border-krishi-mist/70 bg-white/95 shadow-[0_16px_40px_-28px_rgba(27,77,62,0.35)] backdrop-blur-md dark:border-krishi-dark-border dark:bg-krishi-dark-surface/95">
+      <div
+        role="tablist"
+        aria-label={t("blogPage.filterLabel")}
+        className="flex gap-1.5 overflow-x-auto p-2 scrollbar-none sm:p-2.5"
       >
-        {t("blogPage.filterAll")}
-      </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeCategory === ALL_CATEGORY}
+          onClick={() => onChange(ALL_CATEGORY)}
+          className={cn(
+            "inline-flex min-h-11 shrink-0 items-center rounded-full px-4 py-2.5 text-sm font-semibold transition-colors",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-krishi-leaf focus-visible:ring-offset-2",
+            activeCategory === ALL_CATEGORY
+              ? "bg-krishi-canopy text-white dark:bg-krishi-leaf"
+              : "text-krishi-ink/65 hover:bg-krishi-mist/50 dark:text-krishi-dark-text/65 dark:hover:bg-krishi-dark-border/50"
+          )}
+        >
+          {t("blogPage.filterAll")}
+        </button>
 
-      {blogCategoryOrder.map((category) => {
-        const { labelKey, icon: Icon } = blogCategoryMeta[category];
-        const isActive = activeCategory === category;
+        {blogCategoryOrder.map((category) => {
+          const { labelKey, icon: Icon } = blogCategoryMeta[category];
+          const isActive = activeCategory === category;
 
-        return (
-          <button
-            key={category}
-            type="button"
-            role="tab"
-            aria-selected={isActive}
-            onClick={() => onChange(category)}
-            className={cn(
-              "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-semibold transition-colors",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-krishi-leaf focus-visible:ring-offset-2",
-              isActive
-                ? "border-krishi-canopy bg-krishi-canopy text-white dark:border-krishi-leaf dark:bg-krishi-leaf dark:text-krishi-dark-bg"
-                : "border-krishi-mist bg-white text-krishi-ink/70 hover:border-krishi-leaf/40 dark:border-krishi-dark-border dark:bg-krishi-dark-surface dark:text-krishi-dark-text/70"
-            )}
-          >
-            <Icon className="h-4 w-4 shrink-0" aria-hidden />
-            {t(labelKey)}
-          </button>
-        );
-      })}
+          return (
+            <button
+              key={category}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => onChange(category)}
+              className={cn(
+                "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition-colors",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-krishi-leaf focus-visible:ring-offset-2",
+                isActive
+                  ? "bg-krishi-canopy text-white dark:bg-krishi-leaf"
+                  : "text-krishi-ink/65 hover:bg-krishi-mist/50 dark:text-krishi-dark-text/65 dark:hover:bg-krishi-dark-border/50"
+              )}
+            >
+              <Icon className="h-4 w-4 shrink-0" aria-hidden />
+              {t(labelKey)}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

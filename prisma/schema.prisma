@@ -13,6 +13,9 @@ model Profile {
   email              String?
   phone              String?   @unique
   fullName           String?   @map("full_name")
+  passwordHash       String?   @map("password_hash")
+  passwordResetToken String?   @map("password_reset_token")
+  passwordResetExpires DateTime? @map("password_reset_expires") @db.Timestamptz(6)
   role               String    @default("farmer")
   status             String    @default("active")
   plan               String    @default("free")

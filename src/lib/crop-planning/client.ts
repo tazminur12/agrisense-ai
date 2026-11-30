@@ -3,12 +3,12 @@ import type {
   CropRecommendation,
   SavedCropPlan,
 } from "@/components/crop-planning/crop-planning-data";
-import { isSupabaseConfigured } from "@/lib/platform-demo";
+import { isBackendConfigured } from "@/lib/platform-demo";
 
 export async function analyzeCropPlanOnApi(
   input: CropPlanningInput & { farmId?: string | null }
 ): Promise<CropRecommendation[]> {
-  if (!isSupabaseConfigured()) {
+  if (!isBackendConfigured()) {
     const { simulateCropPlanning } = await import(
       "@/components/crop-planning/crop-planning-data"
     );
@@ -33,7 +33,7 @@ export async function analyzeCropPlanOnApi(
 }
 
 export async function fetchCropPlansFromApi(): Promise<SavedCropPlan[]> {
-  if (!isSupabaseConfigured()) return [];
+  if (!isBackendConfigured()) return [];
 
   const response = await fetch("/api/crop-planning/plans", {
     credentials: "same-origin",
@@ -67,7 +67,7 @@ export async function saveCropPlanOnApi(payload: {
   riskFactors?: CropRecommendation["riskFactors"];
   recommendations?: CropRecommendation[];
 }): Promise<SavedCropPlan | null> {
-  if (!isSupabaseConfigured()) return null;
+  if (!isBackendConfigured()) return null;
 
   const response = await fetch("/api/crop-planning/plans", {
     method: "POST",
@@ -82,7 +82,7 @@ export async function saveCropPlanOnApi(payload: {
 }
 
 export async function deleteCropPlanOnApi(planId: string): Promise<boolean> {
-  if (!isSupabaseConfigured()) return false;
+  if (!isBackendConfigured()) return false;
 
   const response = await fetch(`/api/crop-planning/plans/${planId}`, {
     method: "DELETE",

@@ -25,26 +25,31 @@ interface ContactFormProps {
 }
 
 const inputClassName =
-  "h-11 rounded-xl border-krishi-mist bg-krishi-rice/50 text-base focus-visible:ring-krishi-leaf dark:border-krishi-dark-border dark:bg-krishi-dark-bg/50";
+  "h-12 min-h-12 rounded-xl border-krishi-mist/70 bg-white text-base focus-visible:ring-krishi-leaf dark:border-krishi-dark-border dark:bg-krishi-dark-bg/50";
 
 export function ContactForm({ form, loading, onSubmit, className }: ContactFormProps) {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
 
   return (
     <div
       id="contact-form"
       className={cn(
-        "scroll-mt-28 rounded-2xl border border-krishi-mist/80 bg-white p-6 shadow-sm dark:border-krishi-dark-border dark:bg-krishi-dark-surface sm:p-8",
+        "scroll-mt-28 rounded-2xl border border-krishi-mist/70 bg-white p-6 dark:border-krishi-dark-border dark:bg-krishi-dark-surface sm:p-8",
         className
       )}
     >
-      <span className="inline-flex items-center rounded-full border border-krishi-leaf/20 bg-krishi-leaf/8 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-krishi-leaf dark:border-krishi-sprout/25 dark:bg-krishi-sprout/10 dark:text-krishi-sprout">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-krishi-leaf dark:text-krishi-sprout">
         {t("contactPage.formBadge")}
-      </span>
-      <h2 className="mt-4 text-2xl font-bold text-krishi-ink dark:text-krishi-dark-text">
+      </p>
+      <h2
+        className={cn(
+          "mt-3 text-2xl font-bold tracking-tight text-krishi-ink dark:text-krishi-dark-text",
+          lang === "bn" ? "font-display-bn" : "font-display-en"
+        )}
+      >
         {t("contactPage.formTitle")}
       </h2>
-      <p className="mt-2 text-sm leading-relaxed text-krishi-ink/65 dark:text-krishi-dark-text/65">
+      <p className="mt-2 text-sm leading-relaxed text-krishi-ink/60 dark:text-krishi-dark-text/60">
         {t("contactPage.formSubtitle")}
       </p>
 
@@ -115,7 +120,7 @@ export function ContactForm({ form, loading, onSubmit, className }: ContactFormP
                 <FormControl>
                   <Textarea
                     rows={5}
-                    className="min-h-[160px] resize-y rounded-xl border-krishi-mist bg-krishi-rice/50 text-base focus-visible:ring-krishi-leaf dark:border-krishi-dark-border dark:bg-krishi-dark-bg/50"
+                    className="min-h-[160px] resize-y rounded-xl border-krishi-mist/70 bg-white text-base focus-visible:ring-krishi-leaf dark:border-krishi-dark-border dark:bg-krishi-dark-bg/50"
                     {...field}
                   />
                 </FormControl>
@@ -127,7 +132,7 @@ export function ContactForm({ form, loading, onSubmit, className }: ContactFormP
           <Button
             type="submit"
             size="lg"
-            className="h-12 w-full gap-2 bg-krishi-canopy shadow-md hover:bg-krishi-leaf sm:w-auto"
+            className="h-12 min-h-12 w-full gap-2 bg-krishi-canopy hover:bg-krishi-leaf sm:w-auto"
             disabled={loading}
           >
             {loading ? (

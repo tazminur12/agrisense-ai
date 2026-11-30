@@ -5,36 +5,31 @@ import { ArrowRight } from "lucide-react";
 import { ScrollReveal } from "@/components/landing/ScrollReveal";
 import { PartnersSlider } from "@/components/partners/PartnersSlider";
 import { partners } from "@/components/partners/partners-data";
-import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/hooks/useLanguage";
 
 export function PartnersStrip() {
   const { t } = useLanguage();
 
   return (
-    <section className="border-y border-krishi-mist/80 bg-linear-to-r from-white via-krishi-rice/50 to-white px-4 py-10 dark:border-krishi-dark-border dark:from-krishi-dark-bg dark:via-krishi-dark-surface/30 dark:to-krishi-dark-bg sm:px-6 sm:py-12">
+    <section className="border-y border-krishi-mist/60 px-4 py-12 dark:border-krishi-dark-border sm:px-6 sm:py-14">
       <div className="mx-auto max-w-7xl">
         <ScrollReveal>
-          <div className="mb-6 flex flex-col items-center justify-between gap-4 sm:flex-row">
+          <div className="mb-8 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
             <div>
-              <p className="text-center text-xs font-semibold uppercase tracking-[0.14em] text-krishi-ink/50 dark:text-krishi-dark-text/50 sm:text-left">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-krishi-ink/45 dark:text-krishi-dark-text/45">
                 {t("landing.partnersLabel")}
               </p>
-              <p className="mt-1 text-center text-sm text-krishi-ink/60 dark:text-krishi-dark-text/60 sm:text-left">
+              <p className="mt-2 max-w-md text-sm text-krishi-ink/55 dark:text-krishi-dark-text/55">
                 {t("landing.partnersSliderHint")}
               </p>
             </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              asChild
-              className="gap-1.5 text-krishi-leaf hover:text-krishi-canopy dark:text-krishi-sprout"
+            <Link
+              href="/partners"
+              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-krishi-leaf transition-colors hover:text-krishi-canopy dark:text-krishi-sprout"
             >
-              <Link href="/partners">
-                {t("landing.partnersCta")}
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
+              {t("landing.partnersCta")}
+              <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
         </ScrollReveal>
 

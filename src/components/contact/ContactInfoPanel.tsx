@@ -4,6 +4,7 @@ import Image from "next/image";
 import { contactInfo, contactInfoItems } from "@/components/contact/contact-data";
 import { maintenanceSocialLinks } from "@/lib/social-links";
 import { useLanguage } from "@/hooks/useLanguage";
+import { cn } from "@/lib/utils";
 
 function FacebookIcon({ className }: { className?: string }) {
   return (
@@ -22,32 +23,34 @@ function TikTokIcon({ className }: { className?: string }) {
 }
 
 export function ContactInfoPanel() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
 
   return (
-    <div className="space-y-5">
-      <div className="rounded-2xl border border-krishi-mist/80 bg-white p-6 shadow-sm dark:border-krishi-dark-border dark:bg-krishi-dark-surface sm:p-7">
-        <span className="inline-flex items-center rounded-full border border-krishi-leaf/20 bg-krishi-leaf/8 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-krishi-leaf dark:border-krishi-sprout/25 dark:bg-krishi-sprout/10 dark:text-krishi-sprout">
+    <div className="space-y-8">
+      <div>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-krishi-leaf dark:text-krishi-sprout">
           {t("contactPage.infoBadge")}
-        </span>
-        <h2 className="mt-4 text-xl font-bold text-krishi-ink dark:text-krishi-dark-text">
+        </p>
+        <h2
+          className={cn(
+            "mt-3 text-xl font-bold tracking-tight text-krishi-ink dark:text-krishi-dark-text",
+            lang === "bn" ? "font-display-bn" : "font-display-en"
+          )}
+        >
           {t("contactPage.infoTitle")}
         </h2>
-        <p className="mt-2 text-sm leading-relaxed text-krishi-ink/65 dark:text-krishi-dark-text/65">
+        <p className="mt-2 text-sm leading-relaxed text-krishi-ink/60 dark:text-krishi-dark-text/60">
           {t("contactPage.infoSubtitle")}
         </p>
 
-        <ul className="mt-6 space-y-4">
+        <ul className="mt-6 space-y-5">
           {contactInfoItems.map(({ icon: Icon, labelKey, valueKey, href, value }) => (
-            <li
-              key={labelKey}
-              className="flex gap-4 rounded-xl border border-krishi-mist/60 bg-krishi-rice/40 p-4 dark:border-krishi-dark-border dark:bg-krishi-dark-bg/40"
-            >
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-krishi-canopy/10 via-krishi-leaf/15 to-krishi-sprout/10 text-krishi-canopy dark:text-krishi-sprout">
-                <Icon className="h-5 w-5" aria-hidden />
+            <li key={labelKey} className="flex gap-4">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-krishi-canopy/8 text-krishi-canopy dark:bg-krishi-leaf/10 dark:text-krishi-sprout">
+                <Icon className="h-4 w-4" aria-hidden />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-wider text-krishi-ink/50 dark:text-krishi-dark-text/50">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-krishi-ink/40 dark:text-krishi-dark-text/40">
                   {t(labelKey)}
                 </p>
                 {href ? (
@@ -58,7 +61,7 @@ export function ContactInfoPanel() {
                     {value}
                   </a>
                 ) : (
-                  <p className="mt-1 text-base font-medium leading-relaxed text-krishi-ink/85 dark:text-krishi-dark-text/85">
+                  <p className="mt-1 text-base font-medium leading-relaxed text-krishi-ink/80 dark:text-krishi-dark-text/80">
                     {valueKey ? t(valueKey) : value}
                   </p>
                 )}
@@ -67,20 +70,20 @@ export function ContactInfoPanel() {
           ))}
         </ul>
 
-        <div className="mt-6 rounded-xl border border-krishi-sun/25 bg-krishi-sun/8 px-4 py-4 dark:border-krishi-sun/15 dark:bg-krishi-sun/5">
-          <p className="text-sm font-semibold text-krishi-soil dark:text-krishi-sun">
+        <div className="mt-6 border-l-2 border-krishi-sun/50 pl-4">
+          <p className="text-sm font-semibold text-krishi-ink dark:text-krishi-dark-text">
             {t("contactPage.hoursTitle")}
           </p>
-          <p className="mt-1 text-sm text-krishi-ink/70 dark:text-krishi-dark-text/70">
+          <p className="mt-1 text-sm text-krishi-ink/60 dark:text-krishi-dark-text/60">
             {t("contactPage.hoursValue")}
           </p>
         </div>
 
-        <div className="mt-6 border-t border-krishi-mist pt-6 dark:border-krishi-dark-border">
-          <p className="text-sm font-semibold text-krishi-ink/70 dark:text-krishi-dark-text/70">
+        <div className="mt-6">
+          <p className="text-sm font-semibold text-krishi-ink/55 dark:text-krishi-dark-text/55">
             {t("contactPage.socialTitle")}
           </p>
-          <div className="mt-3 flex gap-3">
+          <div className="mt-3 flex gap-2">
             {maintenanceSocialLinks.map(({ href, labelKey, network }) => {
               const Icon = network === "facebook" ? FacebookIcon : TikTokIcon;
               return (
@@ -90,7 +93,7 @@ export function ContactInfoPanel() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={t(labelKey)}
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-krishi-mist bg-white text-krishi-canopy transition-colors hover:border-krishi-leaf hover:bg-krishi-leaf/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-krishi-leaf focus-visible:ring-offset-2 dark:border-krishi-dark-border dark:bg-krishi-dark-bg dark:text-krishi-sprout"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full text-krishi-canopy transition-colors hover:bg-krishi-leaf/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-krishi-leaf focus-visible:ring-offset-2 dark:text-krishi-sprout"
                 >
                   <Icon className="h-5 w-5" />
                 </a>
@@ -100,7 +103,7 @@ export function ContactInfoPanel() {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-krishi-mist/80 shadow-sm dark:border-krishi-dark-border">
+      <div className="overflow-hidden rounded-2xl">
         <div className="relative aspect-[16/10]">
           <Image
             src={contactInfo.mapImage}
@@ -111,10 +114,10 @@ export function ContactInfoPanel() {
           />
           <div
             aria-hidden
-            className="absolute inset-0 bg-linear-to-t from-krishi-canopy/40 via-transparent to-transparent"
+            className="absolute inset-0 bg-[linear-gradient(180deg,transparent_50%,rgba(14,26,20,0.4)_100%)]"
           />
         </div>
-        <p className="bg-krishi-mist/30 px-4 py-3.5 text-center text-sm text-krishi-ink/60 dark:bg-krishi-dark-surface dark:text-krishi-dark-text/60">
+        <p className="mt-3 text-sm text-krishi-ink/50 dark:text-krishi-dark-text/50">
           {t("contactPage.mapCaption")}
         </p>
       </div>

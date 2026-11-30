@@ -8,26 +8,27 @@ export function FeaturesStats() {
   const { t } = useLanguage();
 
   return (
-    <section className="px-4 pb-6 sm:px-6">
-      <div className="mx-auto max-w-7xl">
+    <section className="relative z-10 -mt-6 px-4 sm:-mt-8 sm:px-6">
+      <div className="mx-auto max-w-5xl">
         <ScrollReveal>
-          <div className="grid gap-4 rounded-2xl border border-krishi-mist/80 bg-linear-to-r from-krishi-canopy/[0.04] via-white/80 to-krishi-leaf/[0.06] p-5 shadow-sm backdrop-blur-sm sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-krishi-mist/80 sm:p-0 dark:border-krishi-dark-border dark:from-krishi-canopy/10 dark:via-krishi-dark-surface/60 dark:to-krishi-leaf/8 dark:sm:divide-krishi-dark-border">
-            {featureStats.map(({ icon: Icon, valueKey, labelKey }) => (
+          <div className="grid grid-cols-1 overflow-hidden rounded-2xl border border-krishi-mist/70 bg-white/90 shadow-[0_20px_50px_-28px_rgba(27,77,62,0.35)] backdrop-blur-md dark:border-krishi-dark-border dark:bg-krishi-dark-surface/90 sm:grid-cols-3">
+            {featureStats.map(({ valueKey, labelKey }, index) => (
               <div
                 key={labelKey}
-                className="flex items-center gap-4 px-2 sm:justify-center sm:px-8 sm:py-7"
+                className="relative px-6 py-6 text-center sm:px-8 sm:py-8"
               >
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-krishi-canopy/10 via-krishi-leaf/15 to-krishi-sprout/10 text-krishi-canopy dark:text-krishi-sprout">
-                  <Icon className="h-5 w-5" />
-                </div>
-                <div>
-                  <p className="font-data text-3xl font-bold tracking-tight text-krishi-canopy dark:text-krishi-sprout">
-                    {t(valueKey)}
-                  </p>
-                  <p className="text-sm font-medium text-krishi-ink/60 dark:text-krishi-dark-text/60">
-                    {t(labelKey)}
-                  </p>
-                </div>
+                {index > 0 ? (
+                  <div
+                    aria-hidden
+                    className="absolute inset-x-8 top-0 h-px bg-krishi-mist/80 dark:bg-krishi-dark-border sm:inset-y-8 sm:left-0 sm:right-auto sm:h-auto sm:w-px sm:inset-x-auto"
+                  />
+                ) : null}
+                <p className="font-data text-3xl font-bold tracking-tight text-krishi-canopy dark:text-krishi-sprout sm:text-4xl">
+                  {t(valueKey)}
+                </p>
+                <p className="mt-2 text-sm text-krishi-ink/55 dark:text-krishi-dark-text/55">
+                  {t(labelKey)}
+                </p>
               </div>
             ))}
           </div>

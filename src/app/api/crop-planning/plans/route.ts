@@ -4,11 +4,10 @@ import { createCropPlan, findCropPlansByUser } from "@/lib/db/crop-planning";
 import { serializeSavedCropPlan } from "@/lib/crop-planning/serialize";
 import { requireAuthUserId } from "@/lib/auth/require-user";
 import { isDatabaseConfigured } from "@/lib/prisma";
-import { isSupabaseConfigured } from "@/lib/platform-demo";
 import type { Prisma } from "@prisma/client";
 
 function configError() {
-  if (!isSupabaseConfigured() || !isDatabaseConfigured()) {
+  if (!isDatabaseConfigured()) {
     return NextResponse.json({ error: "server_not_configured" }, { status: 503 });
   }
   return null;

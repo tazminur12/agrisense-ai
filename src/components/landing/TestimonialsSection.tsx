@@ -21,7 +21,7 @@ export function TestimonialsSection() {
   const { t } = useLanguage();
 
   return (
-    <section className="relative overflow-hidden px-4 py-16 sm:px-6 sm:py-20">
+    <section className="relative overflow-hidden px-4 py-16 sm:px-6 sm:py-24">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_100%,rgba(27,77,62,0.06)_0%,transparent_55%)] dark:bg-[radial-gradient(ellipse_at_50%_100%,rgba(63,140,95,0.1)_0%,transparent_55%)]"

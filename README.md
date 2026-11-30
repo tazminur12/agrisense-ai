@@ -3,7 +3,9 @@
 **কৃষকদের জন্য এআই — মাটি থেকে বাজার পর্যন্ত**  
 *AI for Farmers — From Soil to Market*
 
-AgriSense AI is an all-in-one, AI-powered agriculture SaaS platform built for Bangladeshi farmers and small agribusiness owners. It connects farmers, farm owners, buyers, and agriculture experts through disease detection, weather intelligence, farm management, crop planning, and a produce marketplace — with full Bangla/English bilingual support.
+AgriSense AI is an all-in-one, AI-powered agriculture SaaS platform built for Bangladeshi farmers and small agribusiness owners. It connects **farmers**, **farm owners**, **buyers**, **agriculture officers**, and **platform admins** through crop disease detection, weather intelligence, farm management, crop planning, an AI assistant, and a produce marketplace — with full **Bangla / English** bilingual support.
+
+> Submitting this to a hackathon? See **[HACKATHON.md](./HACKATHON.md)** for problem statement, architecture, feature walkthrough, ML pipeline, and demo guide.
 
 ---
 
@@ -11,15 +13,17 @@ AgriSense AI is an all-in-one, AI-powered agriculture SaaS platform built for Ba
 
 | Module | Description |
 |--------|-------------|
-| **AI Disease Detection** | Upload crop photos for AI-powered disease identification and treatment guidance |
-| **Weather Intelligence** | Location-based forecasts, hourly trends, and irrigation suggestions |
-| **Farm Management** | Multi-farm dashboards — inventory, harvest, expenses, and workers |
-| **Marketplace** | Browse and list produce; manage buyer requests and live market prices |
-| **AI Assistant** | Conversational farming guidance powered by large language models |
+| **AI Disease Detection** | Upload a crop leaf photo → **OpenAI Vision** diagnoses disease → Bangla/English cause, treatment & pesticide guidance |
+| **Weather Intelligence** | Location-based forecasts, hourly trends, rain/flood alerts, and irrigation suggestions |
+| **Farm Management** | Multi-farm dashboards — inventory, harvest, expenses, workers, and photo journal |
+| **Crop Planning** | Season / soil / budget–aware crop recommendations with cost breakdown, timeline & ROI |
+| **Marketplace** | Browse & list produce, buyer requests, orders, delivery & payment tracking |
+| **AI Assistant** | Conversational farming guidance (OpenAI) with conversation history & feedback |
 | **Smart Alerts** | Weather, disease, and activity notifications in one place |
-| **Admin Console** | User, billing, content, marketplace, and platform oversight tools |
+| **Officer Portal** | Regional farmer oversight, verification queue, advisories, announcements, training & outbreak heatmap |
+| **Admin Console** | Users, roles/permissions, billing, blog, marketplace moderation, market prices, promo codes, support & logs |
 
-**Public site:** landing page, features, how-it-works, pricing, and public marketplace browse.
+**Public site:** landing, features, how-it-works, pricing, ROI calculator, live demo, about, partners, case studies, blog, contact, public marketplace browse, legal pages.
 
 ---
 
@@ -27,21 +31,26 @@ AgriSense AI is an all-in-one, AI-powered agriculture SaaS platform built for Ba
 
 | Layer | Technology |
 |-------|------------|
-| Framework | [Next.js 16](https://nextjs.org) (App Router) + TypeScript |
+| Framework | [Next.js 16](https://nextjs.org) (App Router) + TypeScript + React 19 |
 | Styling | Tailwind CSS 4 + [shadcn/ui](https://ui.shadcn.com) |
-| Backend | [Supabase](https://supabase.com) (PostgreSQL, Auth, Storage) |
+| Auth & DB | [Supabase](https://supabase.com) Auth + PostgreSQL |
+| ORM | [Prisma](https://www.prisma.io) |
 | Charts | [Recharts](https://recharts.org) |
 | Forms | React Hook Form + Zod |
 | Icons | Lucide React |
-| AI / Data | Gemini Vision API, OpenWeather API *(integration-ready)* |
+| AI Chat | OpenAI API (`gpt-4o-mini` by default) |
+| Disease AI | OpenAI Vision (`OPENAI_VISION_MODEL`, default `gpt-4o-mini`) |
+| Media | Cloudinary *(optional uploads)* |
+| i18n | Custom `t()` translation system (`bn` default / `en`) |
 
 ---
 
 ## Prerequisites
 
 - **Node.js** 20 or later
-- **npm**, **pnpm**, or **yarn**
-- A [Supabase](https://supabase.com) project *(optional for local UI development — mock data is used where backend is not configured)*
+- **npm** (lockfile included)
+- **Python 3.10+** *(only if you want local disease-detection inference)*
+- A [Supabase](https://supabase.com) project *(optional for UI-only demos — mock/demo modes are supported)*
 
 ---
 
@@ -50,7 +59,7 @@ AgriSense AI is an all-in-one, AI-powered agriculture SaaS platform built for Ba
 ### 1. Clone and install
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/tazminur12/agrisense-ai.git
 cd agrisense-ai
 npm install
 ```
@@ -60,27 +69,72 @@ npm install
 Create a `.env.local` file in the project root:
 
 ```env
-# Supabase (required for auth & database)
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+# Prisma / PostgreSQL — enough for full auth + data (Prisma session cookies)
+DATABASE_URL=your_postgres_connection_string
+DIRECT_URL=your_direct_postgres_connection_string
+AUTH_SECRET=generate_with_openssl_rand_hex_32
 
-# Optional — enables admin routes without Supabase in development
-NEXT_PUBLIC_ADMIN_DEV_BYPASS=true
+# Keep false in production (role-based /admin and /officer)
+NEXT_PUBLIC_DEMO_MODE=false
 
-# Optional — enables officer routes without Supabase
-NEXT_PUBLIC_OFFICER_DEV_BYPASS=true
+# AI Assistant
+OPENAI_API_KEY=your_openai_api_key
+OPENAI_CHAT_MODEL=gpt-4o-mini
+OPENAI_VISION_MODEL=gpt-4o-mini
 
-# Optional — enables BOTH /admin and /officer on Netlify/preview without real roles
-NEXT_PUBLIC_DEMO_MODE=true
+# Disease detection uses OpenAI Vision (OPENAI_API_KEY above)
+# OPENAI_VISION_MODEL=gpt-4o-mini
+
+# Weather (optional — mock fallback if unset)
+# OPENWEATHER_API_KEY=
+
+# Cloudinary (unsigned preset and/or signed API key + secret)
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
+CLOUDINARY_PRESET=
+
+# Optional Supabase Auth (not required for Prisma-only)
+# NEXT_PUBLIC_SUPABASE_URL=
+# NEXT_PUBLIC_SUPABASE_ANON_KEY=
+# SUPABASE_SERVICE_ROLE_KEY=
+
+# Explicit panel bypass only (never enable on public production)
+# NEXT_PUBLIC_ADMIN_DEV_BYPASS=true
+# NEXT_PUBLIC_OFFICER_DEV_BYPASS=true
 ```
 
-### 3. Run the development server
+### 3. Database (when using Supabase / Postgres)
+
+Apply SQL migrations under `supabase/migrations/`, then sync Prisma:
+
+```bash
+npm run db:push
+```
+
+### 4. Run the Next.js app
 
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open [http://localhost:3000](http://localhost:3000).
+
+### 5. (Optional) Run the disease-detection ML server
+
+```bash
+cd ml
+python -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+
+# Bootstrap / download datasets, train, then serve:
+# npm run ml:bootstrap
+# npm run ml:train
+npm run ml:dev
+```
+
+Inference API: `http://127.0.0.1:8000` (`GET /health`, `POST /predict`).
 
 ---
 
@@ -88,59 +142,102 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 | Command | Description |
 |---------|-------------|
-| `npm run dev` | Start the development server |
-| `npm run build` | Create a production build |
+| `npm run dev` | Start Next.js development server |
+| `npm run build` | Generate Prisma client + production build |
 | `npm run start` | Serve the production build |
 | `npm run lint` | Run ESLint |
+| `npm run db:push` | Push Prisma schema to the database |
+| `npm run db:studio` | Open Prisma Studio |
+| `npm run ml:dev` | Start FastAPI disease inference server |
+| `npm run ml:bootstrap` | Prepare ML datasets |
+| `npm run ml:train` | Train EfficientNet-B0 classifier |
+| `npm run ml:evaluate` | Evaluate trained model |
 
 ---
 
 ## Project Structure
 
 ```
-src/
-├── app/
-│   ├── (public)/          # Landing, pricing, features, public marketplace
-│   ├── (auth)/            # Login, register, forgot password
-│   ├── (dashboard)/       # Farmer dashboard & modules
-│   └── (admin)/           # Platform admin console
-├── components/
-│   ├── ui/                # shadcn/ui primitives
-│   ├── layout/            # Navbar, Sidebar, Footer
-│   └── …                  # Feature-specific components
-├── context/               # Language, theme, marketplace providers
-├── hooks/                 # Shared React hooks
-├── lib/                   # Supabase clients, translations, utilities
-└── types/                 # Shared TypeScript types
+├── ml/                      # PyTorch training + FastAPI inference
+│   ├── api/                 # /health, /predict
+│   ├── train.py
+│   ├── evaluate.py
+│   └── labels.py            # Bangla/English disease label registry
+├── prisma/
+│   └── schema.prisma        # Profiles, farms, disease, marketplace, chat…
+├── supabase/
+│   └── migrations/          # SQL migrations for Postgres/Supabase
+└── src/
+    ├── app/
+    │   ├── (public)/        # Landing, pricing, blog, public marketplace…
+    │   ├── (auth)/          # Login, register, forgot password
+    │   ├── (onboarding)/    # Role + farm setup wizard
+    │   ├── (dashboard)/     # Farmer/buyer modules
+    │   ├── (officer)/       # Agriculture officer portal
+    │   ├── (admin)/         # Super-admin console
+    │   └── api/             # REST route handlers
+    ├── components/          # UI by feature domain
+    ├── context/             # Language, farms, marketplace, notifications
+    ├── hooks/
+    ├── lib/                 # Auth, DB, disease knowledge, translations…
+    └── types/
 ```
 
-For full architecture, design tokens, and agent build guidelines, see [`AGENTS.md`](./AGENTS.md).
+Design system, language rules, and agent build guidelines: [`AGENTS.md`](./AGENTS.md).  
+Hackathon narrative & demo guide: [`HACKATHON.md`](./HACKATHON.md).
+
+---
+
+## User Roles
+
+| Role | Primary experience |
+|------|--------------------|
+| `farmer` / `farm_owner` | Dashboard, farms, disease, weather, crop planning, marketplace sell, AI assistant |
+| `buyer` | Marketplace browse/buy, requests & orders |
+| `expert` | Advisory-oriented farmer tooling |
+| `agriculture_officer` | `/officer` — region farmers, verification, advisories, training, reports |
+| `super_admin` | `/admin` — full platform oversight |
+
+After register, users go through an **onboarding wizard** (role → optional farm → notification prefs).
 
 ---
 
 ## Language & Design
 
 - **Default language:** Bangla (`bn`) — toggle to English (`en`) from the navbar on any page.
-- All static UI strings route through the `t()` translation system in `src/lib/translations.ts`.
-- Typography switches with language: Hind Siliguri for Bangla, Inter for English.
-- Brand colors follow the Krishi design token system (`--krishi-canopy`, `--krishi-leaf`, etc.) defined in `globals.css`.
+- All static UI strings route through `t()` in `src/lib/translations.ts`.
+- Typography switches with language: Hind Siliguri (Bangla) / Inter (English).
+- Brand colors use the Krishi token system (`--krishi-canopy`, `--krishi-leaf`, `--krishi-sun`, etc.) in `globals.css`.
+
+---
+
+## Disease Detection (OpenAI Vision)
+
+- **Model:** OpenAI Vision (`OPENAI_VISION_MODEL`, default `gpt-4o-mini`)
+- **Crops:** all catalog crops (rice, tomato, potato, corn, onion, chili, …)
+- **Flow:** Browser upload → `POST /api/disease/analyze` → Vision JSON diagnosis → knowledge base merge when slug matches → optional `DiseaseReport` persistence
+- Optional legacy EfficientNet pipeline still lives under `ml/` but is **not required** for production
 
 ---
 
 ## Deployment
-
-Build and run as a standard Next.js application:
 
 ```bash
 npm run build
 npm run start
 ```
 
-Deploy to [Vercel](https://vercel.com), [Netlify](https://www.netlify.com), or any platform that supports Next.js 16. Set the environment variables from `.env.local` in your hosting provider's dashboard.
+Deploy to [Vercel](https://vercel.com), [Netlify](https://www.netlify.com), or any Next.js 16 host. Set the same env vars as `.env.local` in the provider dashboard.
 
-**Netlify / live preview — `/admin` and `/officer` redirect to `/dashboard`?**
+**Production checklist**
 
-Those routes are protected by role checks (`super_admin`, `agriculture_officer`). On production they redirect when auth fails. For demo deployments without real Supabase roles, add one of these in Netlify → Site settings → Environment variables, then redeploy:
+1. Set `NEXT_PUBLIC_DEMO_MODE=false` (required — otherwise admin/officer panels are open).
+2. Set `AUTH_SECRET` (e.g. `openssl rand -hex 32`).
+3. Set `OPENAI_API_KEY` (powers AI Assistant + Disease Vision detection).
+4. Optional: `OPENWEATHER_API_KEY` for live weather (otherwise mock data is used safely).
+5. Cloudinary works with unsigned `CLOUDINARY_PRESET` **or** signed `CLOUDINARY_API_KEY` + `CLOUDINARY_API_SECRET`.
+
+**Explicit panel bypass (local/hackathon only — never on public prod):**
 
 | Variable | Effect |
 |----------|--------|
@@ -148,7 +245,7 @@ Those routes are protected by role checks (`super_admin`, `agriculture_officer`)
 | `NEXT_PUBLIC_ADMIN_DEV_BYPASS=true` | Opens `/admin` only |
 | `NEXT_PUBLIC_OFFICER_DEV_BYPASS=true` | Opens `/officer` only |
 
-If Supabase URL/key are **not** set on Netlify, bypass is automatic after the latest auth update. If Supabase **is** set but your logged-in user is not `super_admin` / `agriculture_officer`, you still need one of the flags above (or assign the correct role in the `profiles` table).
+See [`.env.example`](./.env.example) for the full variable list.
 
 ---
 

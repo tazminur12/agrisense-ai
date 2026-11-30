@@ -8,10 +8,12 @@ import { ProcessSteps } from "@/components/how-it-works/ProcessSteps";
 
 export function HowItWorksPageContent() {
   return (
-    <main className="flex flex-1 flex-col">
+    <main className="flex flex-1 flex-col overflow-x-hidden">
       <HowItWorksHero />
       <HowItWorksQuickStats />
-      <ProcessSteps />
+      <div className="pt-8 sm:pt-12">
+        <ProcessSteps />
+      </div>
       <DemoSection />
       <PlatformJourney />
       <HowItWorksTips />

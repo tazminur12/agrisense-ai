@@ -1,73 +1,95 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Mail, MessageCircle, Phone } from "lucide-react";
-import { ScrollReveal } from "@/components/landing/ScrollReveal";
-import { contactInfo, contactTrustPills } from "@/components/contact/contact-data";
+import { ArrowRight, Mail, Phone } from "lucide-react";
+import { contactInfo } from "@/components/contact/contact-data";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/hooks/useLanguage";
+import { cn } from "@/lib/utils";
 
 export function ContactHero() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
 
   return (
-    <section className="relative overflow-hidden px-4 pb-6 pt-10 sm:px-6 sm:pb-8 sm:pt-14">
+    <section className="relative isolate min-h-[min(58svh,480px)] overflow-hidden">
+      <Image
+        src="https://images.unsplash.com/photo-1524661135-423995f22d0b?w=1920&q=85"
+        alt={t("contactPage.heroTitle")}
+        fill
+        priority
+        className="object-cover object-center"
+        sizes="100vw"
+      />
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(244,185,66,0.16)_0%,transparent_52%),radial-gradient(ellipse_at_bottom_right,rgba(63,140,95,0.12)_0%,transparent_48%)] dark:bg-[radial-gradient(ellipse_at_top_left,rgba(244,185,66,0.08)_0%,transparent_52%),radial-gradient(ellipse_at_bottom_right,rgba(63,140,95,0.14)_0%,transparent_48%)]"
+        className="absolute inset-0 bg-[linear-gradient(180deg,rgba(14,26,20,0.6)_0%,rgba(14,26,20,0.42)_45%,rgba(14,26,20,0.82)_100%)]"
+      />
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_10%,rgba(244,185,66,0.22)_0%,transparent_45%),radial-gradient(ellipse_at_90%_85%,rgba(63,140,95,0.18)_0%,transparent_40%)]"
       />
 
-      <ScrollReveal className="relative mx-auto max-w-7xl text-center">
-        <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-krishi-leaf/20 bg-white/70 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-krishi-leaf backdrop-blur-sm dark:border-krishi-sprout/25 dark:bg-krishi-dark-surface/70 dark:text-krishi-sprout">
-          <MessageCircle className="h-3.5 w-3.5" />
-          {t("contactPage.heroBadge")}
-        </span>
-
-        <h1 className="text-4xl font-bold leading-[1.12] tracking-tight text-krishi-canopy dark:text-krishi-dark-text sm:text-5xl lg:text-[3.2rem]">
-          {t("contactPage.heroTitle")}
-        </h1>
-        <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-krishi-ink/75 dark:text-krishi-dark-text/75">
-          {t("contactPage.heroSubtitle")}
-        </p>
-
-        <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Button
-            size="lg"
-            asChild
-            className="h-12 w-full gap-2 bg-krishi-canopy shadow-md hover:bg-krishi-leaf sm:w-auto"
+      <div className="relative z-10 mx-auto flex min-h-[min(58svh,480px)] w-full max-w-7xl flex-col justify-end px-4 pb-14 pt-28 sm:px-6 sm:pb-16 lg:justify-center lg:pb-16">
+        <div className="max-w-2xl">
+          <p
+            className={cn(
+              "text-sm font-semibold uppercase tracking-[0.18em] text-krishi-sun",
+              lang === "bn" ? "tracking-[0.08em]" : "font-display-en"
+            )}
           >
-            <a href={contactInfo.phoneHref}>
-              <Phone className="h-4 w-4" />
-              {t("contactPage.heroCall")}
-            </a>
-          </Button>
-          <Button size="lg" variant="outline" asChild className="h-12 w-full gap-2 sm:w-auto">
-            <a href={contactInfo.emailHref}>
-              <Mail className="h-4 w-4" />
-              {t("contactPage.heroEmail")}
-            </a>
-          </Button>
-        </div>
+            AgriSense AI
+          </p>
+          <h1
+            className={cn(
+              "mt-4 text-4xl font-bold leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-6xl",
+              lang === "bn" ? "font-display-bn" : "font-display-en"
+            )}
+          >
+            {t("contactPage.heroTitle")}
+          </h1>
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">
+            {t("contactPage.heroSubtitle")}
+          </p>
 
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-2.5">
-          {contactTrustPills.map((key) => (
-            <span
-              key={key}
-              className="inline-flex items-center rounded-full border border-krishi-mist bg-white/80 px-3.5 py-2 text-sm font-medium text-krishi-ink/80 shadow-sm backdrop-blur-sm dark:border-krishi-dark-border dark:bg-krishi-dark-surface/80 dark:text-krishi-dark-text/80"
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Button
+              size="lg"
+              asChild
+              className="h-12 min-h-12 w-full gap-2 bg-krishi-sun px-8 text-krishi-ink shadow-[0_12px_40px_-12px_rgba(244,185,66,0.65)] hover:bg-[#f7c65a] sm:w-auto"
             >
-              {t(key)}
-            </span>
-          ))}
-        </div>
+              <a href={contactInfo.phoneHref}>
+                <Phone className="h-4 w-4" />
+                {t("contactPage.heroCall")}
+              </a>
+            </Button>
+            <Button
+              size="lg"
+              variant="outline"
+              asChild
+              className="h-12 min-h-12 w-full gap-2 border-white/30 bg-white/10 px-8 text-white backdrop-blur-sm hover:bg-white/18 hover:text-white sm:w-auto"
+            >
+              <a href={contactInfo.emailHref}>
+                <Mail className="h-4 w-4" />
+                {t("contactPage.heroEmail")}
+              </a>
+            </Button>
+          </div>
 
-        <Link
-          href="#contact-form"
-          className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-krishi-leaf transition-colors hover:text-krishi-canopy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-krishi-leaf focus-visible:ring-offset-2 rounded-lg dark:text-krishi-sprout dark:hover:text-krishi-sprout/80"
-        >
-          {t("contactPage.heroFormLink")}
-          <ArrowRight className="h-4 w-4" />
-        </Link>
-      </ScrollReveal>
+          <Link
+            href="#contact-form"
+            className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-white/70 transition-colors hover:text-krishi-sun"
+          >
+            {t("contactPage.heroFormLink")}
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </div>
+
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-krishi-rice to-transparent dark:from-krishi-dark-bg"
+      />
     </section>
   );
 }

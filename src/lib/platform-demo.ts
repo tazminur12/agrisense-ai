@@ -21,3 +21,25 @@ export function isSupabaseMissingAnonKey(): boolean {
 export function isPlatformDemoMode(): boolean {
   return process.env.NEXT_PUBLIC_DEMO_MODE === "true";
 }
+
+function hasDatabaseUrl(): boolean {
+  return Boolean(process.env.DATABASE_URL?.trim());
+}
+
+/**
+ * True when the app should use real API/DB instead of pure mock UI.
+ * - Server: DATABASE_URL and/or Supabase Auth keys
+ * - Client: always prefer live API (mock only if NEXT_PUBLIC_FORCE_MOCK=true)
+ *
+ * Prisma-only setups need only DATABASE_URL + DIRECT_URL — no anon key.
+ */
+export function isBackendConfigured(): boolean {
+  if (process.env.NEXT_PUBLIC_FORCE_MOCK === "true") return false;
+
+  if (typeof window === "undefined") {
+    return hasDatabaseUrl() || isSupabaseConfigured();
+  }
+
+  // Client cannot read DATABASE_URL — assume live backend unless forced mock.
+  return true;
+}

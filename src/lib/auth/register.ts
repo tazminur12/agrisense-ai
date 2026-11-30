@@ -1,4 +1,4 @@
-import { isSupabaseConfigured } from "@/lib/platform-demo";
+import { isBackendConfigured } from "@/lib/platform-demo";
 
 export type RegisterErrorCode =
   | "invalid_request"
@@ -24,7 +24,7 @@ export interface RegisterPayload {
 export async function registerAccount(
   payload: RegisterPayload
 ): Promise<RegisterResult> {
-  if (!isSupabaseConfigured()) {
+  if (!isBackendConfigured()) {
     await new Promise((resolve) => setTimeout(resolve, 600));
     return { success: true, needsEmailConfirmation: false };
   }

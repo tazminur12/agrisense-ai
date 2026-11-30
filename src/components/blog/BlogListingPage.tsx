@@ -46,18 +46,20 @@ export function BlogListingPage() {
   }
 
   return (
-    <main className="flex flex-1 flex-col pb-16 sm:pb-20">
+    <main className="flex flex-1 flex-col overflow-x-hidden pb-16 sm:pb-24">
       <BlogHero />
 
-      <section className="px-4 sm:px-6">
+      <section className="relative z-10 px-4 sm:px-6">
         <div className="mx-auto max-w-7xl">
           {featuredPost ? (
-            <ScrollReveal className="mb-10">
+            <ScrollReveal className="mb-12 sm:mb-16">
               <BlogFeaturedPost post={featuredPost} />
             </ScrollReveal>
-          ) : null}
+          ) : (
+            <div className="mb-8 sm:mb-10" />
+          )}
 
-          <ScrollReveal className="mb-8">
+          <ScrollReveal className="mb-8 sm:mb-10">
             <LandingSectionHeader
               badge={t("blogPage.listBadge")}
               title={t("blogPage.listTitle")}
@@ -65,7 +67,7 @@ export function BlogListingPage() {
             />
           </ScrollReveal>
 
-          <ScrollReveal className="mb-8">
+          <ScrollReveal className="mb-8 sm:mb-10">
             <BlogCategoryBar
               activeCategory={activeCategory}
               onChange={handleCategoryChange}
@@ -73,7 +75,7 @@ export function BlogListingPage() {
           </ScrollReveal>
 
           {paginatedPosts.length === 0 ? (
-            <div className="flex flex-col items-center rounded-2xl border border-dashed border-krishi-mist bg-krishi-mist/10 px-6 py-16 text-center dark:border-krishi-dark-border dark:bg-krishi-dark-surface/30">
+            <div className="flex flex-col items-center px-6 py-16 text-center">
               <BlogEmptyIllustration className="h-24 w-24 text-krishi-leaf dark:text-krishi-sprout" />
               <p className="mt-6 text-lg font-semibold text-krishi-ink dark:text-krishi-dark-text">
                 {t("blogPage.emptyTitle")}
@@ -83,7 +85,7 @@ export function BlogListingPage() {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-6 min-[480px]:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-8 min-[480px]:grid-cols-2 xl:grid-cols-3 xl:gap-10">
               {paginatedPosts.map((post, i) => (
                 <ScrollReveal key={post.slug} delay={i * 50}>
                   <BlogPostCard post={post} />

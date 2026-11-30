@@ -1,6 +1,6 @@
 import { updateCurrentProfile } from "@/lib/auth/profile";
 import { createFarmOnApi } from "@/lib/farms/client";
-import { isSupabaseConfigured } from "@/lib/platform-demo";
+import { isBackendConfigured } from "@/lib/platform-demo";
 import type { LandUnit } from "@/components/farms/farms-data";
 import type { UserRole } from "@/types";
 
@@ -96,7 +96,7 @@ export function isOnboardingDone(): boolean {
 export async function saveOnboardingProfile(
   payload: OnboardingProfilePayload
 ): Promise<void> {
-  if (isSupabaseConfigured()) {
+  if (isBackendConfigured()) {
     const location = payload.farm?.location?.trim();
     await updateCurrentProfile({
       fullName: payload.fullName,

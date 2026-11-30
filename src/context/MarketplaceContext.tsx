@@ -31,8 +31,8 @@ import {
   updateBuyerRequestStatusOnApi,
   updateListingStatusOnApi,
 } from "@/lib/marketplace/client";
-import { isSupabaseConfigured } from "@/lib/platform-demo";
-import { createClient } from "@/lib/supabase/client";
+import { fetchCurrentProfile } from "@/lib/auth/profile";
+import { isBackendConfigured } from "@/lib/platform-demo";
 
 interface MarketplaceContextValue {
   listings: ProductListing[];
@@ -87,7 +87,7 @@ function mergeUniqueListings(
 }
 
 export function MarketplaceProvider({ children }: { children: ReactNode }) {
-  const usingApi = isSupabaseConfigured();
+  const usingApi = isBackendConfigured();
   const [listings, setListings] = useState<ProductListing[]>(
     usingApi ? [] : initialListings
   );
@@ -103,11 +103,8 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
     if (!usingApi) return;
     setLoading(true);
     try {
-      const supabase = createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      const sellerId = user?.id ?? "";
+      const profile = await fetchCurrentProfile();
+      const sellerId = profile?.id ?? "";
       setCurrentSellerId(sellerId);
 
       const [browse, mine, requests] = await Promise.all([

@@ -7,10 +7,12 @@ import { AboutValues } from "@/components/about/AboutValues";
 
 export function AboutPageContent() {
   return (
-    <main className="flex flex-1 flex-col">
+    <main className="flex flex-1 flex-col overflow-x-hidden">
       <AboutHero />
       <AboutStats />
-      <AboutStory />
+      <div className="pt-8 sm:pt-12">
+        <AboutStory />
+      </div>
       <AboutValues />
       <AboutTeam />
       <AboutCta />

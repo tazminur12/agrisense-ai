@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { requireAuthUserId } from "@/lib/auth/require-user";
 import {
   findAdminProfileById,
   findProfileByPhone,
@@ -7,14 +8,16 @@ import {
   upsertProfile,
 } from "@/lib/db/profile";
 import { isDatabaseConfigured } from "@/lib/prisma";
-import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/platform-demo";
+import { createClient } from "@/lib/supabase/server";
 import { PHONE_REGEX } from "@/lib/auth/identifiers";
 import type { PlatformRole } from "@/types/admin";
 import type { UserRole } from "@/types";
 import { userRoles } from "@/lib/auth-schemas";
 
-function serializeProfile(profile: NonNullable<Awaited<ReturnType<typeof findAdminProfileById>>>) {
+function serializeProfile(
+  profile: NonNullable<Awaited<ReturnType<typeof findAdminProfileById>>>
+) {
   return {
     id: profile.id,
     role: profile.role as PlatformRole,
@@ -38,13 +41,6 @@ function toUserRole(value: unknown): UserRole {
 }
 
 export async function GET() {
-  if (!isSupabaseConfigured()) {
-    return NextResponse.json(
-      { profile: null, error: "supabase_not_configured" },
-      { status: 503 }
-    );
-  }
-
   if (!isDatabaseConfigured()) {
     return NextResponse.json(
       { profile: null, error: "database_not_configured" },
@@ -53,42 +49,64 @@ export async function GET() {
   }
 
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    let userId = await requireAuthUserId();
 
-    if (!user) {
-      return NextResponse.json({ profile: null, error: "unauthorized" }, { status: 401 });
+    // Supabase path may need to bootstrap profile from auth metadata
+    if (!userId && isSupabaseConfigured()) {
+      return NextResponse.json(
+        { profile: null, error: "unauthorized" },
+        { status: 401 }
+      );
     }
 
-    let profile = await findAdminProfileById(user.id);
+    if (!userId) {
+      return NextResponse.json(
+        { profile: null, error: "unauthorized" },
+        { status: 401 }
+      );
+    }
 
-    if (!profile) {
-      const metadata = user.user_metadata ?? {};
-      await upsertProfile({
-        id: user.id,
-        email: user.email ?? "",
-        phone:
-          typeof metadata.phone === "string" && metadata.phone.trim()
-            ? metadata.phone.trim()
-            : undefined,
-        fullName:
-          typeof metadata.full_name === "string"
-            ? metadata.full_name
-            : user.email?.split("@")[0] ?? "User",
-        role: toUserRole(metadata.role),
-      });
-      profile = await findAdminProfileById(user.id);
+    let profile = await findAdminProfileById(userId);
+
+    if (!profile && isSupabaseConfigured()) {
+      const supabase = await createClient();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (user) {
+        const metadata = user.user_metadata ?? {};
+        await upsertProfile({
+          id: user.id,
+          email: user.email ?? "",
+          phone:
+            typeof metadata.phone === "string" && metadata.phone.trim()
+              ? metadata.phone.trim()
+              : undefined,
+          fullName:
+            typeof metadata.full_name === "string"
+              ? metadata.full_name
+              : user.email?.split("@")[0] ?? "User",
+          role: toUserRole(metadata.role),
+        });
+        profile = await findAdminProfileById(user.id);
+        userId = user.id;
+      }
     }
 
     if (!profile) {
-      return NextResponse.json({ profile: null, error: "not_found" }, { status: 404 });
+      return NextResponse.json(
+        { profile: null, error: "not_found" },
+        { status: 404 }
+      );
     }
 
     return NextResponse.json({ profile: serializeProfile(profile) });
   } catch {
-    return NextResponse.json({ profile: null, error: "server_error" }, { status: 500 });
+    return NextResponse.json(
+      { profile: null, error: "server_error" },
+      { status: 500 }
+    );
   }
 }
 
@@ -111,7 +129,7 @@ export type ProfilePatchError =
   | "server_error";
 
 export async function PATCH(request: Request) {
-  if (!isSupabaseConfigured() || !isDatabaseConfigured()) {
+  if (!isDatabaseConfigured()) {
     return NextResponse.json(
       { error: "server_error" satisfies ProfilePatchError },
       { status: 503 }
@@ -137,12 +155,9 @@ export async function PATCH(request: Request) {
   }
 
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const userId = await requireAuthUserId();
 
-    if (!user) {
+    if (!userId) {
       return NextResponse.json(
         { error: "unauthorized" satisfies ProfilePatchError },
         { status: 401 }
@@ -150,10 +165,10 @@ export async function PATCH(request: Request) {
     }
 
     if (parsed.data.phone) {
-      const existing = await findAdminProfileById(user.id);
+      const existing = await findAdminProfileById(userId);
       if (existing?.phone !== parsed.data.phone) {
         const taken = await findProfileByPhone(parsed.data.phone);
-        if (taken && taken.id !== user.id) {
+        if (taken && taken.id !== userId) {
           return NextResponse.json(
             { error: "phone_taken" satisfies ProfilePatchError },
             { status: 409 }
@@ -162,7 +177,7 @@ export async function PATCH(request: Request) {
       }
     }
 
-    const profile = await updateProfileById(user.id, parsed.data);
+    const profile = await updateProfileById(userId, parsed.data);
     return NextResponse.json({ profile: serializeProfile(profile) });
   } catch {
     return NextResponse.json(

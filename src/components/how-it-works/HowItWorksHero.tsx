@@ -1,33 +1,53 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Clock, Play, Route } from "lucide-react";
-import { ScrollReveal } from "@/components/landing/ScrollReveal";
-import { processStepsDetailed } from "@/components/how-it-works/how-it-works-data";
+import { ArrowRight, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/hooks/useLanguage";
+import { cn } from "@/lib/utils";
 
 export function HowItWorksHero() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
 
   return (
-    <section className="relative overflow-hidden px-4 pb-8 pt-10 sm:px-6 sm:pb-12 sm:pt-14">
+    <section className="relative isolate min-h-[min(72svh,640px)] overflow-hidden">
+      <Image
+        src="https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=1920&q=85"
+        alt={t("howItWorksPage.heroTitle")}
+        fill
+        priority
+        className="object-cover object-center"
+        sizes="100vw"
+      />
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(244,185,66,0.16)_0%,transparent_50%),radial-gradient(ellipse_at_bottom_right,rgba(63,140,95,0.12)_0%,transparent_45%)] dark:bg-[radial-gradient(ellipse_at_top_left,rgba(244,185,66,0.08)_0%,transparent_50%),radial-gradient(ellipse_at_bottom_right,rgba(63,140,95,0.14)_0%,transparent_45%)]"
+        className="absolute inset-0 bg-[linear-gradient(180deg,rgba(14,26,20,0.62)_0%,rgba(14,26,20,0.42)_45%,rgba(14,26,20,0.8)_100%)]"
+      />
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-[radial-gradient(ellipse_at_15%_10%,rgba(244,185,66,0.22)_0%,transparent_45%),radial-gradient(ellipse_at_90%_85%,rgba(63,140,95,0.2)_0%,transparent_40%)]"
       />
 
-      <div className="relative mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
-        <ScrollReveal>
-          <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-krishi-leaf/20 bg-white/60 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-krishi-leaf backdrop-blur-sm dark:border-krishi-sprout/25 dark:bg-krishi-dark-surface/60 dark:text-krishi-sprout">
-            <Route className="h-3.5 w-3.5" />
-            {t("howItWorksPage.heroBadge")}
-          </span>
-
-          <h1 className="text-4xl font-bold leading-[1.12] tracking-tight text-krishi-canopy dark:text-krishi-dark-text sm:text-5xl lg:text-[3.2rem]">
+      <div className="relative z-10 mx-auto flex min-h-[min(72svh,640px)] w-full max-w-7xl flex-col justify-end px-4 pb-14 pt-28 sm:px-6 sm:pb-16 lg:justify-center lg:pb-20">
+        <div className="max-w-2xl">
+          <p
+            className={cn(
+              "text-sm font-semibold uppercase tracking-[0.18em] text-krishi-sun",
+              lang === "bn" ? "tracking-[0.08em]" : "font-display-en"
+            )}
+          >
+            AgriSense AI
+          </p>
+          <h1
+            className={cn(
+              "mt-4 text-4xl font-bold leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-6xl",
+              lang === "bn" ? "font-display-bn" : "font-display-en"
+            )}
+          >
             {t("howItWorksPage.heroTitle")}
           </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-krishi-ink/75 dark:text-krishi-dark-text/75">
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">
             {t("howItWorksPage.heroSubtitle")}
           </p>
 
@@ -35,14 +55,19 @@ export function HowItWorksHero() {
             <Button
               size="lg"
               asChild
-              className="h-12 gap-2 bg-krishi-canopy shadow-md hover:bg-krishi-leaf"
+              className="h-12 min-h-12 w-full gap-2 bg-krishi-sun px-8 text-krishi-ink shadow-[0_12px_40px_-12px_rgba(244,185,66,0.65)] hover:bg-[#f7c65a] sm:w-auto"
             >
               <Link href="/register">
                 {t("howItWorksPage.heroCta")}
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
-            <Button size="lg" variant="outline" asChild className="h-12 gap-2">
+            <Button
+              size="lg"
+              variant="outline"
+              asChild
+              className="h-12 min-h-12 w-full gap-2 border-white/30 bg-white/10 px-8 text-white backdrop-blur-sm hover:bg-white/18 hover:text-white sm:w-auto"
+            >
               <Link href="#demo">
                 <Play className="h-4 w-4 fill-current" />
                 {t("howItWorksPage.heroWatch")}
@@ -50,48 +75,16 @@ export function HowItWorksHero() {
             </Button>
           </div>
 
-          <div className="mt-8 inline-flex items-center gap-2 rounded-full border border-krishi-mist bg-white/70 px-4 py-2.5 text-sm font-medium text-krishi-ink/80 shadow-sm backdrop-blur-sm dark:border-krishi-dark-border dark:bg-krishi-dark-surface/70 dark:text-krishi-dark-text/80">
-            <Clock className="h-4 w-4 text-krishi-leaf dark:text-krishi-sprout" />
+          <p className="mt-6 text-sm font-medium text-white/65">
             {t("howItWorksPage.heroTimeBadge")}
-          </div>
-        </ScrollReveal>
-
-        <ScrollReveal delay={120}>
-          <div className="rounded-2xl border border-krishi-mist/80 bg-white/75 p-6 shadow-lg backdrop-blur-sm dark:border-krishi-dark-border dark:bg-krishi-dark-surface/75">
-            <p className="mb-5 text-xs font-semibold uppercase tracking-wider text-krishi-ink/50 dark:text-krishi-dark-text/50">
-              {t("howItWorksPage.heroFlowLabel")}
-            </p>
-            <ol className="space-y-4">
-              {processStepsDetailed.map(
-                ({ step, icon: Icon, titleKey, descKey }, i) => (
-                  <li key={step} className="relative flex gap-4">
-                    {i < processStepsDetailed.length - 1 ? (
-                      <span
-                        aria-hidden
-                        className="absolute left-5 top-12 h-[calc(100%-0.5rem)] w-px bg-krishi-leaf/25"
-                      />
-                    ) : null}
-                    <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-krishi-canopy/10 via-krishi-leaf/15 to-krishi-sprout/10 font-data text-sm font-bold text-krishi-canopy dark:text-krishi-sprout">
-                      {step}
-                    </span>
-                    <div className="min-w-0 pb-1">
-                      <div className="flex items-center gap-2">
-                        <Icon className="h-4 w-4 text-krishi-leaf dark:text-krishi-sprout" />
-                        <p className="font-semibold text-krishi-ink dark:text-krishi-dark-text">
-                          {t(titleKey)}
-                        </p>
-                      </div>
-                      <p className="mt-1 text-sm text-krishi-ink/65 dark:text-krishi-dark-text/65">
-                        {t(descKey)}
-                      </p>
-                    </div>
-                  </li>
-                )
-              )}
-            </ol>
-          </div>
-        </ScrollReveal>
+          </p>
+        </div>
       </div>
+
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-krishi-rice to-transparent dark:from-krishi-dark-bg"
+      />
     </section>
   );
 }

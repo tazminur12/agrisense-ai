@@ -1,6 +1,8 @@
+import { createHash, randomBytes } from "crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { resolveEmailFromIdentifier } from "@/lib/auth/identifiers";
+import { isDatabaseConfigured, prisma } from "@/lib/prisma";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/platform-demo";
 
@@ -13,14 +15,11 @@ export type ForgotPasswordApiError =
   | "supabase_not_configured"
   | "server_error";
 
-export async function POST(request: Request) {
-  if (!isSupabaseConfigured()) {
-    return NextResponse.json(
-      { error: "supabase_not_configured" satisfies ForgotPasswordApiError },
-      { status: 503 }
-    );
-  }
+function hashToken(token: string) {
+  return createHash("sha256").update(token).digest("hex");
+}
 
+export async function POST(request: Request) {
   let body: unknown;
   try {
     body = await request.json();
@@ -40,6 +39,50 @@ export async function POST(request: Request) {
   }
 
   try {
+    // Prisma-only password reset (no email provider required)
+    if (!isSupabaseConfigured()) {
+      if (!isDatabaseConfigured()) {
+        return NextResponse.json(
+          { error: "supabase_not_configured" satisfies ForgotPasswordApiError },
+          { status: 503 }
+        );
+      }
+
+      const email = await resolveEmailFromIdentifier(parsed.data.identifier);
+      const normalized = parsed.data.identifier.trim().toLowerCase();
+
+      const profile = await prisma.profile.findFirst({
+        where: {
+          deletedAt: null,
+          OR: [
+            ...(email ? [{ email }] : []),
+            { email: normalized },
+            { phone: parsed.data.identifier.trim() },
+          ],
+        },
+        select: { id: true },
+      });
+
+      // Always return ok to avoid account enumeration; include resetPath only if found
+      if (!profile) {
+        return NextResponse.json({ ok: true });
+      }
+
+      const rawToken = randomBytes(32).toString("hex");
+      const expires = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+
+      await prisma.profile.update({
+        where: { id: profile.id },
+        data: {
+          passwordResetToken: hashToken(rawToken),
+          passwordResetExpires: expires,
+        },
+      });
+
+      const resetPath = `/reset-password?token=${rawToken}`;
+      return NextResponse.json({ ok: true, resetPath });
+    }
+
     const email = await resolveEmailFromIdentifier(parsed.data.identifier);
 
     if (email) {

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { requireAuthUserId } from "@/lib/auth/require-user";
 import { findAdminProfileById } from "@/lib/db/profile";
 import { isDatabaseConfigured } from "@/lib/prisma";
-import { isPlatformDemoMode, isSupabaseConfigured } from "@/lib/platform-demo";
+import { isPlatformDemoMode } from "@/lib/platform-demo";
 
 export type AdminApiError =
   | "server_not_configured"
@@ -15,7 +15,7 @@ export type AdminApiError =
   | "server_error";
 
 export function adminConfigError() {
-  if (!isSupabaseConfigured() || !isDatabaseConfigured()) {
+  if (!isDatabaseConfigured()) {
     return NextResponse.json(
       { error: "server_not_configured" satisfies AdminApiError },
       { status: 503 }
@@ -27,7 +27,6 @@ export function adminConfigError() {
 function isAdminDevBypassServer(): boolean {
   if (process.env.NEXT_PUBLIC_ADMIN_DEV_BYPASS === "true") return true;
   if (isPlatformDemoMode()) return true;
-  if (!isSupabaseConfigured()) return true;
   return false;
 }
 

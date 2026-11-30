@@ -1,24 +1,22 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { ScrollReveal } from "@/components/landing/ScrollReveal";
 import { LandingSectionHeader } from "@/components/landing/LandingSectionHeader";
-import {
-  processStepsDetailed,
-  stepAccentStyles,
-} from "@/components/how-it-works/how-it-works-data";
+import { processStepsDetailed } from "@/components/how-it-works/how-it-works-data";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/hooks/useLanguage";
 
 export function ProcessSteps() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
 
   return (
-    <section id="process" className="scroll-mt-32 px-4 py-14 sm:px-6 sm:py-18">
+    <section id="process" className="scroll-mt-32 px-4 pb-16 sm:px-6 sm:pb-20">
       <div className="mx-auto max-w-7xl">
-        <ScrollReveal className="mb-14">
+        <ScrollReveal className="mb-12 sm:mb-16">
           <LandingSectionHeader
             badge={t("howItWorksPage.processBadge")}
             title={t("howItWorksPage.processTitle")}
@@ -26,144 +24,100 @@ export function ProcessSteps() {
           />
         </ScrollReveal>
 
-        <div className="space-y-8 lg:space-y-10">
+        <div className="space-y-16 sm:space-y-24">
           {processStepsDetailed.map(
             (
               {
                 step,
                 icon: Icon,
-                accent,
                 titleKey,
                 longDescKey,
                 detailKeys,
                 highlightKey,
                 route,
+                image,
               },
               i
             ) => {
               const reversed = i % 2 === 1;
-              const styles = stepAccentStyles[accent];
 
               return (
-                <ScrollReveal key={titleKey} delay={i * 90}>
+                <ScrollReveal key={titleKey} delay={i * 60}>
                   <article
                     id={`process-step-${step}`}
                     className={cn(
-                      "group relative overflow-hidden rounded-2xl border border-krishi-mist/80 bg-white transition-all hover:shadow-xl dark:border-krishi-dark-border dark:bg-krishi-dark-surface",
-                      styles.border
+                      "grid items-center gap-8 lg:grid-cols-2 lg:gap-14",
+                      reversed && "lg:[direction:rtl]"
                     )}
                   >
-                    <div
-                      aria-hidden
-                      className={cn(
-                        "pointer-events-none absolute inset-x-0 top-0 h-24 bg-linear-to-b to-transparent opacity-70",
-                        styles.glow
-                      )}
-                    />
-
-                    <div
-                      className={cn(
-                        "relative grid gap-8 p-6 sm:p-8 lg:grid-cols-2 lg:items-center lg:gap-12",
-                        reversed && "lg:[direction:rtl]"
-                      )}
-                    >
-                      <div className={cn("lg:[direction:ltr]")}>
-                        <div className="mb-4 flex flex-wrap items-center gap-3">
-                          <span
-                            className={cn(
-                              "inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-wider",
-                              styles.badge
-                            )}
-                          >
-                            <Icon className="h-3.5 w-3.5" />
-                            {t("howItWorksPage.stepLabel")} {step}
-                          </span>
-                          <span
-                            className={cn(
-                              "rounded-full px-3 py-1 text-xs font-medium",
-                              styles.badge
-                            )}
-                          >
-                            {t(highlightKey)}
-                          </span>
-                        </div>
-
-                        <h3 className="text-2xl font-bold tracking-tight text-krishi-ink dark:text-krishi-dark-text sm:text-3xl">
-                          {t(titleKey)}
-                        </h3>
-                        <p className="mt-4 leading-relaxed text-krishi-ink/70 dark:text-krishi-dark-text/70">
-                          {t(longDescKey)}
-                        </p>
-
-                        <ul className="mt-6 grid gap-3 sm:grid-cols-1">
-                          {detailKeys.map((key) => (
-                            <li
-                              key={key}
-                              className="flex items-start gap-3 rounded-xl border border-krishi-mist/60 bg-krishi-mist/20 px-4 py-3 text-sm text-krishi-ink/85 dark:border-krishi-dark-border dark:bg-krishi-dark-border/20 dark:text-krishi-dark-text/85"
-                            >
-                              <Check className="mt-0.5 h-4 w-4 shrink-0 text-krishi-leaf dark:text-krishi-sprout" />
-                              {t(key)}
-                            </li>
-                          ))}
-                        </ul>
-
-                        <Button
-                          asChild
-                          className="mt-6 gap-2 bg-krishi-canopy hover:bg-krishi-leaf"
-                        >
-                          <Link href={route}>
-                            {t("howItWorksPage.tryStep")}
-                            <ArrowRight className="h-4 w-4" />
-                          </Link>
-                        </Button>
+                    <div className="lg:[direction:ltr]">
+                      <div className="mb-4 flex flex-wrap items-center gap-3">
+                        <span className="font-data text-sm font-bold tracking-wider text-krishi-leaf dark:text-krishi-sprout">
+                          {step}
+                        </span>
+                        <span className="text-sm text-krishi-ink/40 dark:text-krishi-dark-text/40">
+                          ·
+                        </span>
+                        <span className="text-sm font-medium text-krishi-ink/55 dark:text-krishi-dark-text/55">
+                          {t(highlightKey)}
+                        </span>
                       </div>
 
-                      <div
+                      <h3
                         className={cn(
-                          "lg:[direction:ltr]",
-                          reversed && "lg:order-first"
+                          "text-2xl font-bold tracking-tight text-krishi-ink dark:text-krishi-dark-text sm:text-3xl",
+                          lang === "bn" ? "font-display-bn" : "font-display-en"
                         )}
                       >
-                        <div className="relative overflow-hidden rounded-2xl border border-krishi-mist/70 bg-linear-to-br from-krishi-rice to-krishi-mist/40 p-6 shadow-inner dark:border-krishi-dark-border dark:from-krishi-dark-bg dark:to-krishi-dark-surface/80">
-                          <div className="mb-4 flex items-center justify-between">
-                            <span className="text-xs font-semibold uppercase tracking-wider text-krishi-ink/45 dark:text-krishi-dark-text/45">
-                              {t("howItWorksPage.previewLabel")}
-                            </span>
-                            <span className="font-data text-xs font-bold text-krishi-leaf dark:text-krishi-sprout">
-                              {step}
-                            </span>
-                          </div>
+                        {t(titleKey)}
+                      </h3>
+                      <p className="mt-4 max-w-lg text-base leading-relaxed text-krishi-ink/65 dark:text-krishi-dark-text/65">
+                        {t(longDescKey)}
+                      </p>
 
-                          <div
-                            className={cn(
-                              "flex h-14 w-14 items-center justify-center rounded-2xl transition-colors",
-                              styles.icon
-                            )}
+                      <ul className="mt-6 space-y-3">
+                        {detailKeys.map((key) => (
+                          <li
+                            key={key}
+                            className="flex items-start gap-3 text-sm leading-relaxed text-krishi-ink/75 dark:text-krishi-dark-text/75"
                           >
-                            <Icon className="h-7 w-7" />
-                          </div>
+                            <Check className="mt-0.5 h-4 w-4 shrink-0 text-krishi-leaf dark:text-krishi-sprout" />
+                            {t(key)}
+                          </li>
+                        ))}
+                      </ul>
 
-                          <p className="mt-5 text-lg font-semibold text-krishi-ink dark:text-krishi-dark-text">
-                            {t(titleKey)}
-                          </p>
-                          <p className="mt-2 text-sm leading-relaxed text-krishi-ink/65 dark:text-krishi-dark-text/65">
-                            {t(highlightKey)}
-                          </p>
+                      <Button
+                        asChild
+                        className="mt-7 h-11 min-h-11 gap-2 bg-krishi-canopy hover:bg-krishi-leaf"
+                      >
+                        <Link href={route}>
+                          {t("howItWorksPage.tryStep")}
+                          <ArrowRight className="h-4 w-4" />
+                        </Link>
+                      </Button>
+                    </div>
 
-                          <div className="mt-6 h-2 overflow-hidden rounded-full bg-krishi-mist dark:bg-krishi-dark-border">
-                            <div
-                              className={cn(
-                                "h-full rounded-full transition-all",
-                                styles.line,
-                                step === "01" && "w-1/3",
-                                step === "02" && "w-2/3",
-                                step === "03" && "w-full"
-                              )}
-                            />
-                          </div>
-                          <p className="mt-2 text-xs text-krishi-ink/50 dark:text-krishi-dark-text/50">
-                            {t("howItWorksPage.progressLabel")}
-                          </p>
+                    <div className={cn("lg:[direction:ltr]", reversed && "lg:order-first")}>
+                      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
+                        <Image
+                          src={image}
+                          alt={t(titleKey)}
+                          fill
+                          className="object-cover transition-transform duration-700 hover:scale-[1.03]"
+                          sizes="(max-width: 1024px) 100vw, 50vw"
+                        />
+                        <div
+                          aria-hidden
+                          className="absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,rgba(14,26,20,0.45)_100%)]"
+                        />
+                        <div className="absolute bottom-4 left-4 flex items-center gap-2.5 rounded-xl bg-white/90 px-3.5 py-2.5 shadow-sm backdrop-blur-sm dark:bg-krishi-dark-surface/90">
+                          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-krishi-canopy text-white">
+                            <Icon className="h-4 w-4" />
+                          </span>
+                          <span className="text-sm font-semibold text-krishi-ink dark:text-krishi-dark-text">
+                            {t("howItWorksPage.stepLabel")} {step}
+                          </span>
                         </div>
                       </div>
                     </div>

@@ -20,25 +20,16 @@ export function PricingPageContent() {
   const [period, setPeriod] = useState<BillingPeriod>("monthly");
 
   return (
-    <main className="flex flex-1 flex-col">
+    <main className="flex flex-1 flex-col overflow-x-hidden">
       <PricingHero />
       <PricingQuickStats />
 
       <section
         id="plans"
-        className="relative scroll-mt-28 overflow-hidden px-4 py-14 sm:px-6 sm:py-20 lg:py-24"
+        className="relative scroll-mt-28 px-4 pb-12 pt-12 sm:px-6 sm:pb-16 sm:pt-16"
       >
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(63,140,95,0.08)_0%,transparent_55%),radial-gradient(ellipse_at_bottom_right,rgba(244,185,66,0.06)_0%,transparent_50%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(63,140,95,0.12)_0%,transparent_55%)]"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-krishi-leaf/30 to-transparent"
-        />
-
         <div className="relative mx-auto max-w-7xl">
-          <ScrollReveal className="mb-12">
+          <ScrollReveal className="mb-10 sm:mb-12">
             <LandingSectionHeader
               badge={t("pricingPage.plansBadge")}
               title={t("pricingPage.plansTitle")}
@@ -54,12 +45,11 @@ export function PricingPageContent() {
         </div>
       </section>
 
+      <PricingTrustBar />
       <PricingRoiBanner />
-
       <PricingComparisonTable />
       <PricingFaq />
       <PricingFinalCta />
     </main>
   );
 }
-

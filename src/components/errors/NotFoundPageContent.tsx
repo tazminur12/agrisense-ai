@@ -6,7 +6,7 @@ import { NotFoundIllustration } from "@/components/illustrations/NotFoundIllustr
 import { ErrorPageShell } from "@/components/errors/ErrorPageShell";
 import { Button } from "@/components/ui/button";
 import { ONBOARDING_STATUS_KEY } from "@/lib/onboarding";
-import { createClient } from "@/lib/supabase/client";
+import { fetchCurrentProfile } from "@/lib/auth/profile";
 import { useLanguage } from "@/hooks/useLanguage";
 
 export function NotFoundPageContent() {
@@ -21,13 +21,10 @@ export function NotFoundPageContent() {
       let signedIn = false;
 
       try {
-        const supabase = createClient();
-        const { data } = await supabase.auth.getSession();
-        if (data.session) {
-          signedIn = true;
-        }
+        const profile = await fetchCurrentProfile();
+        signedIn = Boolean(profile?.id);
       } catch {
-        // Supabase may be unconfigured in local dev — fall through to onboarding flag.
+        // Backend may be unavailable — fall through to onboarding flag.
       }
 
       if (!signedIn) {

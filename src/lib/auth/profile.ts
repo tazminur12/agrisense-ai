@@ -1,4 +1,4 @@
-import { isSupabaseConfigured } from "@/lib/platform-demo";
+import { isBackendConfigured } from "@/lib/platform-demo";
 
 export interface ApiUserProfile {
   id: string;
@@ -30,7 +30,7 @@ export type ProfileUpdateError =
   | "network_error";
 
 export async function fetchCurrentProfile(): Promise<ApiUserProfile | null> {
-  if (!isSupabaseConfigured()) {
+  if (!isBackendConfigured()) {
     return null;
   }
 
@@ -56,7 +56,7 @@ export async function updateCurrentProfile(
   | { success: true; profile: ApiUserProfile }
   | { success: false; error: ProfileUpdateError }
 > {
-  if (!isSupabaseConfigured()) {
+  if (!isBackendConfigured()) {
     return { success: false, error: "server_error" };
   }
 
@@ -92,7 +92,7 @@ export async function uploadAvatar(
   | { success: true; avatarUrl: string }
   | { success: false; error: "unauthorized" | "server_error" | "network_error" }
 > {
-  if (!isSupabaseConfigured()) {
+  if (!isBackendConfigured()) {
     return { success: false, error: "server_error" };
   }
 

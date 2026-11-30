@@ -7,7 +7,7 @@ import type {
   WorkerFormValues,
 } from "@/lib/farm-schemas";
 import type { CropStage } from "@/components/farms/farms-data";
-import { isSupabaseConfigured } from "@/lib/platform-demo";
+import { isBackendConfigured } from "@/lib/platform-demo";
 
 async function parseFarmResponse(response: Response): Promise<Farm | null> {
   if (!response.ok) return null;
@@ -16,7 +16,7 @@ async function parseFarmResponse(response: Response): Promise<Farm | null> {
 }
 
 export async function fetchFarmsFromApi(): Promise<Farm[]> {
-  if (!isSupabaseConfigured()) return [];
+  if (!isBackendConfigured()) return [];
 
   const response = await fetch("/api/farms", { credentials: "same-origin" });
   if (!response.ok) return [];

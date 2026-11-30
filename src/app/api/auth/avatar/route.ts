@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
+import { requireAuthUserId } from "@/lib/auth/require-user";
 import { uploadImageToCloudinary, isCloudinaryConfigured } from "@/lib/cloudinary";
 import { updateProfileById } from "@/lib/db/profile";
 import { isDatabaseConfigured } from "@/lib/prisma";
-import { createClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured } from "@/lib/platform-demo";
 
 export type AvatarUploadError =
   | "unauthorized"
@@ -12,7 +11,7 @@ export type AvatarUploadError =
   | "server_error";
 
 export async function POST(request: Request) {
-  if (!isSupabaseConfigured() || !isDatabaseConfigured()) {
+  if (!isDatabaseConfigured()) {
     return NextResponse.json(
       { error: "server_error" satisfies AvatarUploadError },
       { status: 503 }
@@ -27,12 +26,9 @@ export async function POST(request: Request) {
   }
 
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const userId = await requireAuthUserId();
 
-    if (!user) {
+    if (!userId) {
       return NextResponse.json(
         { error: "unauthorized" satisfies AvatarUploadError },
         { status: 401 }
@@ -50,7 +46,7 @@ export async function POST(request: Request) {
     }
 
     const avatarUrl = await uploadImageToCloudinary(file, "agrisense/avatars");
-    const profile = await updateProfileById(user.id, { avatarUrl });
+    const profile = await updateProfileById(userId, { avatarUrl });
 
     return NextResponse.json({
       avatarUrl: profile.avatarUrl,

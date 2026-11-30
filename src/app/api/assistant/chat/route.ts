@@ -19,7 +19,6 @@ import {
 } from "@/lib/cloudinary";
 import { requireAuthUserId } from "@/lib/auth/require-user";
 import { isDatabaseConfigured } from "@/lib/prisma";
-import { isSupabaseConfigured } from "@/lib/platform-demo";
 
 const bodySchema = z.object({
   conversationId: z.string().uuid().optional().nullable(),
@@ -29,7 +28,7 @@ const bodySchema = z.object({
 });
 
 export async function POST(request: Request) {
-  if (!isSupabaseConfigured() || !isDatabaseConfigured()) {
+  if (!isDatabaseConfigured()) {
     return NextResponse.json({ error: "server_not_configured" }, { status: 503 });
   }
 

@@ -1,11 +1,11 @@
 import { mockOfficerProfile } from "@/components/officer/officer-data";
-import { isPlatformDemoMode, isSupabaseConfigured } from "@/lib/platform-demo";
+import { isPlatformDemoMode } from "@/lib/platform-demo";
 import type { AdminProfile, OfficerProfile } from "@/types/admin";
 
+/** Explicit bypass only — never auto-open officer panel in production. */
 export function isOfficerDevBypass(): boolean {
   if (process.env.NEXT_PUBLIC_OFFICER_DEV_BYPASS === "true") return true;
   if (isPlatformDemoMode()) return true;
-  if (!isSupabaseConfigured()) return true;
   return false;
 }
 

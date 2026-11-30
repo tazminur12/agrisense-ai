@@ -6,7 +6,6 @@ import { serializeBuyerRequest } from "@/lib/marketplace/serialize";
 import { serializeOrder } from "@/lib/orders/serialize";
 import { requireAuthUserId } from "@/lib/auth/require-user";
 import { isDatabaseConfigured } from "@/lib/prisma";
-import { isSupabaseConfigured } from "@/lib/platform-demo";
 
 const patchSchema = z.object({
   status: z.enum(["pending", "accepted", "declined"]),
@@ -16,7 +15,7 @@ export async function PATCH(
   request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
-  if (!isSupabaseConfigured() || !isDatabaseConfigured()) {
+  if (!isDatabaseConfigured()) {
     return NextResponse.json({ error: "server_not_configured" }, { status: 503 });
   }
 

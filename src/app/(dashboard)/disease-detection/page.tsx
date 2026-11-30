@@ -29,7 +29,7 @@ import {
   saveDiseaseReport,
 } from "@/lib/disease/client";
 import { fetchFarmsFromApi } from "@/lib/farms/client";
-import { isSupabaseConfigured } from "@/lib/platform-demo";
+import { isBackendConfigured } from "@/lib/platform-demo";
 import { useLanguage } from "@/hooks/useLanguage";
 import { toast } from "sonner";
 
@@ -60,7 +60,7 @@ function farmsToDiseaseFarms(
 
 export default function DiseaseDetectionPage() {
   const { t } = useLanguage();
-  const usingApi = isSupabaseConfigured();
+  const usingApi = isBackendConfigured();
 
   const [farms, setFarms] = useState<MockFarm[]>(usingApi ? [] : mockFarms);
   const [loading, setLoading] = useState(usingApi);
@@ -154,11 +154,9 @@ export default function DiseaseDetectionPage() {
         const messageKey =
           error.code === "CROP_NOT_SUPPORTED"
             ? "diseaseDetection.cropNotSupported"
-            : error.code === "MODEL_NOT_TRAINED"
-              ? "diseaseDetection.modelNotTrained"
-              : error.code === "ML_UNAVAILABLE"
-                ? "diseaseDetection.mlUnavailable"
-                : "diseaseDetection.analyzeFailed";
+            : error.code === "OPENAI_NOT_CONFIGURED"
+              ? "diseaseDetection.openaiNotConfigured"
+              : "diseaseDetection.analyzeFailed";
         toast.error(t(messageKey));
       } else {
         toast.error(t("diseaseDetection.analyzeFailed"));

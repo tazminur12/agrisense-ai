@@ -3,7 +3,6 @@ import { z } from "zod";
 import { updateMessageFeedback } from "@/lib/db/assistant";
 import { requireAuthUserId } from "@/lib/auth/require-user";
 import { isDatabaseConfigured } from "@/lib/prisma";
-import { isSupabaseConfigured } from "@/lib/platform-demo";
 
 const schema = z.object({
   feedback: z.enum(["up", "down"]).nullable(),
@@ -13,7 +12,7 @@ export async function PATCH(
   request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
-  if (!isSupabaseConfigured() || !isDatabaseConfigured()) {
+  if (!isDatabaseConfigured()) {
     return NextResponse.json({ error: "server_not_configured" }, { status: 503 });
   }
 

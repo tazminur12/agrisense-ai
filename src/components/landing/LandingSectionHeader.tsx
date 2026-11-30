@@ -29,23 +29,30 @@ export function LandingSectionHeader({
       )}
     >
       {badge ? (
-        <span className="mb-4 inline-flex items-center rounded-full border border-krishi-leaf/25 bg-white/80 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-krishi-leaf shadow-sm backdrop-blur-sm dark:border-krishi-sprout/25 dark:bg-krishi-dark-surface/80 dark:text-krishi-sprout">
+        <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-krishi-leaf dark:text-krishi-sprout">
           {badge}
-        </span>
+        </p>
       ) : null}
       <h2
         className={cn(
-          "text-3xl font-bold leading-tight tracking-tight text-krishi-canopy dark:text-krishi-dark-text sm:text-4xl",
+          "text-3xl font-bold leading-[1.15] tracking-tight text-krishi-canopy dark:text-krishi-dark-text sm:text-4xl lg:text-[2.75rem]",
           lang === "bn" ? "font-display-bn" : "font-display-en"
         )}
       >
         {title}
       </h2>
       {subtitle ? (
-        <p className="mt-4 text-lg leading-relaxed text-krishi-ink/70 dark:text-krishi-dark-text/70">
+        <p className="mt-4 text-base leading-relaxed text-krishi-ink/65 dark:text-krishi-dark-text/65 sm:text-lg">
           {subtitle}
         </p>
       ) : null}
+      <div
+        aria-hidden
+        className={cn(
+          "mt-6 h-px w-16 bg-linear-to-r from-krishi-leaf via-krishi-sprout to-transparent",
+          align === "center" && "mx-auto"
+        )}
+      />
     </div>
   );
 }

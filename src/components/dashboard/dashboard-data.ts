@@ -143,9 +143,9 @@ export const mockDashboardData: DashboardData = {
 };
 
 export async function fetchDashboardData(): Promise<DashboardData> {
-  const { isSupabaseConfigured } = await import("@/lib/platform-demo");
+  const { isBackendConfigured } = await import("@/lib/platform-demo");
 
-  if (!isSupabaseConfigured()) {
+  if (!isBackendConfigured()) {
     await new Promise((resolve) => setTimeout(resolve, 400));
     return mockDashboardData;
   }

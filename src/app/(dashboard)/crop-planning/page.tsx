@@ -25,7 +25,7 @@ import {
   saveCropPlanOnApi,
 } from "@/lib/crop-planning/client";
 import { fetchFarmsFromApi } from "@/lib/farms/client";
-import { isSupabaseConfigured } from "@/lib/platform-demo";
+import { isBackendConfigured } from "@/lib/platform-demo";
 import { useLanguage } from "@/hooks/useLanguage";
 import { toast } from "sonner";
 
@@ -38,7 +38,7 @@ const defaultInput: CropPlanningInput = {
 
 export default function CropPlanningPage() {
   const { lang, t } = useLanguage();
-  const usingApi = isSupabaseConfigured();
+  const usingApi = isBackendConfigured();
 
   const [form, setForm] = useState<CropPlanningInput>(defaultInput);
   const [farms, setFarms] = useState<Farm[]>([]);

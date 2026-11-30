@@ -26,13 +26,13 @@ import {
   sendAssistantMessageOnApi,
   setMessageFeedbackOnApi,
 } from "@/lib/assistant/client";
-import { isSupabaseConfigured } from "@/lib/platform-demo";
+import { isBackendConfigured } from "@/lib/platform-demo";
 import { useLanguage } from "@/hooks/useLanguage";
 import { toast } from "sonner";
 
 export function AiAssistantChat() {
   const { lang, t } = useLanguage();
-  const usingApi = isSupabaseConfigured();
+  const usingApi = isBackendConfigured();
 
   const [threads, setThreads] = useState<ChatThread[]>(usingApi ? [] : mockThreads);
   const [activeThreadId, setActiveThreadId] = useState<string | null>(

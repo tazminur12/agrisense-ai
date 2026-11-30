@@ -2,13 +2,12 @@ import { NextResponse } from "next/server";
 import { deleteCropPlan } from "@/lib/db/crop-planning";
 import { requireAuthUserId } from "@/lib/auth/require-user";
 import { isDatabaseConfigured } from "@/lib/prisma";
-import { isSupabaseConfigured } from "@/lib/platform-demo";
 
 export async function DELETE(
   _request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
-  if (!isSupabaseConfigured() || !isDatabaseConfigured()) {
+  if (!isDatabaseConfigured()) {
     return NextResponse.json({ error: "server_not_configured" }, { status: 503 });
   }
 

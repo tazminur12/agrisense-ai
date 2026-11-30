@@ -3,12 +3,12 @@ import type {
   DiseaseHistoryReport,
 } from "@/components/disease-detection/disease-detection-data";
 import type { DiseaseAnalysisMeta } from "@/lib/disease/analyze";
-import { isSupabaseConfigured } from "@/lib/platform-demo";
+import { isBackendConfigured } from "@/lib/platform-demo";
 
 export async function fetchDiseaseReports(options?: {
   farmId?: string;
 }): Promise<DiseaseHistoryReport[]> {
-  if (!isSupabaseConfigured()) return [];
+  if (!isBackendConfigured()) return [];
 
   const params = new URLSearchParams();
   if (options?.farmId) params.set("farmId", options.farmId);
@@ -33,7 +33,7 @@ export async function saveDiseaseReport(input: {
   result: DiseaseAnalysisResult;
   meta?: DiseaseAnalysisMeta;
 }): Promise<DiseaseHistoryReport | null> {
-  if (!isSupabaseConfigured()) return null;
+  if (!isBackendConfigured()) return null;
 
   const payload = {
     farmId: input.farmId || null,

@@ -5,7 +5,6 @@ import Image from "next/image";
 import { ArrowRight, Clock } from "lucide-react";
 import type { BlogPost } from "@/components/blog/blog-data";
 import { blogCategoryMeta } from "@/components/blog/blog-data";
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { formatDisplayDate, formatNumber } from "@/lib/format-date";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -20,54 +19,49 @@ export function BlogPostCard({ post, featured = false }: BlogPostCardProps) {
   const categoryLabelKey = blogCategoryMeta[post.category].labelKey;
 
   return (
-    <article
-      className={cn(
-        "group flex h-full flex-col overflow-hidden rounded-2xl border border-krishi-mist/80 bg-white transition-all hover:-translate-y-0.5 hover:shadow-lg dark:border-krishi-dark-border dark:bg-krishi-dark-surface",
-        featured && "sm:col-span-2 lg:col-span-1"
-      )}
-    >
+    <article className="group flex h-full flex-col">
       <Link
         href={`/blog/${post.slug}`}
-        className="relative block aspect-[16/10] overflow-hidden"
+        className="relative block aspect-[16/10] overflow-hidden rounded-2xl"
       >
         <Image
           src={post.featuredImage}
           alt=""
           fill
-          className="object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+          className="object-cover transition-transform duration-700 group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           sizes="(max-width: 768px) 100vw, 33vw"
         />
         <div
           aria-hidden
-          className="absolute inset-0 bg-linear-to-t from-krishi-canopy/30 via-transparent to-transparent opacity-0 transition-opacity group-hover:opacity-100"
+          className="absolute inset-0 bg-[linear-gradient(180deg,transparent_50%,rgba(14,26,20,0.4)_100%)]"
         />
+        <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-[11px] font-semibold text-krishi-canopy backdrop-blur-sm dark:bg-krishi-dark-surface/95 dark:text-krishi-sprout">
+          {t(categoryLabelKey)}
+        </span>
       </Link>
 
-      <div className="flex flex-1 flex-col p-5 sm:p-6">
-        <Badge variant="secondary" className="w-fit">
-          {t(categoryLabelKey)}
-        </Badge>
-
+      <div className="flex flex-1 flex-col pt-4">
         <h2
           className={cn(
-            "mt-3 font-bold leading-snug text-krishi-ink dark:text-krishi-dark-text",
-            featured ? "text-xl sm:text-2xl" : "text-lg"
+            "font-semibold leading-snug tracking-tight text-krishi-ink dark:text-krishi-dark-text",
+            featured ? "text-xl sm:text-2xl" : "text-lg",
+            lang === "bn" ? "font-display-bn" : undefined
           )}
         >
           <Link
             href={`/blog/${post.slug}`}
-            className="hover:text-krishi-leaf focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-krishi-leaf focus-visible:ring-offset-2 rounded-sm dark:hover:text-krishi-sprout"
+            className="rounded-sm hover:text-krishi-leaf focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-krishi-leaf focus-visible:ring-offset-2 dark:hover:text-krishi-sprout"
           >
             {post.title}
           </Link>
         </h2>
 
-        <p className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-krishi-ink/65 dark:text-krishi-dark-text/65 sm:text-[15px]">
+        <p className="mt-2 line-clamp-2 flex-1 text-sm leading-relaxed text-krishi-ink/60 dark:text-krishi-dark-text/60">
           {post.excerpt}
         </p>
 
-        <div className="mt-4 flex items-center justify-between gap-3 border-t border-krishi-mist/80 pt-4 dark:border-krishi-dark-border">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-krishi-ink/55 dark:text-krishi-dark-text/55 sm:text-sm">
+        <div className="mt-4 flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-krishi-ink/50 dark:text-krishi-dark-text/50">
             <time dateTime={post.publishedAt}>
               {formatDisplayDate(new Date(post.publishedAt), lang)}
             </time>
@@ -82,10 +76,10 @@ export function BlogPostCard({ post, featured = false }: BlogPostCardProps) {
           </div>
           <Link
             href={`/blog/${post.slug}`}
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-krishi-mist text-krishi-leaf transition-colors hover:border-krishi-leaf hover:bg-krishi-leaf/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-krishi-leaf focus-visible:ring-offset-2 dark:border-krishi-dark-border dark:text-krishi-sprout dark:hover:border-krishi-sprout dark:hover:bg-krishi-sprout/10"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-krishi-leaf transition-colors hover:bg-krishi-leaf/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-krishi-leaf focus-visible:ring-offset-2 dark:text-krishi-sprout dark:hover:bg-krishi-sprout/10"
             aria-label={t("blogPage.readArticle")}
           >
-            <ArrowRight className="h-4 w-4" />
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
         </div>
       </div>

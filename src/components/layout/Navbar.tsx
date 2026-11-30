@@ -22,7 +22,7 @@ import {
   type ApiUserProfile,
 } from "@/lib/auth/profile";
 import { logoutSession } from "@/lib/auth/logout";
-import { isSupabaseConfigured } from "@/lib/platform-demo";
+import { isBackendConfigured } from "@/lib/platform-demo";
 import { toast } from "sonner";
 
 function getInitials(name: string | null | undefined, email?: string | null) {
@@ -43,7 +43,7 @@ export function Navbar() {
     let cancelled = false;
 
     async function load() {
-      if (!isSupabaseConfigured()) return;
+      if (!isBackendConfigured()) return;
       const data = await fetchCurrentProfile();
       if (!cancelled) setProfile(data);
     }

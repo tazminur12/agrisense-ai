@@ -18,21 +18,21 @@ export function BlogPagination({ page, totalPages, onPageChange }: BlogPaginatio
 
   return (
     <nav
-      className="mt-12 flex flex-col items-center gap-4 sm:flex-row sm:justify-center"
+      className="mt-14 flex items-center justify-center gap-4"
       aria-label={t("blogPage.paginationLabel")}
     >
       <Button
         variant="outline"
-        className="h-11 gap-2"
+        size="icon"
+        className="h-11 w-11 min-h-11 border-krishi-mist dark:border-krishi-dark-border"
         onClick={() => onPageChange(page - 1)}
         disabled={page <= 1}
         aria-label={t("blogPage.prevPage")}
       >
         <ChevronLeft className="h-4 w-4" aria-hidden />
-        {t("blogPage.prev")}
       </Button>
 
-      <p className="font-data text-sm font-medium text-krishi-ink/65 dark:text-krishi-dark-text/65">
+      <p className="font-data text-sm font-medium text-krishi-ink/55 dark:text-krishi-dark-text/55">
         {t("blogPage.pageOf")
           .replace("{page}", formatNumber(page, lang))
           .replace("{total}", formatNumber(totalPages, lang))}
@@ -40,12 +40,12 @@ export function BlogPagination({ page, totalPages, onPageChange }: BlogPaginatio
 
       <Button
         variant="outline"
-        className="h-11 gap-2"
+        size="icon"
+        className="h-11 w-11 min-h-11 border-krishi-mist dark:border-krishi-dark-border"
         onClick={() => onPageChange(page + 1)}
         disabled={page >= totalPages}
         aria-label={t("blogPage.nextPage")}
       >
-        {t("blogPage.next")}
         <ChevronRight className="h-4 w-4" aria-hidden />
       </Button>
     </nav>

@@ -4,7 +4,6 @@ import { updateOrder } from "@/lib/db/orders";
 import { serializeOrder } from "@/lib/orders/serialize";
 import { requireAuthUserId } from "@/lib/auth/require-user";
 import { isDatabaseConfigured } from "@/lib/prisma";
-import { isSupabaseConfigured } from "@/lib/platform-demo";
 
 const patchSchema = z.object({
   paymentMethod: z.enum(["cod", "bkash", "nagad", "bank"]).optional(),
@@ -26,7 +25,7 @@ export async function PATCH(
   request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
-  if (!isSupabaseConfigured() || !isDatabaseConfigured()) {
+  if (!isDatabaseConfigured()) {
     return NextResponse.json({ error: "server_not_configured" }, { status: 503 });
   }
 

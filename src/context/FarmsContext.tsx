@@ -36,7 +36,7 @@ import {
   updateJournalOnApi,
   uploadJournalImageOnApi,
 } from "@/lib/farms/client";
-import { isSupabaseConfigured } from "@/lib/platform-demo";
+import { isBackendConfigured } from "@/lib/platform-demo";
 
 interface FarmsContextValue {
   farms: Farm[];
@@ -84,7 +84,7 @@ function replaceFarmInList(farms: Farm[], farm: Farm): Farm[] {
 }
 
 export function FarmsProvider({ children }: { children: ReactNode }) {
-  const usingApi = isSupabaseConfigured();
+  const usingApi = isBackendConfigured();
   const [farms, setFarms] = useState<Farm[]>(usingApi ? [] : initialFarms);
   const [loading, setLoading] = useState(usingApi);
 

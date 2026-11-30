@@ -56,6 +56,7 @@ export const processStepsDetailed: {
   detailKeys: TranslationKey[];
   highlightKey: TranslationKey;
   route: string;
+  image: string;
 }[] = [
   {
     step: "01",
@@ -71,6 +72,8 @@ export const processStepsDetailed: {
     ],
     highlightKey: "howItWorksPage.step1Highlight",
     route: "/disease-detection",
+    image:
+      "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=900&q=80",
   },
   {
     step: "02",
@@ -86,6 +89,8 @@ export const processStepsDetailed: {
     ],
     highlightKey: "howItWorksPage.step2Highlight",
     route: "/disease-detection",
+    image:
+      "https://images.unsplash.com/photo-1530836369250-59b0921a8222?w=900&q=80",
   },
   {
     step: "03",
@@ -101,6 +106,8 @@ export const processStepsDetailed: {
     ],
     highlightKey: "howItWorksPage.step3Highlight",
     route: "/disease-detection",
+    image:
+      "https://images.unsplash.com/photo-1574943320210-14b4366647e6?w=900&q=80",
   },
 ];
 

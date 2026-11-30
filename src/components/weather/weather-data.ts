@@ -289,9 +289,32 @@ const weatherByFarm: Record<string, WeatherResponse> = {
   },
 };
 
-export async function fetchWeatherData(farmId: string): Promise<WeatherResponse> {
-  await new Promise((resolve) => setTimeout(resolve, 600));
+/** Local mock dataset (used when OpenWeather key is missing or API fails). */
+export async function fetchMockWeatherData(
+  farmId: string
+): Promise<WeatherResponse> {
+  await new Promise((resolve) => setTimeout(resolve, 200));
   const data = weatherByFarm[farmId];
   if (!data) throw new Error("Farm not found");
   return data;
+}
+
+/**
+ * Prefers live OpenWeather via `/api/weather`.
+ * Falls back to mock data so the UI never breaks in production.
+ */
+export async function fetchWeatherData(farmId: string): Promise<WeatherResponse> {
+  try {
+    const response = await fetch(`/api/weather?farmId=${encodeURIComponent(farmId)}`, {
+      credentials: "same-origin",
+    });
+    if (response.ok) {
+      const payload = (await response.json()) as { weather?: WeatherResponse };
+      if (payload.weather) return payload.weather;
+    }
+  } catch {
+    // network / API unavailable
+  }
+
+  return fetchMockWeatherData(farmId);
 }

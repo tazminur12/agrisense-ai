@@ -179,7 +179,7 @@ export const detailedFeatures: {
       "featuresPage.marketplaceBullet3",
     ],
     image:
-      "https://images.unsplash.com/photo-1488459716781-31db71592db9?w=800&q=80",
+      "https://images.unsplash.com/photo-1542838132-92c53300491e?w=800&q=80",
     route: "/marketplace",
     navLabelKey: "featuresPage.navMarketplace",
     highlightKey: "featuresPage.marketplaceHighlight",

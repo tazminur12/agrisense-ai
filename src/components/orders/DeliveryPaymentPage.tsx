@@ -55,7 +55,7 @@ import type {
   PaymentStatus,
 } from "@/lib/orders/serialize";
 import { formatNumber, formatShortDate } from "@/lib/format-date";
-import { isSupabaseConfigured } from "@/lib/platform-demo";
+import { isBackendConfigured } from "@/lib/platform-demo";
 import { useLanguage } from "@/hooks/useLanguage";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -140,7 +140,7 @@ type FilterTab = "all" | "to_deliver" | "to_collect" | "completed";
 
 export function DeliveryPaymentPage() {
   const { lang, t } = useLanguage();
-  const usingApi = isSupabaseConfigured();
+  const usingApi = isBackendConfigured();
   const [orders, setOrders] = useState<MarketplaceOrder[]>(
     usingApi ? [] : mockOrders
   );

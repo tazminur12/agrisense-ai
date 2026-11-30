@@ -3,10 +3,10 @@ import type {
   ChatThread,
   MessageFeedback,
 } from "@/components/ai-assistant/chat-data";
-import { isSupabaseConfigured } from "@/lib/platform-demo";
+import { isBackendConfigured } from "@/lib/platform-demo";
 
 export async function fetchConversationsFromApi(): Promise<ChatThread[]> {
-  if (!isSupabaseConfigured()) return [];
+  if (!isBackendConfigured()) return [];
 
   const response = await fetch("/api/assistant/conversations", {
     credentials: "same-origin",
@@ -20,7 +20,7 @@ export async function fetchConversationsFromApi(): Promise<ChatThread[]> {
 export async function fetchConversationFromApi(
   id: string
 ): Promise<ChatThread | null> {
-  if (!isSupabaseConfigured()) return null;
+  if (!isBackendConfigured()) return null;
 
   const response = await fetch(`/api/assistant/conversations/${id}`, {
     credentials: "same-origin",
@@ -32,7 +32,7 @@ export async function fetchConversationFromApi(
 }
 
 export async function createConversationOnApi(): Promise<ChatThread | null> {
-  if (!isSupabaseConfigured()) return null;
+  if (!isBackendConfigured()) return null;
 
   const response = await fetch("/api/assistant/conversations", {
     method: "POST",
@@ -45,7 +45,7 @@ export async function createConversationOnApi(): Promise<ChatThread | null> {
 }
 
 export async function deleteConversationOnApi(id: string): Promise<boolean> {
-  if (!isSupabaseConfigured()) return false;
+  if (!isBackendConfigured()) return false;
 
   const response = await fetch(`/api/assistant/conversations/${id}`, {
     method: "DELETE",
@@ -65,7 +65,7 @@ export async function sendAssistantMessageOnApi(input: {
   userMessage: ChatMessage;
   assistantMessage: ChatMessage;
 } | null> {
-  if (!isSupabaseConfigured()) return null;
+  if (!isBackendConfigured()) return null;
 
   const form = new FormData();
   if (input.conversationId) form.append("conversationId", input.conversationId);
@@ -93,7 +93,7 @@ export async function setMessageFeedbackOnApi(
   messageId: string,
   feedback: MessageFeedback
 ): Promise<boolean> {
-  if (!isSupabaseConfigured()) return false;
+  if (!isBackendConfigured()) return false;
 
   const response = await fetch(`/api/assistant/messages/${messageId}/feedback`, {
     method: "PATCH",

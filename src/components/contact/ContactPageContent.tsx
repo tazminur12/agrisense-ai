@@ -50,14 +50,14 @@ export function ContactPageContent() {
   }
 
   return (
-    <main className="flex flex-1 flex-col">
+    <main className="flex flex-1 flex-col overflow-x-hidden">
       <ContactHero />
-      <ContactQuickHelp />
       <ContactStats />
+      <ContactQuickHelp />
 
       <section className="px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
         <div className="mx-auto max-w-7xl">
-          <ScrollReveal className="mb-10">
+          <ScrollReveal className="mb-10 sm:mb-12">
             <LandingSectionHeader
               badge={t("contactPage.sectionBadge")}
               title={t("contactPage.sectionTitle")}
@@ -65,7 +65,7 @@ export function ContactPageContent() {
             />
           </ScrollReveal>
 
-          <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-start lg:gap-10">
+          <div className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-start lg:gap-14">
             <ScrollReveal>
               <ContactForm form={form} loading={loading} onSubmit={onSubmit} />
             </ScrollReveal>

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Play } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { ScrollReveal } from "@/components/landing/ScrollReveal";
 import { LandingSectionHeader } from "@/components/landing/LandingSectionHeader";
 import { demoFlowSteps } from "@/components/how-it-works/how-it-works-data";
@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { useLanguage } from "@/hooks/useLanguage";
 
 export function DemoSection() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const [activeId, setActiveId] = useState(demoFlowSteps[0]?.id ?? "capture");
   const activeIndex = demoFlowSteps.findIndex((s) => s.id === activeId);
   const active = demoFlowSteps[activeIndex] ?? demoFlowSteps[0];
@@ -20,7 +20,7 @@ export function DemoSection() {
   return (
     <section
       id="demo"
-      className="scroll-mt-32 bg-linear-to-b from-krishi-mist/40 via-krishi-mist/20 to-transparent px-4 py-16 dark:from-krishi-dark-surface/40 dark:via-krishi-dark-surface/20 sm:px-6 sm:py-20"
+      className="scroll-mt-32 border-y border-krishi-mist/60 bg-krishi-mist/20 px-4 py-16 dark:border-krishi-dark-border dark:bg-krishi-dark-surface/30 sm:px-6 sm:py-20"
     >
       <div className="mx-auto max-w-7xl">
         <ScrollReveal className="mb-12">
@@ -32,40 +32,63 @@ export function DemoSection() {
         </ScrollReveal>
 
         <ScrollReveal>
-          <div className="overflow-hidden rounded-3xl border border-krishi-mist/80 bg-white shadow-lg dark:border-krishi-dark-border dark:bg-krishi-dark-surface">
-            <div className="grid lg:grid-cols-[280px_1fr]">
-              <div className="border-b border-krishi-mist p-4 dark:border-krishi-dark-border lg:border-b-0 lg:border-r">
-                <p className="mb-3 px-2 text-xs font-semibold uppercase tracking-wider text-krishi-ink/45 dark:text-krishi-dark-text/45">
+          <div className="overflow-hidden rounded-[1.75rem] border border-krishi-mist/70 bg-white shadow-[0_24px_60px_-36px_rgba(27,77,62,0.4)] dark:border-krishi-dark-border dark:bg-krishi-dark-surface">
+            <div className="flex gap-2 overflow-x-auto border-b border-krishi-mist/70 p-3 dark:border-krishi-dark-border sm:hidden">
+              {demoFlowSteps.map(({ id, titleKey }, i) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setActiveId(id)}
+                  className={cn(
+                    "shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition-colors",
+                    activeId === id
+                      ? "bg-krishi-canopy text-white"
+                      : "bg-krishi-mist/50 text-krishi-ink/60 dark:bg-krishi-dark-border dark:text-krishi-dark-text/60"
+                  )}
+                >
+                  {String(i + 1).padStart(2, "0")} · {t(titleKey)}
+                </button>
+              ))}
+            </div>
+
+            <div className="grid lg:grid-cols-[260px_1fr]">
+              <div className="hidden border-r border-krishi-mist/70 p-4 dark:border-krishi-dark-border sm:block lg:p-5">
+                <p className="mb-3 px-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-krishi-ink/40 dark:text-krishi-dark-text/40">
                   {t("howItWorksPage.demoFlowLabel")}
                 </p>
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   {demoFlowSteps.map(({ id, icon: Icon, titleKey }, i) => (
                     <button
                       key={id}
                       type="button"
                       onClick={() => setActiveId(id)}
                       className={cn(
-                        "flex w-full items-center gap-3 rounded-xl border px-3.5 py-3 text-left transition-all",
+                        "flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition-all",
                         activeId === id
-                          ? "border-krishi-canopy bg-krishi-canopy/8 shadow-sm dark:border-krishi-leaf dark:bg-krishi-leaf/10"
-                          : "border-transparent hover:border-krishi-mist hover:bg-krishi-mist/30 dark:hover:border-krishi-dark-border dark:hover:bg-krishi-dark-border/30"
+                          ? "bg-krishi-canopy text-white shadow-sm"
+                          : "text-krishi-ink/70 hover:bg-krishi-mist/40 dark:text-krishi-dark-text/70 dark:hover:bg-krishi-dark-border/40"
                       )}
                     >
                       <span
                         className={cn(
                           "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
                           activeId === id
-                            ? "bg-krishi-canopy text-white dark:bg-krishi-leaf"
-                            : "bg-krishi-mist/70 text-krishi-ink/50 dark:bg-krishi-dark-border dark:text-krishi-dark-text/50"
+                            ? "bg-white/15"
+                            : "bg-krishi-mist/70 dark:bg-krishi-dark-border"
                         )}
                       >
                         <Icon className="h-4 w-4" />
                       </span>
                       <span className="min-w-0">
-                        <span className="block font-data text-[10px] font-bold text-krishi-ink/35 dark:text-krishi-dark-text/35">
+                        <span
+                          className={cn(
+                            "block font-data text-[10px] font-bold",
+                            activeId === id ? "text-white/55" : "text-krishi-ink/35 dark:text-krishi-dark-text/35"
+                          )}
+                        >
                           {String(i + 1).padStart(2, "0")}
                         </span>
-                        <span className="block text-sm font-semibold text-krishi-ink dark:text-krishi-dark-text">
+                        <span className="block text-sm font-semibold">
                           {t(titleKey)}
                         </span>
                       </span>
@@ -74,50 +97,52 @@ export function DemoSection() {
                 </div>
               </div>
 
-              <div className="relative flex min-h-[320px] flex-col justify-between p-6 sm:p-8 lg:min-h-[380px]">
+              <div className="relative flex min-h-[300px] flex-col justify-between p-6 sm:min-h-[340px] sm:p-8 lg:p-10">
                 <div
                   aria-hidden
-                  className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(244,185,66,0.12)_0%,transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(63,140,95,0.1)_0%,transparent_50%)]"
+                  className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(244,185,66,0.12)_0%,transparent_50%),radial-gradient(ellipse_at_bottom_left,rgba(63,140,95,0.1)_0%,transparent_45%)]"
                 />
 
                 <div className="relative">
-                  <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-linear-to-br from-krishi-canopy via-krishi-leaf to-krishi-sun text-white shadow-md">
-                    {ActiveIcon ? <ActiveIcon className="h-8 w-8" /> : null}
+                  <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-krishi-canopy text-white shadow-[0_12px_32px_-12px_rgba(27,77,62,0.55)]">
+                    {ActiveIcon ? <ActiveIcon className="h-7 w-7" /> : null}
                   </div>
-                  <h3 className="text-2xl font-bold text-krishi-ink dark:text-krishi-dark-text">
+                  <h3
+                    className={cn(
+                      "text-2xl font-bold tracking-tight text-krishi-ink dark:text-krishi-dark-text sm:text-3xl",
+                      lang === "bn" ? "font-display-bn" : "font-display-en"
+                    )}
+                  >
                     {t(active.titleKey)}
                   </h3>
-                  <p className="mt-3 max-w-lg text-base leading-relaxed text-krishi-ink/70 dark:text-krishi-dark-text/70">
+                  <p className="mt-3 max-w-lg text-base leading-relaxed text-krishi-ink/65 dark:text-krishi-dark-text/65">
                     {t(active.descKey)}
                   </p>
                 </div>
 
                 <div className="relative mt-8">
-                  <div className="mb-3 flex items-center justify-between text-xs font-medium text-krishi-ink/50 dark:text-krishi-dark-text/50">
+                  <div className="mb-2.5 flex items-center justify-between text-xs font-medium text-krishi-ink/45 dark:text-krishi-dark-text/45">
                     <span>{t("howItWorksPage.demoProgress")}</span>
                     <span className="font-data">
                       {String(activeIndex + 1).padStart(2, "0")} / 03
                     </span>
                   </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-krishi-mist dark:bg-krishi-dark-border">
+                  <div className="h-1.5 overflow-hidden rounded-full bg-krishi-mist dark:bg-krishi-dark-border">
                     <div
-                      className="h-full rounded-full bg-linear-to-r from-krishi-canopy via-krishi-leaf to-krishi-sun transition-all duration-500"
+                      className="h-full rounded-full bg-krishi-canopy transition-all duration-500"
                       style={{ width: `${((activeIndex + 1) / 3) * 100}%` }}
                     />
                   </div>
 
-                  <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-                    <Button asChild className="gap-2 bg-krishi-canopy hover:bg-krishi-leaf">
-                      <Link href="/demo">
-                        {t("howItWorksPage.demoTryCta")}
-                        <ArrowRight className="h-4 w-4" />
-                      </Link>
-                    </Button>
-                    <p className="inline-flex items-center gap-2 text-sm text-krishi-ink/55 dark:text-krishi-dark-text/55">
-                      <Play className="h-4 w-4 text-krishi-leaf dark:text-krishi-sprout" />
-                      {t("howItWorksPage.demoPlaceholder")}
-                    </p>
-                  </div>
+                  <Button
+                    asChild
+                    className="mt-6 h-11 min-h-11 w-full gap-2 bg-krishi-canopy hover:bg-krishi-leaf sm:w-auto"
+                  >
+                    <Link href="/demo">
+                      {t("howItWorksPage.demoTryCta")}
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  </Button>
                 </div>
               </div>
             </div>

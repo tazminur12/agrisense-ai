@@ -12,10 +12,12 @@ import { TestimonialsSection } from "@/components/landing/TestimonialsSection";
 
 export default function LandingPage() {
   return (
-    <main className="flex flex-1 flex-col">
+    <main className="flex flex-1 flex-col overflow-x-hidden">
       <HeroSection />
       <StatsBar />
-      <PartnersStrip />
+      <div className="pt-10 sm:pt-14">
+        <PartnersStrip />
+      </div>
       <ProblemStrip />
       <FeaturesGrid />
       <HowItWorksSection />

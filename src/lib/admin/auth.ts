@@ -1,10 +1,10 @@
-import { isPlatformDemoMode, isSupabaseConfigured } from "@/lib/platform-demo";
+import { isPlatformDemoMode } from "@/lib/platform-demo";
 import type { AdminProfile, PlatformRole } from "@/types/admin";
 
+/** Explicit bypass only — never auto-open admin in production Prisma mode. */
 export function isAdminDevBypass(): boolean {
   if (process.env.NEXT_PUBLIC_ADMIN_DEV_BYPASS === "true") return true;
   if (isPlatformDemoMode()) return true;
-  if (!isSupabaseConfigured()) return true;
   return false;
 }
 

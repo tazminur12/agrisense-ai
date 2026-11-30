@@ -1,3 +1,4 @@
+import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import {
@@ -5,12 +6,14 @@ import {
   normalizePhone,
   PHONE_REGEX,
 } from "@/lib/auth/identifiers";
+import { hashPassword } from "@/lib/auth/password";
+import { applySessionCookie } from "@/lib/auth/session";
 import {
   findProfileByEmail,
   findProfileByPhone,
   upsertProfile,
 } from "@/lib/db/profile";
-import { isDatabaseConfigured } from "@/lib/prisma";
+import { isDatabaseConfigured, prisma } from "@/lib/prisma";
 import { confirmAuthUserEmail } from "@/lib/auth/confirm-email";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/platform-demo";
@@ -33,14 +36,7 @@ export type RegisterApiError =
   | "server_error";
 
 export async function POST(request: Request) {
-  if (!isSupabaseConfigured()) {
-    return NextResponse.json(
-      { error: "supabase_not_configured" satisfies RegisterApiError },
-      { status: 503 }
-    );
-  }
-
-  if (!isDatabaseConfigured()) {
+  if (!isDatabaseConfigured() && !isSupabaseConfigured()) {
     return NextResponse.json(
       { error: "database_not_configured" satisfies RegisterApiError },
       { status: 503 }
@@ -89,6 +85,29 @@ export async function POST(request: Request) {
       );
     }
 
+    // Prisma-only auth (DATABASE_URL) — no Supabase anon key required
+    if (!isSupabaseConfigured()) {
+      const userId = randomUUID();
+      await prisma.profile.create({
+        data: {
+          id: userId,
+          email,
+          phone,
+          fullName,
+          role,
+          status: "active",
+          passwordHash: hashPassword(password),
+        },
+      });
+
+      const response = NextResponse.json({
+        ok: true,
+        needsEmailConfirmation: false,
+        userId,
+      });
+      return applySessionCookie(response, userId);
+    }
+
     const supabase = await createClient();
 
     const { data, error } = await supabase.auth.signUp({
@@ -117,7 +136,6 @@ export async function POST(request: Request) {
       );
     }
 
-    // Email confirmation disabled — confirm immediately so login works right away.
     await confirmAuthUserEmail(data.user.id);
 
     if (!data.session) {

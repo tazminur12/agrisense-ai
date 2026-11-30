@@ -30,6 +30,7 @@ export default function ForgotPasswordPage() {
   const { t, lang } = useLanguage();
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [resetPath, setResetPath] = useState<string | null>(null);
 
   const schema = useMemo(() => createForgotPasswordSchema(t), [lang, t]);
 
@@ -54,6 +55,7 @@ export default function ForgotPasswordPage() {
         return;
       }
 
+      setResetPath(result.resetPath ?? null);
       setSubmitted(true);
       toast.success(t("auth.toastResetSuccess"));
     } catch {
@@ -78,9 +80,17 @@ export default function ForgotPasswordPage() {
               <p className="mt-3 text-sm leading-relaxed text-krishi-ink/70 dark:text-krishi-dark-text/70">
                 {t("auth.resetSuccessMessage")}
               </p>
+              {resetPath ? (
+                <Link
+                  href={resetPath}
+                  className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-krishi-canopy px-5 text-sm font-semibold text-white hover:bg-krishi-leaf"
+                >
+                  {t("auth.resetContinueButton")}
+                </Link>
+              ) : null}
               <Link
                 href="/login"
-                className="mt-6 inline-block text-sm font-semibold text-krishi-leaf underline-offset-4 hover:underline"
+                className="mt-6 block text-sm font-semibold text-krishi-leaf underline-offset-4 hover:underline"
               >
                 {t("auth.loginLink")}
               </Link>

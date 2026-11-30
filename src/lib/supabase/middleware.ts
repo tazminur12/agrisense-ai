@@ -1,7 +1,14 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const AUTH_ROUTES = ["/login", "/register", "/forgot-password"];
+/** Keep literal here so Edge middleware never imports Node session helpers. */
+const SESSION_COOKIE = "agrisense_session";
+
+function hasDatabaseUrl() {
+  return Boolean(process.env.DATABASE_URL?.trim());
+}
+
+const AUTH_ROUTES = ["/login", "/register", "/forgot-password", "/reset-password"];
 
 const PROTECTED_PREFIXES = [
   "/dashboard",
@@ -32,14 +39,28 @@ function isProtectedRoute(pathname: string) {
   );
 }
 
-export async function updateSession(request: NextRequest) {
+function redirectToLogin(request: NextRequest, pathname: string) {
+  const loginUrl = request.nextUrl.clone();
+  loginUrl.pathname = "/login";
+  loginUrl.searchParams.set("next", pathname);
+  return NextResponse.redirect(loginUrl);
+}
+
+function redirectToDashboard(request: NextRequest) {
+  const dashboardUrl = request.nextUrl.clone();
+  dashboardUrl.pathname = "/dashboard";
+  dashboardUrl.search = "";
+  return NextResponse.redirect(dashboardUrl);
+}
+
+async function updateSupabaseSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
 
   if (!url || !key) {
-    return supabaseResponse;
+    return { response: supabaseResponse, userId: null as string | null };
   }
 
   const supabase = createServerClient(url, key, {
@@ -48,7 +69,9 @@ export async function updateSession(request: NextRequest) {
         return request.cookies.getAll();
       },
       setAll(cookiesToSet) {
-        cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+        cookiesToSet.forEach(({ name, value }) =>
+          request.cookies.set(name, value)
+        );
         supabaseResponse = NextResponse.next({ request });
         cookiesToSet.forEach(({ name, value, options }) =>
           supabaseResponse.cookies.set(name, value, options)
@@ -61,21 +84,46 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
+  return { response: supabaseResponse, userId: user?.id ?? null };
+}
+
+export async function updateSession(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+  const usingSupabase = Boolean(supabaseUrl && supabaseKey);
 
-  if (!user && isProtectedRoute(pathname)) {
-    const loginUrl = request.nextUrl.clone();
-    loginUrl.pathname = "/login";
-    loginUrl.searchParams.set("next", pathname);
-    return NextResponse.redirect(loginUrl);
+  // Prisma-only mode: cookie session + DATABASE_URL
+  if (!usingSupabase) {
+    const response = NextResponse.next({ request });
+
+    if (!hasDatabaseUrl()) {
+      return response;
+    }
+
+    // Cookie presence only (signature validated in API routes / requireAuthUserId)
+    const hasSession = Boolean(request.cookies.get(SESSION_COOKIE)?.value);
+
+    if (!hasSession && isProtectedRoute(pathname)) {
+      return redirectToLogin(request, pathname);
+    }
+
+    if (hasSession && isAuthRoute(pathname)) {
+      return redirectToDashboard(request);
+    }
+
+    return response;
   }
 
-  if (user && isAuthRoute(pathname)) {
-    const dashboardUrl = request.nextUrl.clone();
-    dashboardUrl.pathname = "/dashboard";
-    dashboardUrl.search = "";
-    return NextResponse.redirect(dashboardUrl);
+  const { response, userId } = await updateSupabaseSession(request);
+
+  if (!userId && isProtectedRoute(pathname)) {
+    return redirectToLogin(request, pathname);
   }
 
-  return supabaseResponse;
+  if (userId && isAuthRoute(pathname)) {
+    return redirectToDashboard(request);
+  }
+
+  return response;
 }

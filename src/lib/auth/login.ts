@@ -1,6 +1,6 @@
 import {
-  isSupabaseConfigured,
   isSupabaseMissingAnonKey,
+  isBackendConfigured,
 } from "@/lib/platform-demo";
 import type { PlatformRole } from "@/types/admin";
 
@@ -100,7 +100,7 @@ function mockProfileFromIdentifier(identifier: string): UserLoginProfile {
   return { role: "farmer", status: "active" };
 }
 
-async function loginWithSupabase(
+async function loginWithApi(
   identifier: string,
   password: string
 ): Promise<LoginResult> {
@@ -138,19 +138,20 @@ export async function authenticateAndResolveLogin(
   identifier: string,
   password: string
 ): Promise<LoginResult> {
+  // Partial Supabase config (URL without key) is invalid
   if (isSupabaseMissingAnonKey()) {
     return { success: false, error: "supabase_not_configured" };
   }
 
-  if (!isSupabaseConfigured()) {
-    await new Promise((resolve) => setTimeout(resolve, 600));
-    return {
-      success: true,
-      outcome: resolveLoginDestination(mockProfileFromIdentifier(identifier)),
-    };
+  if (isBackendConfigured()) {
+    return loginWithApi(identifier, password);
   }
 
-  return loginWithSupabase(identifier, password);
+  await new Promise((resolve) => setTimeout(resolve, 600));
+  return {
+    success: true,
+    outcome: resolveLoginDestination(mockProfileFromIdentifier(identifier)),
+  };
 }
 
 export function loginErrorTranslationKey(

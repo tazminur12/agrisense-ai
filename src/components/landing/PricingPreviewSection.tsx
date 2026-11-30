@@ -13,7 +13,7 @@ export function PricingPreviewSection() {
   const { t } = useLanguage();
 
   return (
-    <section className="relative overflow-hidden bg-linear-to-b from-krishi-mist/35 via-krishi-mist/25 to-krishi-rice px-4 py-16 dark:from-krishi-dark-surface/30 dark:via-krishi-dark-surface/20 dark:to-krishi-dark-bg sm:px-6 sm:py-20">
+    <section className="relative overflow-hidden bg-linear-to-b from-krishi-mist/35 via-krishi-mist/25 to-krishi-rice px-4 py-16 dark:from-krishi-dark-surface/30 dark:via-krishi-dark-surface/20 dark:to-krishi-dark-bg sm:px-6 sm:py-24">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[radial-gradient(ellipse_at_50%_0%,rgba(244,185,66,0.08)_0%,transparent_70%)]"

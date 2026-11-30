@@ -121,7 +121,7 @@ export function MarketplaceBrowseView() {
   };
 
   return (
-    <div>
+    <div className="overflow-x-hidden">
       <MarketplaceHero
         productCount={activeListings.length}
         sellerCount={sellerCount}
@@ -136,14 +136,11 @@ export function MarketplaceBrowseView() {
         onCategoryChange={setCategory}
       />
 
-      <MarketplaceMobilePriceStrip />
+      <div className="pt-4 sm:pt-6">
+        <MarketplaceMobilePriceStrip />
+      </div>
 
       <div className="relative bg-krishi-rice dark:bg-krishi-dark-bg">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-[radial-gradient(ellipse_at_50%_0%,rgba(63,140,95,0.06)_0%,transparent_70%)] dark:bg-[radial-gradient(ellipse_at_50%_0%,rgba(63,140,95,0.1)_0%,transparent_70%)]"
-        />
-
         <div className="relative mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10">
           <div className="grid gap-6 lg:grid-cols-4 lg:gap-8">
             <aside className="hidden lg:col-span-1 lg:block">
@@ -161,61 +158,58 @@ export function MarketplaceBrowseView() {
             <div className="min-w-0 lg:col-span-3">
               <div
                 className={cn(
-                  "z-20 mb-5 rounded-2xl border border-krishi-mist/80 bg-white/90 p-3 shadow-sm backdrop-blur-sm",
-                  "sticky top-[7.25rem] -mx-1 sm:static sm:mx-0 sm:mb-6 sm:p-4",
-                  "lg:top-28 lg:static",
+                  "z-20 mb-5 flex flex-col gap-3 rounded-2xl border border-krishi-mist/70 bg-white/90 p-3 backdrop-blur-sm",
+                  "sm:mb-6 sm:flex-row sm:items-center sm:justify-between sm:p-4",
                   "dark:border-krishi-dark-border dark:bg-krishi-dark-surface/90"
                 )}
               >
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-krishi-ink dark:text-krishi-dark-text">
-                      <span className="font-data text-lg text-krishi-canopy dark:text-krishi-sprout">
-                        {formatNumber(activeListings.length, lang)}
-                      </span>{" "}
-                      {t("marketplace.productsFound")}
-                    </p>
-                    {hasActiveFilters && (
-                      <button
-                        type="button"
-                        onClick={clearFilters}
-                        className="mt-1 flex min-h-9 items-center gap-1 text-xs font-medium text-krishi-leaf hover:underline dark:text-krishi-sprout"
-                      >
-                        <X className="h-3 w-3 shrink-0" />
-                        {t("marketplace.clearFilters")}
-                      </button>
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2 sm:flex sm:gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="relative h-11 min-h-11 gap-2 border-krishi-mist lg:hidden dark:border-krishi-dark-border"
-                      onClick={() => setMobileFiltersOpen(true)}
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-krishi-ink dark:text-krishi-dark-text">
+                    <span className="font-data text-lg text-krishi-canopy dark:text-krishi-sprout">
+                      {formatNumber(activeListings.length, lang)}
+                    </span>{" "}
+                    {t("marketplace.productsFound")}
+                  </p>
+                  {hasActiveFilters && (
+                    <button
+                      type="button"
+                      onClick={clearFilters}
+                      className="mt-1 flex min-h-9 items-center gap-1 text-xs font-medium text-krishi-leaf hover:underline dark:text-krishi-sprout"
                     >
-                      <SlidersHorizontal className="h-4 w-4 shrink-0" />
-                      <span className="truncate">{t("marketplace.filters")}</span>
-                      {activeFilterCount > 0 && (
-                        <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-krishi-canopy text-[10px] font-bold text-white dark:bg-krishi-leaf">
-                          {formatNumber(activeFilterCount, lang)}
-                        </span>
-                      )}
-                    </Button>
+                      <X className="h-3 w-3 shrink-0" />
+                      {t("marketplace.clearFilters")}
+                    </button>
+                  )}
+                </div>
 
-                    <Select value={sort} onValueChange={(v) => setSort(v as SortKey)}>
-                      <SelectTrigger className="h-11 min-h-11 border-krishi-mist bg-white sm:min-w-[12rem] dark:border-krishi-dark-border dark:bg-krishi-dark-surface">
-                        <ArrowUpDown className="mr-1 h-4 w-4 shrink-0 text-krishi-ink/40" />
-                        <SelectValue placeholder={t("marketplace.sortBy")} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="newest">{t("marketplace.sortNewest")}</SelectItem>
-                        <SelectItem value="price_asc">{t("marketplace.sortPriceLow")}</SelectItem>
-                        <SelectItem value="price_desc">{t("marketplace.sortPriceHigh")}</SelectItem>
-                        <SelectItem value="name">{t("marketplace.sortName")}</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
+                <div className="grid grid-cols-2 gap-2 sm:flex sm:gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="relative h-11 min-h-11 gap-2 border-krishi-mist lg:hidden dark:border-krishi-dark-border"
+                    onClick={() => setMobileFiltersOpen(true)}
+                  >
+                    <SlidersHorizontal className="h-4 w-4 shrink-0" />
+                    <span className="truncate">{t("marketplace.filters")}</span>
+                    {activeFilterCount > 0 && (
+                      <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-krishi-canopy text-[10px] font-bold text-white dark:bg-krishi-leaf">
+                        {formatNumber(activeFilterCount, lang)}
+                      </span>
+                    )}
+                  </Button>
+
+                  <Select value={sort} onValueChange={(v) => setSort(v as SortKey)}>
+                    <SelectTrigger className="h-11 min-h-11 border-krishi-mist bg-white sm:min-w-[12rem] dark:border-krishi-dark-border dark:bg-krishi-dark-surface">
+                      <ArrowUpDown className="mr-1 h-4 w-4 shrink-0 text-krishi-ink/40" />
+                      <SelectValue placeholder={t("marketplace.sortBy")} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="newest">{t("marketplace.sortNewest")}</SelectItem>
+                      <SelectItem value="price_asc">{t("marketplace.sortPriceLow")}</SelectItem>
+                      <SelectItem value="price_desc">{t("marketplace.sortPriceHigh")}</SelectItem>
+                      <SelectItem value="name">{t("marketplace.sortName")}</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
 
@@ -251,7 +245,7 @@ export function MarketplaceBrowseView() {
               </Sheet>
 
               {activeListings.length === 0 ? (
-                <div className="rounded-2xl border border-krishi-mist bg-white p-6 shadow-sm sm:p-10 dark:border-krishi-dark-border dark:bg-krishi-dark-surface">
+                <div className="rounded-2xl border border-krishi-mist/70 bg-white p-6 sm:p-10 dark:border-krishi-dark-border dark:bg-krishi-dark-surface">
                   <EmptyTabState
                     title={t("marketplace.noProducts")}
                     description={t("marketplace.noProductsDesc")}

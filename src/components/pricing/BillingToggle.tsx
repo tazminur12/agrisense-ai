@@ -15,21 +15,16 @@ export function BillingToggle({ period, onChange, className }: BillingToggleProp
   const isYearly = period === "yearly";
 
   return (
-    <div
-      className={cn(
-        "inline-flex flex-col items-center gap-3 rounded-2xl border border-krishi-mist/80 bg-white/80 p-2 shadow-sm backdrop-blur-sm dark:border-krishi-dark-border dark:bg-krishi-dark-surface/80 sm:flex-row sm:gap-4 sm:p-2.5",
-        className
-      )}
-    >
+    <div className={cn("flex flex-col items-center gap-3", className)}>
       <div
         role="group"
         aria-label={t("pricingPage.billingToggleLabel")}
-        className="relative inline-grid w-full grid-cols-2 rounded-xl bg-krishi-mist/50 p-1 dark:bg-krishi-dark-border/50 sm:w-auto sm:min-w-[280px]"
+        className="relative inline-grid w-full max-w-sm grid-cols-2 rounded-full border border-krishi-mist/70 bg-white p-1 dark:border-krishi-dark-border dark:bg-krishi-dark-surface sm:w-auto sm:min-w-[280px]"
       >
         <span
           aria-hidden
           className={cn(
-            "absolute inset-y-1 rounded-lg bg-krishi-canopy shadow-md transition-all duration-300 ease-out dark:bg-krishi-leaf",
+            "absolute inset-y-1 rounded-full bg-krishi-canopy shadow-sm transition-all duration-300 ease-out dark:bg-krishi-leaf",
             isYearly ? "left-[calc(50%+2px)] right-1" : "left-1 right-[calc(50%+2px)]"
           )}
         />
@@ -37,7 +32,7 @@ export function BillingToggle({ period, onChange, className }: BillingToggleProp
           type="button"
           onClick={() => onChange("monthly")}
           className={cn(
-            "relative z-10 min-h-11 rounded-lg px-6 py-2.5 text-sm font-semibold transition-colors duration-300",
+            "relative z-10 min-h-11 rounded-full px-6 py-2.5 text-sm font-semibold transition-colors duration-300",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-krishi-leaf focus-visible:ring-offset-2",
             !isYearly
               ? "text-white"
@@ -50,7 +45,7 @@ export function BillingToggle({ period, onChange, className }: BillingToggleProp
           type="button"
           onClick={() => onChange("yearly")}
           className={cn(
-            "relative z-10 min-h-11 rounded-lg px-6 py-2.5 text-sm font-semibold transition-colors duration-300",
+            "relative z-10 min-h-11 rounded-full px-6 py-2.5 text-sm font-semibold transition-colors duration-300",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-krishi-leaf focus-visible:ring-offset-2",
             isYearly
               ? "text-white"
@@ -60,6 +55,11 @@ export function BillingToggle({ period, onChange, className }: BillingToggleProp
           {t("pricingPage.yearly")}
         </button>
       </div>
+      {isYearly ? (
+        <p className="text-sm font-medium text-krishi-leaf dark:text-krishi-sprout">
+          {t("pricingPage.yearlySavings")}
+        </p>
+      ) : null}
     </div>
   );
 }

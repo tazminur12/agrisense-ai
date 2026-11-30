@@ -6,7 +6,6 @@ import {
 } from "@/components/crop-planning/crop-planning-data";
 import { requireAuthUserId } from "@/lib/auth/require-user";
 import { isDatabaseConfigured } from "@/lib/prisma";
-import { isSupabaseConfigured } from "@/lib/platform-demo";
 
 const analyzeSchema = z.object({
   locationId: z.string().min(1),
@@ -19,7 +18,7 @@ const analyzeSchema = z.object({
 });
 
 export async function POST(request: Request) {
-  if (!isSupabaseConfigured() || !isDatabaseConfigured()) {
+  if (!isDatabaseConfigured()) {
     return NextResponse.json({ error: "server_not_configured" }, { status: 503 });
   }
 

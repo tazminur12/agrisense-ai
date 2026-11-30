@@ -5,13 +5,13 @@ import type {
   ProductListing,
 } from "@/components/marketplace/marketplace-data";
 import type { ListingFormValues } from "@/lib/marketplace-schemas";
-import { isSupabaseConfigured } from "@/lib/platform-demo";
+import { isBackendConfigured } from "@/lib/platform-demo";
 
 const DEFAULT_IMAGE =
   "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=600&h=400&fit=crop";
 
 export async function fetchBrowseListingsFromApi(): Promise<ProductListing[]> {
-  if (!isSupabaseConfigured()) return [];
+  if (!isBackendConfigured()) return [];
 
   const response = await fetch("/api/marketplace/listings", {
     credentials: "same-origin",
@@ -23,7 +23,7 @@ export async function fetchBrowseListingsFromApi(): Promise<ProductListing[]> {
 }
 
 export async function fetchMyListingsFromApi(): Promise<ProductListing[]> {
-  if (!isSupabaseConfigured()) return [];
+  if (!isBackendConfigured()) return [];
 
   const response = await fetch("/api/marketplace/listings/mine", {
     credentials: "same-origin",
@@ -35,7 +35,7 @@ export async function fetchMyListingsFromApi(): Promise<ProductListing[]> {
 }
 
 export async function fetchMyBuyerRequestsFromApi(): Promise<BuyerRequest[]> {
-  if (!isSupabaseConfigured()) return [];
+  if (!isBackendConfigured()) return [];
 
   const response = await fetch("/api/marketplace/requests", {
     credentials: "same-origin",
@@ -73,7 +73,7 @@ export async function createListingOnApi(
   values: ListingFormValues,
   imageFiles: File[]
 ): Promise<ProductListing | null> {
-  if (!isSupabaseConfigured()) return null;
+  if (!isBackendConfigured()) return null;
 
   let images: string[] = [];
   try {
@@ -104,7 +104,7 @@ export async function updateListingStatusOnApi(
   id: string,
   status: ListingStatus
 ): Promise<ProductListing | null> {
-  if (!isSupabaseConfigured()) return null;
+  if (!isBackendConfigured()) return null;
 
   const response = await fetch(`/api/marketplace/listings/${id}`, {
     method: "PATCH",
@@ -119,7 +119,7 @@ export async function updateListingStatusOnApi(
 }
 
 export async function deleteListingOnApi(id: string): Promise<boolean> {
-  if (!isSupabaseConfigured()) return false;
+  if (!isBackendConfigured()) return false;
 
   const response = await fetch(`/api/marketplace/listings/${id}`, {
     method: "DELETE",
@@ -138,7 +138,7 @@ export async function createBuyerRequestOnApi(
     contactEmail?: string;
   }
 ): Promise<BuyerRequest | null> {
-  if (!isSupabaseConfigured()) return null;
+  if (!isBackendConfigured()) return null;
 
   const response = await fetch("/api/marketplace/requests", {
     method: "POST",
@@ -156,7 +156,7 @@ export async function updateBuyerRequestStatusOnApi(
   id: string,
   status: BuyerRequestStatus
 ): Promise<BuyerRequest | null> {
-  if (!isSupabaseConfigured()) return null;
+  if (!isBackendConfigured()) return null;
 
   const response = await fetch(`/api/marketplace/requests/${id}`, {
     method: "PATCH",

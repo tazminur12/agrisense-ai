@@ -14,12 +14,12 @@ import { cn } from "@/lib/utils";
 import { useLanguage } from "@/hooks/useLanguage";
 
 export function FeaturesOverview() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
 
   return (
-    <section className="px-4 py-14 sm:px-6 sm:py-18">
+    <section className="px-4 pb-4 pt-14 sm:px-6 sm:pb-6 sm:pt-20">
       <div className="mx-auto max-w-7xl">
-        <ScrollReveal className="mb-10">
+        <ScrollReveal className="mb-12 sm:mb-14">
           <LandingSectionHeader
             badge={t("featuresPage.overviewBadge")}
             title={t("featuresPage.overviewTitle")}
@@ -27,46 +27,42 @@ export function FeaturesOverview() {
           />
         </ScrollReveal>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
           {detailedFeatures.map(
-            ({ id, step, icon: Icon, accent, titleKey, descKey }, i) => {
+            ({ id, icon: Icon, accent, titleKey, descKey, navLabelKey }, i) => {
               const styles = featureAccentStyles[accent];
               return (
-                <ScrollReveal key={id} delay={i * 70}>
+                <ScrollReveal key={id} delay={i * 60}>
                   <a
                     href={`#feature-${id}`}
                     className={cn(
-                      "group relative flex h-full flex-col overflow-hidden rounded-2xl border border-krishi-mist/80 bg-white p-6 transition-all hover:-translate-y-1 hover:shadow-xl dark:border-krishi-dark-border dark:bg-krishi-dark-surface",
+                      "group flex h-full flex-col rounded-2xl border border-krishi-mist/70 bg-white/80 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-krishi-leaf/30 hover:bg-white hover:shadow-[0_24px_48px_-28px_rgba(27,77,62,0.35)] dark:border-krishi-dark-border dark:bg-krishi-dark-surface/80 dark:hover:bg-krishi-dark-surface sm:p-7",
                       styles.border
                     )}
                   >
                     <div
-                      aria-hidden
                       className={cn(
-                        "pointer-events-none absolute inset-x-0 top-0 h-20 bg-linear-to-b to-transparent opacity-60",
-                        styles.glow
+                        "mb-5 flex h-11 w-11 items-center justify-center rounded-xl transition-colors",
+                        styles.icon
                       )}
-                    />
-                    <div className="relative mb-4 flex items-center justify-between">
-                      <span
-                        className={cn(
-                          "flex h-12 w-12 items-center justify-center rounded-xl transition-colors",
-                          styles.icon
-                        )}
-                      >
-                        <Icon className="h-6 w-6" />
-                      </span>
-                      <span className="font-data text-sm font-bold text-krishi-ink/30 dark:text-krishi-dark-text/30">
-                        {step}
-                      </span>
+                    >
+                      <Icon className="h-5 w-5" />
                     </div>
-                    <h3 className="relative text-lg font-semibold text-krishi-ink dark:text-krishi-dark-text">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-krishi-ink/40 dark:text-krishi-dark-text/40">
+                      {t(navLabelKey)}
+                    </p>
+                    <h3
+                      className={cn(
+                        "mt-2 text-lg font-semibold tracking-tight text-krishi-ink dark:text-krishi-dark-text",
+                        lang === "bn" ? "font-display-bn" : undefined
+                      )}
+                    >
                       {t(titleKey)}
                     </h3>
-                    <p className="relative mt-2 flex-1 text-sm leading-relaxed text-krishi-ink/65 dark:text-krishi-dark-text/65">
+                    <p className="mt-2.5 flex-1 text-sm leading-relaxed text-krishi-ink/60 dark:text-krishi-dark-text/60">
                       {t(descKey)}
                     </p>
-                    <span className="relative mt-5 inline-flex items-center gap-1 text-sm font-semibold text-krishi-leaf transition-colors group-hover:text-krishi-canopy dark:text-krishi-sprout">
+                    <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-krishi-leaf dark:text-krishi-sprout">
                       {t("featuresPage.exploreModule")}
                       <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                     </span>
@@ -82,10 +78,10 @@ export function FeaturesOverview() {
 }
 
 export function FeatureDetailSections() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
 
   return (
-    <section className="px-4 py-8 sm:px-6 sm:py-12">
+    <section className="px-4 py-10 sm:px-6 sm:py-16">
       <div className="mx-auto max-w-7xl space-y-20 sm:space-y-28">
         {detailedFeatures.map(
           (
@@ -107,54 +103,56 @@ export function FeatureDetailSections() {
             const styles = featureAccentStyles[accent];
 
             return (
-              <ScrollReveal key={id} delay={60}>
-                <article
-                  id={`feature-${id}`}
-                  className="scroll-mt-44"
-                >
+              <ScrollReveal key={id}>
+                <article id={`feature-${id}`} className="scroll-mt-36">
                   <div
                     className={cn(
                       "grid items-center gap-10 lg:grid-cols-2 lg:gap-16",
                       reversed && "lg:[direction:rtl]"
                     )}
                   >
-                    <div className={cn("lg:[direction:ltr]")}>
+                    <div className="lg:[direction:ltr]">
                       <div className="mb-5 flex flex-wrap items-center gap-3">
-                        <span
-                          className={cn(
-                            "inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-wider",
-                            styles.badge
-                          )}
-                        >
-                          <Icon className="h-3.5 w-3.5" />
+                        <span className="font-data text-xs font-bold tracking-[0.14em] text-krishi-ink/35 dark:text-krishi-dark-text/35">
                           {t("featuresPage.moduleLabel")} {step}
                         </span>
                         <span
                           className={cn(
-                            "rounded-full px-3 py-1 text-xs font-medium",
+                            "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium",
                             styles.badge
                           )}
                         >
+                          <Icon className="h-3.5 w-3.5" />
                           {t(highlightKey)}
                         </span>
                       </div>
 
-                      <h2 className="text-2xl font-bold tracking-tight text-krishi-ink dark:text-krishi-dark-text sm:text-3xl lg:text-[2rem]">
+                      <h2
+                        className={cn(
+                          "text-2xl font-bold tracking-tight text-krishi-canopy dark:text-krishi-dark-text sm:text-3xl lg:text-[2.1rem]",
+                          lang === "bn" ? "font-display-bn" : "font-display-en"
+                        )}
+                      >
                         {t(titleKey)}
                       </h2>
-                      <p className="mt-4 text-base leading-relaxed text-krishi-ink/70 dark:text-krishi-dark-text/70">
+                      <p className="mt-4 text-base leading-relaxed text-krishi-ink/65 dark:text-krishi-dark-text/65">
                         {t(longDescKey)}
                       </p>
 
-                      <ul className="mt-6 space-y-3">
+                      <ul className="mt-7 space-y-3.5">
                         {bulletKeys.map((key) => (
                           <li
                             key={key}
-                            className="flex items-start gap-3 rounded-xl border border-krishi-mist/60 bg-krishi-mist/20 px-4 py-3 text-sm text-krishi-ink/85 dark:border-krishi-dark-border dark:bg-krishi-dark-border/20 dark:text-krishi-dark-text/85"
+                            className="flex items-start gap-3 text-sm leading-relaxed text-krishi-ink/80 dark:text-krishi-dark-text/80"
                           >
-                            <Check
-                              className={cn("mt-0.5 h-4 w-4 shrink-0", styles.bullet)}
-                            />
+                            <span
+                              className={cn(
+                                "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-krishi-leaf/12",
+                                styles.bullet
+                              )}
+                            >
+                              <Check className="h-3 w-3" />
+                            </span>
                             {t(key)}
                           </li>
                         ))}
@@ -162,7 +160,7 @@ export function FeatureDetailSections() {
 
                       <Button
                         asChild
-                        className="mt-8 gap-2 bg-krishi-canopy hover:bg-krishi-leaf"
+                        className="mt-8 h-12 min-h-12 gap-2 bg-krishi-canopy px-6 hover:bg-krishi-leaf"
                       >
                         <Link href={route}>
                           {t("featuresPage.learnMore")}
@@ -171,13 +169,8 @@ export function FeatureDetailSections() {
                       </Button>
                     </div>
 
-                    <div
-                      className={cn(
-                        "relative lg:[direction:ltr]",
-                        reversed && "lg:order-first"
-                      )}
-                    >
-                      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-krishi-mist/80 shadow-xl dark:border-krishi-dark-border">
+                    <div className="relative lg:[direction:ltr]">
+                      <div className="relative aspect-4/3 overflow-hidden rounded-2xl">
                         <Image
                           src={image}
                           alt={t(titleKey)}
@@ -187,25 +180,9 @@ export function FeatureDetailSections() {
                         />
                         <div
                           aria-hidden
-                          className="absolute inset-0 bg-linear-to-t from-krishi-canopy/50 via-krishi-canopy/10 to-transparent"
+                          className="absolute inset-0 bg-linear-to-t from-krishi-canopy/45 via-transparent to-transparent"
                         />
-                        <div className="absolute bottom-4 left-4 right-4 rounded-xl border border-white/20 bg-white/90 p-4 shadow-lg backdrop-blur-md dark:bg-krishi-dark-surface/90">
-                          <p className="text-xs font-semibold uppercase tracking-wider text-krishi-ink/50 dark:text-krishi-dark-text/50">
-                            {t("featuresPage.previewLabel")}
-                          </p>
-                          <p className="mt-1 text-sm font-medium text-krishi-ink dark:text-krishi-dark-text">
-                            {t(titleKey)}
-                          </p>
-                        </div>
                       </div>
-                      <div
-                        aria-hidden
-                        className={cn(
-                          "absolute -bottom-4 -z-10 h-full w-full rounded-2xl bg-linear-to-br opacity-60",
-                          styles.glow,
-                          reversed ? "-right-4" : "-left-4"
-                        )}
-                      />
                     </div>
                   </div>
                 </article>

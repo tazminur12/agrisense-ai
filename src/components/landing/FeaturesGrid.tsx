@@ -7,7 +7,6 @@ import { LandingSectionHeader } from "@/components/landing/LandingSectionHeader"
 import { featureItems } from "@/components/landing/landing-data";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/hooks/useLanguage";
-import { cn } from "@/lib/utils";
 
 export function FeaturesGrid() {
   const { t } = useLanguage();
@@ -15,10 +14,10 @@ export function FeaturesGrid() {
   return (
     <section
       id="features"
-      className="scroll-mt-24 bg-linear-to-b from-krishi-mist/25 via-transparent to-transparent px-4 py-16 dark:from-krishi-dark-surface/30 sm:px-6 sm:py-20"
+      className="scroll-mt-24 px-4 py-16 sm:px-6 sm:py-24"
     >
       <div className="mx-auto max-w-7xl">
-        <ScrollReveal className="mb-12">
+        <ScrollReveal className="mb-12 sm:mb-16">
           <LandingSectionHeader
             badge={t("landing.featuresBadge")}
             title={t("landing.featuresTitle")}
@@ -26,35 +25,17 @@ export function FeaturesGrid() {
           />
         </ScrollReveal>
 
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
           {featureItems.map(({ icon: Icon, titleKey, descKey }, i) => (
-            <ScrollReveal
-              key={titleKey}
-              delay={i * 80}
-              className={cn(i === 0 && "sm:col-span-2 lg:col-span-1 lg:row-span-1")}
-            >
-              <article
-                className={cn(
-                  "group relative flex h-full flex-col overflow-hidden rounded-2xl border border-krishi-mist/80 bg-white p-6 shadow-sm transition-all hover:-translate-y-1 hover:border-krishi-leaf/35 hover:shadow-xl hover:shadow-krishi-canopy/10 dark:border-krishi-dark-border dark:bg-krishi-dark-surface dark:hover:shadow-krishi-leaf/5",
-                  i === 0 && "lg:p-7"
-                )}
-              >
-                <div
-                  aria-hidden
-                  className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-linear-to-r from-krishi-canopy via-krishi-leaf to-krishi-sprout opacity-0 transition-opacity group-hover:opacity-100"
-                />
-                {i === 0 && (
-                  <span className="mb-4 inline-flex w-fit rounded-full bg-krishi-canopy/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-krishi-canopy dark:bg-krishi-leaf/15 dark:text-krishi-sprout">
-                    {t("landing.featuredLabel")}
-                  </span>
-                )}
-                <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-linear-to-br from-krishi-canopy/10 via-krishi-leaf/15 to-krishi-sprout/10 text-krishi-canopy transition-all group-hover:from-krishi-canopy group-hover:via-krishi-leaf group-hover:to-krishi-canopy group-hover:text-white dark:text-krishi-sprout">
-                  <Icon className="h-6 w-6" />
+            <ScrollReveal key={titleKey} delay={i * 70}>
+              <article className="group relative flex h-full flex-col rounded-2xl border border-krishi-mist/70 bg-white/80 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-krishi-leaf/30 hover:bg-white hover:shadow-[0_24px_48px_-28px_rgba(27,77,62,0.35)] dark:border-krishi-dark-border dark:bg-krishi-dark-surface/80 dark:hover:bg-krishi-dark-surface sm:p-7">
+                <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-krishi-canopy/[0.08] text-krishi-canopy transition-colors group-hover:bg-krishi-canopy group-hover:text-white dark:bg-krishi-leaf/15 dark:text-krishi-sprout dark:group-hover:bg-krishi-leaf">
+                  <Icon className="h-5 w-5" />
                 </div>
-                <h3 className="text-lg font-semibold text-krishi-ink dark:text-krishi-dark-text">
+                <h3 className="text-lg font-semibold tracking-tight text-krishi-ink dark:text-krishi-dark-text">
                   {t(titleKey)}
                 </h3>
-                <p className="mt-2 flex-1 text-sm leading-relaxed text-krishi-ink/65 dark:text-krishi-dark-text/65">
+                <p className="mt-2.5 flex-1 text-sm leading-relaxed text-krishi-ink/60 dark:text-krishi-dark-text/60">
                   {t(descKey)}
                 </p>
               </article>
@@ -62,12 +43,12 @@ export function FeaturesGrid() {
           ))}
         </div>
 
-        <ScrollReveal className="mt-12 flex justify-center">
+        <ScrollReveal className="mt-10 flex justify-center sm:mt-12">
           <Button
             variant="outline"
             size="lg"
             asChild
-            className="h-12 gap-2 border-krishi-mist bg-white/80 px-6 backdrop-blur-sm dark:border-krishi-dark-border dark:bg-krishi-dark-surface/80"
+            className="h-12 min-h-12 gap-2 border-krishi-mist bg-transparent px-6 dark:border-krishi-dark-border"
           >
             <Link href="/features">
               {t("landing.seeAllFeatures")}
