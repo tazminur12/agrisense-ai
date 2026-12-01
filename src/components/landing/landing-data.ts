@@ -138,7 +138,7 @@ export const pricingPlans: {
       "pricing.proFeature3",
     ],
     ctaKey: "pricing.proCta",
-    href: "/register",
+    href: "/checkout?plan=pro&billing=monthly",
     highlighted: true,
   },
   {

@@ -88,7 +88,9 @@ export function SubscriptionTab() {
             </ul>
           )}
           <Button asChild className="min-h-[44px]">
-            <Link href="/pricing">{t("settings.upgradePlan")}</Link>
+            <Link href="/checkout?plan=pro&billing=monthly">
+              {t("settings.upgradePlan")}
+            </Link>
           </Button>
         </CardContent>
       </Card>

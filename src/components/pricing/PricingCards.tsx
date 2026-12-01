@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { ScrollReveal } from "@/components/landing/ScrollReveal";
+import { getCheckoutHref } from "@/components/checkout/checkout-data";
 import {
   PRO_MONTHLY_PRICE,
   PRO_YEARLY_PRICE,
@@ -156,7 +157,7 @@ export function PricingCards({ period }: PricingCardsProps) {
                   variant={isPro ? "default" : plan.variant}
                   asChild
                 >
-                  <Link href={plan.href}>
+                  <Link href={isPro ? getCheckoutHref(period) : plan.href}>
                     {t(plan.ctaKey)}
                     {isPro ? <ArrowRight className="ml-1 h-4 w-4" /> : null}
                   </Link>

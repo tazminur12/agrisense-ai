@@ -84,7 +84,7 @@ export const pricingCardPlans = [
       "pricingPage.proFeature4",
     ] as TranslationKey[],
     ctaKey: "pricingPage.proCta" as TranslationKey,
-    href: "/register",
+    href: "/checkout?plan=pro&billing=monthly",
     variant: "default" as const,
     highlighted: true,
     isEnterprise: false,
