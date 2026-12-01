@@ -66,16 +66,27 @@ npm install
 
 ### 2. Configure environment variables
 
-Create a `.env.local` file in the project root:
+Copy an env template, then fill secrets:
+
+| File | Use |
+|------|-----|
+| [`.env.example`](./.env.example) → `.env.local` | Local development |
+| [`.env.staging.example`](./.env.staging.example) → `.env.staging` | Staging (real roles, no bypass) |
+| [`.env.demo.example`](./.env.demo.example) → `.env.demo` | Demo / hackathon (panel bypass OK) |
 
 ```env
+# Identity — demo ≠ staging ≠ production
+APP_ENV=development
+NEXT_PUBLIC_APP_ENV=development
+
 # Prisma / PostgreSQL — enough for full auth + data (Prisma session cookies)
 DATABASE_URL=your_postgres_connection_string
 DIRECT_URL=your_direct_postgres_connection_string
 AUTH_SECRET=generate_with_openssl_rand_hex_32
 
-# Keep false in production (role-based /admin and /officer)
+# Keep false in staging/production (role-based /admin and /officer)
 NEXT_PUBLIC_DEMO_MODE=false
+ALLOW_DB_SEED=true
 
 # AI Assistant
 OPENAI_API_KEY=your_openai_api_key
@@ -110,6 +121,9 @@ Apply SQL migrations under `supabase/migrations/`, then sync Prisma:
 
 ```bash
 npm run db:push
+npm run db:seed          # local role accounts @local.agrisense.ai
+# npm run db:seed:staging
+# npm run db:seed:demo
 ```
 
 ### 4. Run the Next.js app
@@ -147,6 +161,10 @@ Inference API: `http://127.0.0.1:8000` (`GET /health`, `POST /predict`).
 | `npm run start` | Serve the production build |
 | `npm run lint` | Run ESLint |
 | `npm run db:push` | Push Prisma schema to the database |
+| `npm run db:push:staging` | Push schema using `.env.staging` |
+| `npm run db:seed` | Seed role_configs + one user per role (local) |
+| `npm run db:seed:staging` | Seed staging DB (`@staging.agrisense.ai`, DEMO off) |
+| `npm run db:seed:demo` | Seed demo DB (`@demo.agrisense.ai`, DEMO on) |
 | `npm run db:studio` | Open Prisma Studio |
 | `npm run ml:dev` | Start FastAPI disease inference server |
 | `npm run ml:bootstrap` | Prepare ML datasets |
@@ -229,23 +247,33 @@ npm run start
 
 Deploy to [Vercel](https://vercel.com), [Netlify](https://www.netlify.com), or any Next.js 16 host. Set the same env vars as `.env.local` in the provider dashboard.
 
+**Environments**
+
+| `APP_ENV` / `NEXT_PUBLIC_APP_ENV` | Demo bypass | Seed domain | Notes |
+|----------------------------------|-------------|-------------|-------|
+| `development` | only if `NEXT_PUBLIC_DEMO_MODE=true` | `@local.agrisense.ai` | Default local |
+| `demo` | yes | `@demo.agrisense.ai` | Hackathon / preview |
+| `staging` | **never** | `@staging.agrisense.ai` | Real role logins |
+| `production` | **never** | — | Seed scripts hard-blocked |
+
 **Production checklist**
 
-1. Set `NEXT_PUBLIC_DEMO_MODE=false` (required — otherwise admin/officer panels are open).
+1. Set `APP_ENV=production` and `NEXT_PUBLIC_DEMO_MODE=false`.
 2. Set `AUTH_SECRET` (e.g. `openssl rand -hex 32`).
 3. Set `OPENAI_API_KEY` (powers AI Assistant + Disease Vision detection).
 4. Optional: `OPENWEATHER_API_KEY` for live weather (otherwise mock data is used safely).
 5. Cloudinary works with unsigned `CLOUDINARY_PRESET` **or** signed `CLOUDINARY_API_KEY` + `CLOUDINARY_API_SECRET`.
+6. Do **not** run `db:seed*` against production.
 
-**Explicit panel bypass (local/hackathon only — never on public prod):**
+**Explicit panel bypass (demo/hackathon only — never staging/prod):**
 
 | Variable | Effect |
 |----------|--------|
-| `NEXT_PUBLIC_DEMO_MODE=true` | Opens both `/admin` and `/officer` |
+| `APP_ENV=demo` or `NEXT_PUBLIC_DEMO_MODE=true` | Opens `/admin`, `/officer`, `/org` |
 | `NEXT_PUBLIC_ADMIN_DEV_BYPASS=true` | Opens `/admin` only |
 | `NEXT_PUBLIC_OFFICER_DEV_BYPASS=true` | Opens `/officer` only |
 
-See [`.env.example`](./.env.example) for the full variable list.
+See [`.env.example`](./.env.example), [`.env.staging.example`](./.env.staging.example), and [`.env.demo.example`](./.env.demo.example).
 
 ---
 

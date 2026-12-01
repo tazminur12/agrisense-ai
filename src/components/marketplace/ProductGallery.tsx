@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SmartImage } from "@/components/shared/SmartImage";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/hooks/useLanguage";
 
@@ -22,8 +22,10 @@ export function ProductGallery({ images, alt }: ProductGalleryProps) {
   return (
     <div className="space-y-3">
       <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-krishi-mist bg-krishi-mist/20 dark:border-krishi-dark-border">
-        <Image
+        <SmartImage
           src={current}
+          kind="product"
+          widthHint={1000}
           alt={alt}
           fill
           sizes="(max-width: 768px) 100vw, 50vw"
@@ -70,7 +72,15 @@ export function ProductGallery({ images, alt }: ProductGalleryProps) {
               )}
               aria-label={`${t("marketplace.viewImage")} ${i + 1}`}
             >
-              <Image src={src} alt="" fill sizes="64px" className="object-cover" />
+              <SmartImage
+                src={src}
+                kind="thumb"
+                widthHint={128}
+                alt=""
+                fill
+                sizes="64px"
+                className="object-cover"
+              />
             </button>
           ))}
         </div>

@@ -10,9 +10,10 @@ import type {
   SoilType,
   WorkerStatus,
 } from "@/components/farms/farms-data";
+import { enrichFarmWithGeo } from "@/lib/geo/farm-geo";
 
 export function serializeFarm(farm: FarmRecord): Farm {
-  return {
+  return enrichFarmWithGeo({
     id: farm.id,
     name: farm.name,
     location: farm.location,
@@ -75,7 +76,7 @@ export function serializeFarm(farm: FarmRecord): Farm {
       confidence: report.confidence,
     })),
     weatherAlerts: [],
-  };
+  });
 }
 
 export function serializeFarms(farms: FarmRecord[]): Farm[] {

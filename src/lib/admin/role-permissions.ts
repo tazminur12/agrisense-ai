@@ -11,6 +11,7 @@ export const PERMISSION_KEYS = [
   "marketplace.buy",
   "marketplace.sell",
   "officer.panel",
+  "org.panel",
   "admin.panel",
   "admin.users",
   "admin.roles",
@@ -27,6 +28,7 @@ export type PermissionGroupId =
   | "farming"
   | "marketplace"
   | "officer"
+  | "org"
   | "admin";
 
 export interface PermissionMeta {
@@ -92,6 +94,12 @@ export const PERMISSION_META: PermissionMeta[] = [
     descriptionKey: "admin.permOfficerDesc",
   },
   {
+    key: "org.panel",
+    group: "org",
+    labelKey: "admin.permOrg",
+    descriptionKey: "admin.permOrgDesc",
+  },
+  {
     key: "admin.panel",
     group: "admin",
     labelKey: "admin.permAdminPanel",
@@ -131,6 +139,7 @@ export const PERMISSION_GROUPS: {
   { id: "farming", labelKey: "admin.permGroupFarming" },
   { id: "marketplace", labelKey: "admin.permGroupMarketplace" },
   { id: "officer", labelKey: "admin.permGroupOfficer" },
+  { id: "org", labelKey: "admin.permGroupOrg" },
   { id: "admin", labelKey: "admin.permGroupAdmin" },
 ];
 
@@ -222,8 +231,8 @@ export const ROLE_SEEDS: RoleSeed[] = [
     role: "company",
     labelBn: "কোম্পানি",
     labelEn: "Company",
-    descriptionBn: "কৃষি ব্যবসা ও বাল্ক বাজার কার্যক্রম পরিচালনা করে।",
-    descriptionEn: "Runs agribusiness and bulk marketplace operations.",
+    descriptionBn: "কৃষি ব্যবসা ও মাল্টি-ফার্ম পোর্টফোলিও পরিচালনা করে।",
+    descriptionEn: "Runs agribusiness and multi-farm portfolio operations.",
     sortOrder: 5,
     permissions: perms([
       "dashboard.access",
@@ -231,6 +240,36 @@ export const ROLE_SEEDS: RoleSeed[] = [
       "marketplace.buy",
       "marketplace.sell",
       "weather.view",
+      "org.panel",
+    ]),
+  },
+  {
+    role: "ngo",
+    labelBn: "এনজিও",
+    labelEn: "NGO",
+    descriptionBn: "একাধিক খামারের মনিটরিং ও রিপোর্ট এক্সপোর্ট করে।",
+    descriptionEn: "Monitors multiple farms and exports portfolio reports.",
+    sortOrder: 6,
+    permissions: perms([
+      "dashboard.access",
+      "weather.view",
+      "assistant.use",
+      "org.panel",
+    ]),
+  },
+  {
+    role: "cooperative",
+    labelBn: "সমবায় / কো-অপ",
+    labelEn: "Cooperative",
+    descriptionBn: "সদস্য খামার পোর্টফোলিও ও মাল্টি-ফার্ম রিপোর্ট পরিচালনা করে।",
+    descriptionEn: "Manages member-farm portfolios and multi-farm reporting.",
+    sortOrder: 7,
+    permissions: perms([
+      "dashboard.access",
+      "weather.view",
+      "assistant.use",
+      "marketplace.sell",
+      "org.panel",
     ]),
   },
   {
@@ -239,7 +278,7 @@ export const ROLE_SEEDS: RoleSeed[] = [
     labelEn: "Agriculture Officer",
     descriptionBn: "অঞ্চলভিত্তিক কৃষক সহায়তা, ঘোষণা ও প্রশিক্ষণ পরিচালনা করেন।",
     descriptionEn: "Manages regional farmer support, announcements, and training.",
-    sortOrder: 6,
+    sortOrder: 8,
     permissions: perms([
       "dashboard.access",
       "officer.panel",
@@ -254,7 +293,7 @@ export const ROLE_SEEDS: RoleSeed[] = [
     labelEn: "Super Admin",
     descriptionBn: "সম্পূর্ণ প্ল্যাটফর্ম অ্যাডমিন নিয়ন্ত্রণ ও রোল ব্যবস্থাপনা।",
     descriptionEn: "Full platform admin control and role management.",
-    sortOrder: 7,
+    sortOrder: 9,
     permissions: perms([...PERMISSION_KEYS]),
   },
 ];

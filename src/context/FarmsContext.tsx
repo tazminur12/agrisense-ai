@@ -15,6 +15,7 @@ import {
   type CropStage,
   type Farm,
 } from "@/components/farms/farms-data";
+import { enrichFarmWithGeo } from "@/lib/geo/farm-geo";
 import type {
   ExpenseFormValues,
   FarmFormValues,
@@ -125,7 +126,7 @@ export function FarmsProvider({ children }: { children: ReactNode }) {
         return null;
       }
 
-      const farm = createEmptyFarm(data);
+      const farm = enrichFarmWithGeo(createEmptyFarm(data));
       setFarms((prev) => [...prev, farm]);
       return farm;
     },
@@ -139,7 +140,11 @@ export function FarmsProvider({ children }: { children: ReactNode }) {
       }
 
       setFarms((prev) =>
-        prev.map((farm) => (farm.id === id ? { ...farm, ...data } : farm))
+        prev.map((farm) =>
+          farm.id === id
+            ? enrichFarmWithGeo({ ...farm, ...data, lat: undefined, lng: undefined, districtCode: undefined })
+            : farm
+        )
       );
       return true;
     },

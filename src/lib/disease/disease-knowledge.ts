@@ -486,6 +486,336 @@ export const DISEASE_KNOWLEDGE: Record<string, DiseaseKnowledgeEntry> = {
       en: "Not required",
     },
   },
+  rice_sheath_blight: {
+    cause: {
+      bn: "Rhizoctonia solani ছত্রাক। ঘন চাষ ও উচ্চ আর্দ্রতায় পাতার খোলে ছড়ায়।",
+      en: "Rhizoctonia solani fungus. Spreads on sheaths in dense, humid stands.",
+    },
+    treatment: {
+      bn: [
+        "সারি ও গাছের ঘনত্ব কমান",
+        "অতিরিক্ত নাইট্রোজেন সার এড়িয়ে চলুন",
+        "আক্রান্ত খোল/পাতা সরিয়ে ফেলুন",
+      ],
+      en: [
+        "Reduce plant density / overcrowding",
+        "Avoid excess nitrogen fertilizer",
+        "Remove infected sheaths and leaves",
+      ],
+    },
+    pesticide: {
+      bn: "হেক্সাকোনাজল বা ভ্যালিডামাইসিন — লেবেল অনুযায়ী",
+      en: "Hexaconazole or validamycin — follow label rates",
+    },
+  },
+  rice_false_smut: {
+    cause: {
+      bn: "Ustilaginoidea virens ছত্রাক। ফুল আসার সময় আর্দ্র আবহাওয়ায় বেশি হয়।",
+      en: "Ustilaginoidea virens fungus. Common when flowering coincides with humid weather.",
+    },
+    treatment: {
+      bn: [
+        "পরিষ্কার বীজ ব্যবহার করুন",
+        "ফুল আসার আগে প্রতিরোধমূলক স্প্রে বিবেচনা করুন",
+        "আক্রান্ত শীষ সংগ্রহ করে ধ্বংস করুন",
+      ],
+      en: [
+        "Use clean certified seed",
+        "Consider preventive spray before flowering",
+        "Remove and destroy infected panicles",
+      ],
+    },
+    pesticide: {
+      bn: "প্রোপিকোনাজল — ফুল আসার আগে লেবেল অনুযায়ী",
+      en: "Propiconazole — before flowering per label",
+    },
+  },
+
+  // —— Onion (পেঁয়াজ) ——
+  onion_purple_blotch: {
+    cause: {
+      bn: "Alternaria porri ছত্রাক। পাতায় বেগুনি-বাদামি ডিম্বাকার দাগ; আর্দ্র আবহাওয়ায় ছড়ায়।",
+      en: "Alternaria porri fungus. Purple-brown oval lesions on leaves; spreads in humid weather.",
+    },
+    treatment: {
+      bn: [
+        "আক্রান্ত পাতা কেটে সরিয়ে ফেলুন",
+        "সকালে সেচ দিন যাতে পাতা দ্রুত শুকায়",
+        "ফসল পরবর্তী অবশিষ্টাংশ পরিষ্কার করুন",
+      ],
+      en: [
+        "Cut and remove infected leaves",
+        "Irrigate in the morning so foliage dries quickly",
+        "Clear crop debris after harvest",
+      ],
+    },
+    pesticide: {
+      bn: "ম্যানকোজেব ৭৫% WP — ২ গ্রাম/লিটার, ৭–১০ দিন পর পর",
+      en: "Mancozeb 75% WP — 2 g/L every 7–10 days",
+    },
+  },
+  onion_downy_mildew: {
+    cause: {
+      bn: "Peronospora destructor ছত্রাক-সদৃশ রোগজীবাণু। ঠান্ডা-আর্দ্র রাতে পাতায় সাদা পাউডার দেখা যায়।",
+      en: "Peronospora destructor. Pale leaves with downy growth in cool, wet nights.",
+    },
+    treatment: {
+      bn: [
+        "ঘন চাষ এড়িয়ে বায়ুচলাচল বাড়ান",
+        "রাতের ভেজা পাতা কমাতে সেচ সময় ঠিক করুন",
+        "আক্রান্ত গাছ আলাদা করুন",
+      ],
+      en: [
+        "Avoid overcrowding; improve airflow",
+        "Time irrigation to reduce overnight wet leaves",
+        "Rogue heavily infected plants",
+      ],
+    },
+    pesticide: {
+      bn: "মেটালাক্সিল + ম্যানকোজেব — লেবেল অনুযায়ী",
+      en: "Metalaxyl + mancozeb mix — follow label",
+    },
+  },
+  onion_basal_rot: {
+    cause: {
+      bn: "Fusarium ছত্রাক। গোড়া পচে গাছ হলুদ হয়ে মরে; ভেজা মাটিতে বেশি।",
+      en: "Fusarium basal/neck rot. Soft rotting base, yellowing; worse in wet soils.",
+    },
+    treatment: {
+      bn: [
+        "ভালো নিষ্কাশন নিশ্চিত করুন",
+        "আক্রান্ত গাছ তুলে ধ্বংস করুন",
+        "একই জমিতে পরপর পেঁয়াজ চাষ এড়িয়ে চলুন",
+      ],
+      en: [
+        "Improve drainage",
+        "Uproot and destroy infected plants",
+        "Rotate away from alliums on the same plot",
+      ],
+    },
+    pesticide: {
+      bn: "বীজ/সেট ট্রিটমেন্ট (কার্বেন্ডাজিম) — স্থানীয় পরামর্শ অনুযায়ী",
+      en: "Seed/set treatment (carbendazim) per local extension advice",
+    },
+  },
+  onion_stemphylium_blight: {
+    cause: {
+      bn: "Stemphylium vesicarium ছত্রাক। পাতায় বাদামি tip burn ও elongated দাগ।",
+      en: "Stemphylium vesicarium. Brown tip burn and elongated leaf lesions.",
+    },
+    treatment: {
+      bn: [
+        "আক্রান্ত পাতা ছাঁটাই করুন",
+        "পটাশ সার ভারসাম্য রাখুন",
+        "পাতায় পানি জমতে দেবেন না",
+      ],
+      en: [
+        "Prune infected leaf tips",
+        "Keep potassium nutrition balanced",
+        "Avoid prolonged leaf wetness",
+      ],
+    },
+    pesticide: {
+      bn: "অ্যাজোক্সিস্ট্রোবিন বা ডিফেনোকোনাজল — লেবেল অনুযায়ী ঘুরিয়ে ব্যবহার",
+      en: "Azoxystrobin or difenoconazole — rotate per label",
+    },
+  },
+  onion_thrips: {
+    cause: {
+      bn: "Thrips tabaci পোকা। পাতায় রুপালি দাগ/র্যাশ; শুষ্ক গরম আবহাওয়ায় বেশি।",
+      en: "Thrips tabaci. Silvery stippling on leaves; worse in hot, dry weather.",
+    },
+    treatment: {
+      bn: [
+        "নীল স্টিকি ট্র্যাপ ব্যবহার করুন",
+        "আগাছা পরিষ্কার রাখুন",
+        "প্রয়োজনে নিম তেল/সাবান স্প্রে দিয়ে শুরু করুন",
+      ],
+      en: [
+        "Use blue sticky traps",
+        "Keep weeds down around the bed",
+        "Start with neem oil or insecticidal soap when possible",
+      ],
+    },
+    pesticide: {
+      bn: "স্পিনোসাড বা ইমামেকটিন — থ্রিপসের জন্য লেবেল অনুযায়ী",
+      en: "Spinosad or emamectin — for thrips per label",
+    },
+  },
+  onion_healthy: {
+    cause: {
+      bn: "পেঁয়াজ পাতায় রোগ বা পোকার স্পষ্ট লক্ষণ পাওয়া যায়নি।",
+      en: "No clear disease or pest symptoms detected on the onion.",
+    },
+    treatment: {
+      bn: [
+        "নিয়মিত সেচ ও সার ব্যবস্থাপনা চালিয়ে যান",
+        "সপ্তাহে একবার মাঠ পরিদর্শন করুন",
+      ],
+      en: [
+        "Continue regular irrigation and nutrition",
+        "Scout the field weekly",
+      ],
+    },
+    pesticide: {
+      bn: "প্রয়োজন নেই",
+      en: "Not required",
+    },
+  },
+
+  // —— Chili / মরিচ ——
+  chili_anthracnose: {
+    cause: {
+      bn: "Colletotrichum ছত্রাক। ফলে গোলাকার কালো/বাদামি পচা দাগ; ভেজা আবহাওয়ায় ছড়ায়।",
+      en: "Colletotrichum fungus. Circular sunken fruit spots; spreads in wet weather.",
+    },
+    treatment: {
+      bn: [
+        "আক্রান্ত ফল তুলে ধ্বংস করুন",
+        "মাটিতে পড়ে থাকা ফল পরিষ্কার করুন",
+        "ফল ছাঁটার সময় ক্ষত এড়িয়ে চলুন",
+      ],
+      en: [
+        "Pick and destroy infected fruit",
+        "Clear fallen fruit from the soil",
+        "Avoid wounding fruit during harvest",
+      ],
+    },
+    pesticide: {
+      bn: "অ্যাজোক্সিস্ট্রোবিন বা কপার অক্সিক্লোরাইড — লেবেল অনুযায়ী",
+      en: "Azoxystrobin or copper oxychloride — follow label",
+    },
+  },
+  chili_bacterial_leaf_spot: {
+    cause: {
+      bn: "Xanthomonas ব্যাকটেরিয়া। পাতায় পানি-ভেজা দাগ যা পরে বাদামি হয়ে যায়।",
+      en: "Xanthomonas bacteria. Water-soaked leaf spots that turn brown.",
+    },
+    treatment: {
+      bn: [
+        "আক্রান্ত পাতা সরিয়ে ফেলুন",
+        "পাতায় সেচের পানি পড়া এড়িয়ে চলুন",
+        "রোগমুক্ত চারা ব্যবহার করুন",
+      ],
+      en: [
+        "Remove infected leaves",
+        "Avoid overhead irrigation on foliage",
+        "Use clean disease-free seedlings",
+      ],
+    },
+    pesticide: {
+      bn: "কপার হাইড্রোক্সাইড — ২–২.৫ গ্রাম/লিটার",
+      en: "Copper hydroxide — 2–2.5 g/L",
+    },
+  },
+  chili_leaf_curl: {
+    cause: {
+      bn: "Begomovirus (সাদা মাছি বাহিত)। পাতা কুঁকড়ে যায়, গাছ বামন হয়।",
+      en: "Begomovirus (whitefly-vectored). Curled leaves and stunted plants.",
+    },
+    treatment: {
+      bn: [
+        "সাদা মাছি নিয়ন্ত্রণ করুন (হলুদ স্টিকি ট্র্যাপ)",
+        "আক্রান্ত গাছ তুলে ফেলুন",
+        "প্রতিরোধী জাত ও নেট হাউস চারা বিবেচনা করুন",
+      ],
+      en: [
+        "Manage whiteflies (yellow sticky traps)",
+        "Rogue infected plants early",
+        "Prefer resistant varieties / net-house seedlings",
+      ],
+    },
+    pesticide: {
+      bn: "ইমিডাক্লোপ্রিড বা থায়ামেথক্সাম — বাহক নিয়ন্ত্রণে লেবেল অনুযায়ী",
+      en: "Imidacloprid or thiamethoxam — for vector control per label",
+    },
+  },
+  chili_mosaic: {
+    cause: {
+      bn: "মোজাইক ভাইরাস (প্রায়ই এফিড বাহিত)। পাতায় হলুদ-সবুজ মোজাইক দাগ।",
+      en: "Mosaic viruses (often aphid-vectored). Mottled yellow-green leaf pattern.",
+    },
+    treatment: {
+      bn: [
+        "এফিড নিয়ন্ত্রণ করুন",
+        "আক্রান্ত গাছ সরিয়ে ফেলুন",
+        "হাত দিয়ে কাজের আগে সরঞ্জাম পরিষ্কার করুন",
+      ],
+      en: [
+        "Control aphids",
+        "Remove infected plants",
+        "Sanitize tools between plants",
+      ],
+    },
+    pesticide: {
+      bn: "সাবান/নিম স্প্রে দিয়ে এফিড কমান — ভাইরাসের ওষুধ নেই",
+      en: "Reduce aphids with soap/neem sprays — no cure for the virus itself",
+    },
+  },
+  chili_powdery_mildew: {
+    cause: {
+      bn: "Leveillula / Oidiopsis ছত্রাক। পাতার নিচে সাদা পাউডারি আবরণ।",
+      en: "Leveillula/Oidiopsis fungus. White powdery growth, often under leaves.",
+    },
+    treatment: {
+      bn: [
+        "ঘন চাষ কমিয়ে বায়ুচলাচল বাড়ান",
+        "আক্রান্ত পাতা ছাঁটাই করুন",
+        "অতিরিক্ত নাইট্রোজেন এড়িয়ে চলুন",
+      ],
+      en: [
+        "Improve airflow; reduce overcrowding",
+        "Prune heavily infected leaves",
+        "Avoid excess nitrogen",
+      ],
+    },
+    pesticide: {
+      bn: "সালফার বা ক্রেসোক্সিম-মিথিল — লেবেল অনুযায়ী",
+      en: "Sulfur or kresoxim-methyl — follow label",
+    },
+  },
+  chili_thrips_mites: {
+    cause: {
+      bn: "থ্রিপস ও মাইট। পাতা কুঁচকে যায়, রুপালি/ব্রোঞ্জ দাগ; ফুল ঝরে যেতে পারে।",
+      en: "Thrips and mites. Curling, silvering/bronze stippling; flower drop possible.",
+    },
+    treatment: {
+      bn: [
+        "নীল/হলুদ স্টিকি ট্র্যাপ লাগান",
+        "গাছের নিচের পাতা পরিষ্কার রাখুন",
+        "প্রথমে নিম তেল বা সাবান স্প্রে ব্যবহার করুন",
+      ],
+      en: [
+        "Install blue/yellow sticky traps",
+        "Keep lower canopy clean",
+        "Start with neem oil or insecticidal soap",
+      ],
+    },
+    pesticide: {
+      bn: "স্পিরোমেসিফেন (মাইট) / স্পিনোসাড (থ্রিপস) — ঘুরিয়ে ব্যবহার",
+      en: "Spiromesifen (mites) / spinosad (thrips) — rotate modes of action",
+    },
+  },
+  chili_healthy: {
+    cause: {
+      bn: "মরিচ পাতা/ফলে রোগের স্পষ্ট লক্ষণ পাওয়া যায়নি।",
+      en: "No clear disease symptoms detected on the chili plant.",
+    },
+    treatment: {
+      bn: [
+        "নিয়মিত সেচ ও সার বজায় রাখুন",
+        "সাদা মাছি ও থ্রিপসের জন্য ফাঁদ পর্যবেক্ষণ করুন",
+      ],
+      en: [
+        "Keep irrigation and nutrition steady",
+        "Monitor traps for whitefly and thrips",
+      ],
+    },
+    pesticide: {
+      bn: "প্রয়োজন নেই",
+      en: "Not required",
+    },
+  },
 };
 
 export const LOW_CONFIDENCE_THRESHOLD = 60;

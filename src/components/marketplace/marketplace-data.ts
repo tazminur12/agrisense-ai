@@ -9,6 +9,8 @@ export interface Seller {
   id: string;
   name: string;
   rating: number;
+  reviewCount: number;
+  verified: boolean;
   phone: string;
   locationBn: string;
   locationEn: string;
@@ -68,6 +70,8 @@ export const currentSeller: Seller = {
   id: CURRENT_SELLER_ID,
   name: "রহিম উদ্দিন",
   rating: 4.7,
+  reviewCount: 12,
+  verified: true,
   phone: "01712345678",
   locationBn: "টাঙ্গাইল, ঢাকা",
   locationEn: "Tangail, Dhaka",
@@ -142,6 +146,8 @@ const otherSellers: Seller[] = [
     id: "seller-2",
     name: "ফাতেমা বেগম",
     rating: 4.9,
+    reviewCount: 47,
+    verified: true,
     phone: "01823456789",
     locationBn: "রাজশাহী",
     locationEn: "Rajshahi",
@@ -150,6 +156,8 @@ const otherSellers: Seller[] = [
     id: "seller-3",
     name: "আব্দুল করিম",
     rating: 4.5,
+    reviewCount: 23,
+    verified: true,
     phone: "01934567890",
     locationBn: "খুলনা",
     locationEn: "Khulna",

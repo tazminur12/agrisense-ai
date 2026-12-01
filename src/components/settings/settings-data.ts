@@ -15,6 +15,7 @@ export interface NotificationPreferences {
   irrigation: boolean;
   harvest: boolean;
   weather: boolean;
+  marketPrices: boolean;
   delivery: NotificationDelivery;
 }
 
@@ -30,6 +31,7 @@ export const defaultNotificationPrefs: NotificationPreferences = {
   irrigation: true,
   harvest: true,
   weather: true,
+  marketPrices: true,
   delivery: "both",
 };
 

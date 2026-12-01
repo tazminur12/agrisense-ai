@@ -9,6 +9,7 @@ export const listingWithSeller = {
       phone: true,
       location: true,
       avatarUrl: true,
+      verificationStatus: true,
     },
   },
 } satisfies Prisma.MarketplaceListingInclude;

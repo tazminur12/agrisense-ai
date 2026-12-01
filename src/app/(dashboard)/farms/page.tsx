@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { FarmCard } from "@/components/farms/FarmCard";
 import { FarmFormDialog } from "@/components/farms/FarmFormDialog";
+import { FarmMapBoard } from "@/components/farms/FarmMapBoard";
 import { EmptyTabState } from "@/components/farms/EmptyTabState";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useFarms } from "@/context/FarmsContext";
@@ -17,6 +18,7 @@ export default function FarmsPage() {
   const { farms, loading, addFarm } = useFarms();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [selectedMapFarmId, setSelectedMapFarmId] = useState<string | null>(null);
 
   const handleAdd = async (values: FarmFormValues) => {
     setSaving(true);
@@ -67,11 +69,18 @@ export default function FarmsPage() {
           description={t("farms.noFarmsDesc")}
         />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {farms.map((farm) => (
-            <FarmCard key={farm.id} farm={farm} />
-          ))}
-        </div>
+        <>
+          <FarmMapBoard
+            farms={farms}
+            selectedId={selectedMapFarmId ?? farms[0]?.id}
+            onSelect={setSelectedMapFarmId}
+          />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {farms.map((farm) => (
+              <FarmCard key={farm.id} farm={farm} />
+            ))}
+          </div>
+        </>
       )}
 
       <FarmFormDialog

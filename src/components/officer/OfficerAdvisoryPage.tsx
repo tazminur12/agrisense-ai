@@ -1,89 +1,111 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { MessageSquare, Search } from "lucide-react";
 import { toast } from "sonner";
-import { advisoryThreads, type AdvisoryThread } from "@/components/officer/officer-data";
-import { AdvisoryConversationPanel } from "@/components/officer/AdvisoryConversationPanel";
-import { AdvisoryThreadCard } from "@/components/officer/AdvisoryThreadCard";
+import { isAdvisoryActive } from "@/components/officer/officer-data";
+import { AdvisoryConversationPanel } from "@/components/advisory/AdvisoryConversationPanel";
+import { AdvisoryThreadCard } from "@/components/advisory/AdvisoryThreadCard";
 import { OfficerPageHeader, OfficerStatCard } from "@/components/officer/OfficerShared";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useAdvisory } from "@/context/AdvisoryContext";
 import { formatNumber } from "@/lib/format-date";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/hooks/useLanguage";
 
-type AdvisoryFilter = "all" | "open" | "resolved" | "urgent";
+type AdvisoryFilter =
+  | "all"
+  | "awaiting_officer"
+  | "awaiting_farmer"
+  | "resolved"
+  | "urgent";
 
 export function OfficerAdvisoryPage() {
   const { t, lang } = useLanguage();
-  const [threads, setThreads] = useState(advisoryThreads);
-  const [selectedId, setSelectedId] = useState<string | null>(advisoryThreads[0]?.id ?? null);
+  const {
+    threads,
+    sendMessage,
+    setStatus,
+    reopenThread,
+    requestFollowUp,
+    markRead,
+    officerUnreadCount,
+  } = useAdvisory();
+  const [selectedId, setSelectedId] = useState<string | null>(threads[0]?.id ?? null);
   const [filter, setFilter] = useState<AdvisoryFilter>("all");
   const [search, setSearch] = useState("");
   const [reply, setReply] = useState("");
   const [mobileChatOpen, setMobileChatOpen] = useState(false);
 
   const stats = useMemo(() => {
-    const open = threads.filter((th) => th.status === "open").length;
-    const urgent = threads.filter((th) => th.status === "open" && th.priority === "urgent").length;
+    const awaitingOfficer = threads.filter((th) => th.status === "awaiting_officer").length;
+    const urgent = threads.filter(
+      (th) => isAdvisoryActive(th.status) && th.priority === "urgent"
+    ).length;
     const resolved = threads.filter((th) => th.status === "resolved").length;
     const messages = threads.reduce((sum, th) => sum + th.messages.length, 0);
-    return { open, urgent, resolved, messages };
-  }, [threads]);
+    return { awaitingOfficer, urgent, resolved, messages, unread: officerUnreadCount };
+  }, [threads, officerUnreadCount]);
 
   const filtered = useMemo(() => {
     const q = search.toLowerCase().trim();
     return [...threads]
       .filter((thread) => {
-        if (filter === "open" && thread.status !== "open") return false;
+        if (filter === "awaiting_officer" && thread.status !== "awaiting_officer") return false;
+        if (filter === "awaiting_farmer" && thread.status !== "awaiting_farmer") return false;
         if (filter === "resolved" && thread.status !== "resolved") return false;
-        if (filter === "urgent" && (thread.priority !== "urgent" || thread.status !== "open"))
+        if (
+          filter === "urgent" &&
+          (thread.priority !== "urgent" || !isAdvisoryActive(thread.status))
+        )
           return false;
         if (!q) return true;
         const name = lang === "bn" ? thread.farmerNameBn : thread.farmerNameEn;
         const subject = lang === "bn" ? thread.subjectBn : thread.subjectEn;
         return name.toLowerCase().includes(q) || subject.toLowerCase().includes(q);
       })
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
   }, [threads, filter, search, lang]);
 
   const selected = threads.find((th) => th.id === selectedId) ?? null;
 
+  useEffect(() => {
+    if (selectedId) markRead(selectedId, "officer");
+  }, [selectedId, markRead]);
+
   function selectThread(id: string) {
     setSelectedId(id);
     setMobileChatOpen(true);
-  }
-
-  function updateThread(id: string, patch: Partial<AdvisoryThread>) {
-    setThreads((prev) => prev.map((th) => (th.id === id ? { ...th, ...patch } : th)));
-    if (selectedId === id) {
-      setSelectedId(id);
-    }
+    markRead(id, "officer");
   }
 
   function sendReply() {
     if (!selectedId || !reply.trim()) return;
-    const current = threads.find((th) => th.id === selectedId);
-    if (!current) return;
-
-    const newMsg = {
-      id: `m-${Date.now()}`,
-      from: "officer" as const,
-      textBn: reply.trim(),
-      textEn: reply.trim(),
-      at: new Date().toISOString(),
-    };
-    updateThread(current.id, { messages: [...current.messages, newMsg] });
+    if (!sendMessage({ threadId: selectedId, from: "officer", text: reply, kind: "advice" })) {
+      return;
+    }
     setReply("");
-    toast.success(t("officer.replySent"));
+    toast.success(t("advice.replySent"));
   }
 
   function markResolved() {
     if (!selected) return;
-    updateThread(selected.id, { status: "resolved" });
-    toast.success(t("officer.markedResolved"));
+    setStatus(selected.id, "resolved");
+    toast.success(t("advice.markedResolved"));
+  }
+
+  function handleReopen() {
+    if (!selected) return;
+    reopenThread(selected.id);
+    toast.success(t("advice.reopened"));
+  }
+
+  function handleFollowUp() {
+    if (!selected) return;
+    requestFollowUp(selected.id, 2);
+    toast.success(t("advice.followUpSent"));
   }
 
   return (
@@ -93,16 +115,21 @@ export function OfficerAdvisoryPage() {
         description={t("officer.advisoryDescExtended")}
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <OfficerStatCard
-          label={t("officer.advisoryStatOpen")}
-          value={formatNumber(stats.open, lang)}
-          alert={stats.open > 0}
+          label={t("advice.statAwaitingYou")}
+          value={formatNumber(stats.awaitingOfficer, lang)}
+          alert={stats.awaitingOfficer > 0}
         />
         <OfficerStatCard
           label={t("officer.advisoryStatUrgent")}
           value={formatNumber(stats.urgent, lang)}
           alert={stats.urgent > 0}
+        />
+        <OfficerStatCard
+          label={t("advice.statUnread")}
+          value={formatNumber(stats.unread, lang)}
+          alert={stats.unread > 0}
         />
         <OfficerStatCard
           label={t("officer.advisoryStatResolved")}
@@ -130,18 +157,21 @@ export function OfficerAdvisoryPage() {
           </h2>
 
           <Tabs value={filter} onValueChange={(v) => setFilter(v as AdvisoryFilter)}>
-            <TabsList className="grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-4">
+            <TabsList className="grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-3 xl:grid-cols-5">
               <TabsTrigger value="all" className="min-h-10 text-xs sm:text-sm">
                 {t("officer.filterAll")}
               </TabsTrigger>
-              <TabsTrigger value="open" className="min-h-10 text-xs sm:text-sm">
-                {t("officer.advisoryStatusOpen")}
+              <TabsTrigger value="awaiting_officer" className="min-h-10 text-xs sm:text-sm">
+                {t("advice.filterNeedsReply")}
+              </TabsTrigger>
+              <TabsTrigger value="awaiting_farmer" className="min-h-10 text-xs sm:text-sm">
+                {t("advice.filterWaitingFarmer")}
               </TabsTrigger>
               <TabsTrigger value="urgent" className="min-h-10 text-xs sm:text-sm">
                 {t("officer.filterUrgent")}
               </TabsTrigger>
               <TabsTrigger value="resolved" className="min-h-10 text-xs sm:text-sm">
-                {t("officer.advisoryStatusResolved")}
+                {t("advice.statusResolved")}
               </TabsTrigger>
             </TabsList>
           </Tabs>
@@ -171,9 +201,10 @@ export function OfficerAdvisoryPage() {
               filtered.map((thread) => (
                 <AdvisoryThreadCard
                   key={thread.id}
-                  thread={threads.find((th) => th.id === thread.id) ?? thread}
+                  thread={thread}
                   selected={selectedId === thread.id}
                   onSelect={() => selectThread(thread.id)}
+                  viewer="officer"
                 />
               ))
             )}
@@ -183,11 +214,14 @@ export function OfficerAdvisoryPage() {
         <div className={cn(mobileChatOpen && selected ? "block" : "hidden lg:block")}>
           {selected ? (
             <AdvisoryConversationPanel
-              thread={threads.find((th) => th.id === selected.id) ?? selected}
+              thread={selected}
+              viewer="officer"
               reply={reply}
               onReplyChange={setReply}
               onSend={sendReply}
               onResolve={markResolved}
+              onReopen={handleReopen}
+              onRequestFollowUp={handleFollowUp}
               onBack={() => setMobileChatOpen(false)}
             />
           ) : (

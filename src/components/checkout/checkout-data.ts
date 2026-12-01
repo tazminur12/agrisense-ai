@@ -10,10 +10,16 @@ import {
   PRO_YEARLY_PRICE,
   type BillingPeriod,
 } from "@/components/pricing/pricing-data";
+import {
+  loadCampaigns,
+  runCampaignAutomation,
+  validateCampaignCode,
+} from "@/components/campaigns/campaign-data";
 
 export type CheckoutPlanId = "pro";
 export type PaymentMethodId = "bkash" | "nagad" | "card";
 
+/** @deprecated Prefer campaign engine — kept for docs/migration hints */
 export const CHECKOUT_PROMO_CODE = "AGRI10";
 export const CHECKOUT_PROMO_PERCENT = 10;
 
@@ -41,15 +47,22 @@ export function getPlanAmount(billing: BillingPeriod) {
 
 export function calcCheckoutTotals(
   billing: BillingPeriod,
-  promoApplied: boolean
+  promoApplied: boolean,
+  discountPercent = CHECKOUT_PROMO_PERCENT
 ) {
   const subtotal = getPlanAmount(billing);
   const discount = promoApplied
-    ? Math.round(subtotal * (CHECKOUT_PROMO_PERCENT / 100))
+    ? Math.round(subtotal * (discountPercent / 100))
     : 0;
   return {
     subtotal,
     discount,
     total: Math.max(subtotal - discount, 0),
   };
+}
+
+/** Resolve a checkout promo/referral code via the campaign automation engine. */
+export function resolveCheckoutPromo(rawCode: string) {
+  const { campaigns } = runCampaignAutomation(loadCampaigns());
+  return validateCampaignCode(rawCode, campaigns);
 }

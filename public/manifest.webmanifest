@@ -1,0 +1,33 @@
+{
+  "name": "AgriSense AI",
+  "short_name": "AgriSense",
+  "description": "AI for Farmers — From Soil to Market. Detect crop disease offline-ready, manage farms, and sell produce.",
+  "start_url": "/disease-detection",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF7F0",
+  "theme_color": "#1B4D3E",
+  "lang": "bn",
+  "categories": ["agriculture", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

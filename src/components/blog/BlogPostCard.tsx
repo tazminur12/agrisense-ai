@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowRight, Clock } from "lucide-react";
 import type { BlogPost } from "@/components/blog/blog-data";
 import { blogCategoryMeta } from "@/components/blog/blog-data";
+import { SmartImage } from "@/components/shared/SmartImage";
 import { cn } from "@/lib/utils";
 import { formatDisplayDate, formatNumber } from "@/lib/format-date";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -24,8 +24,10 @@ export function BlogPostCard({ post, featured = false }: BlogPostCardProps) {
         href={`/blog/${post.slug}`}
         className="relative block aspect-[16/10] overflow-hidden rounded-2xl"
       >
-        <Image
+        <SmartImage
           src={post.featuredImage}
+          kind="hero"
+          widthHint={900}
           alt=""
           fill
           className="object-cover transition-transform duration-700 group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"

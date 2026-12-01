@@ -20,6 +20,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { FarmDashboardStats } from "@/components/farms/FarmDashboardStats";
+import { FarmMapBoard } from "@/components/farms/FarmMapBoard";
 import { EmptyTabState } from "@/components/farms/EmptyTabState";
 import {
   getFarmDashboardStats,
@@ -218,6 +219,8 @@ export function FarmOverviewTab({ farm }: FarmOverviewTabProps) {
           </Card>
         </div>
       </div>
+
+      <FarmMapBoard farms={[farm]} selectedId={farm.id} compact />
 
       <Card>
         <CardHeader className="pb-3">

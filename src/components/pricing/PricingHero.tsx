@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { SmartImage } from "@/components/shared/SmartImage";
 import Link from "next/link";
 import { ArrowRight, Calculator } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,7 @@ export function PricingHero() {
 
   return (
     <section className="relative isolate min-h-[min(68svh,560px)] overflow-hidden">
-      <Image
+      <SmartImage kind="hero" widthHint={1920} qualityHint={85}
         src="https://images.unsplash.com/photo-1464226184884-fa280b87c399?w=1920&q=85"
         alt={t("pricingPage.title")}
         fill

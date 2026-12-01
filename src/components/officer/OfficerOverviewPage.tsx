@@ -8,8 +8,7 @@ import {
   buildUnionHealthSnapshot,
   buildUpcomingScheduleItems,
   diseaseAlertBanner,
-  getAdvisoryPreviewThreads,
-  getOpenAdvisoryCount,
+  isAdvisoryActive,
   loadRegionFarmers,
   mockOfficerProfile,
   officerOverviewStats,
@@ -33,11 +32,13 @@ import { OfficerWeatherInsight } from "@/components/officer/OfficerWeatherInsigh
 import { OfficerPageHeader, OfficerStatCard } from "@/components/officer/OfficerShared";
 import { RegionMiniMap } from "@/components/officer/RegionMiniMap";
 import { Button } from "@/components/ui/button";
+import { useAdvisory } from "@/context/AdvisoryContext";
 import { formatNumber } from "@/lib/format-date";
 import { useLanguage } from "@/hooks/useLanguage";
 
 export function OfficerOverviewPage() {
   const { t, lang } = useLanguage();
+  const { threads, activeCount } = useAdvisory();
   const [farmers, setFarmers] = useState<RegionFarmer[]>(regionFarmers);
 
   useEffect(() => {
@@ -53,8 +54,20 @@ export function OfficerOverviewPage() {
   const priorities = useMemo(() => buildDashboardPriorities(), []);
   const unionHealth = useMemo(() => buildUnionHealthSnapshot(farmers), [farmers]);
   const upcoming = useMemo(() => buildUpcomingScheduleItems(), []);
-  const advisoryPreview = useMemo(() => getAdvisoryPreviewThreads(3), []);
-  const openAdvisory = useMemo(() => getOpenAdvisoryCount(), []);
+  const advisoryPreview = useMemo(
+    () =>
+      [...threads]
+        .filter((thread) => isAdvisoryActive(thread.status))
+        .sort((a, b) => {
+          if (a.priority !== b.priority) {
+            return a.priority === "urgent" ? -1 : 1;
+          }
+          return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
+        })
+        .slice(0, 3),
+    [threads]
+  );
+  const openAdvisory = activeCount;
 
   const alertText = t("officer.alertBanner")
     .replace("{count}", formatNumber(diseaseAlertBanner.farmCount, lang))
@@ -113,10 +126,9 @@ export function OfficerOverviewPage() {
 
       <OfficerDailyBrief />
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        <OfficerSeasonCalendar />
-        <OfficerOutbreakHeatmap />
-      </div>
+      <OfficerOutbreakHeatmap />
+
+      <OfficerSeasonCalendar />
 
       <div className="grid gap-5 lg:grid-cols-5">
         <div className="space-y-5 lg:col-span-3">

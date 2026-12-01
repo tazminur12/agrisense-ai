@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { CloudSun } from "lucide-react";
 import { LocationSelector } from "@/components/weather/LocationSelector";
 import { CurrentWeatherHero } from "@/components/weather/CurrentWeatherHero";
@@ -8,34 +9,75 @@ import { ForecastStrip } from "@/components/weather/ForecastStrip";
 import { WeatherAlertCards } from "@/components/weather/WeatherAlertCards";
 import { IrrigationSuggestionCard } from "@/components/weather/IrrigationSuggestionCard";
 import { HourlyWeatherChart } from "@/components/weather/HourlyWeatherChart";
+import { FarmMapBoard } from "@/components/farms/FarmMapBoard";
 import {
   farmLocations,
   fetchWeatherData,
+  type FarmLocation,
   type WeatherResponse,
 } from "@/components/weather/weather-data";
+import { useFarms } from "@/context/FarmsContext";
+import { farmsToWeatherLocations } from "@/lib/geo/farm-geo";
 import { useLanguage } from "@/hooks/useLanguage";
+import { Skeleton } from "@/components/ui/skeleton";
 
-export default function WeatherPage() {
+function WeatherPageInner() {
   const { t } = useLanguage();
-  const [farmId, setFarmId] = useState(farmLocations[0]?.id ?? "");
+  const searchParams = useSearchParams();
+  const { farms } = useFarms();
+
+  const locations = useMemo<FarmLocation[]>(() => {
+    const fromFarms = farmsToWeatherLocations(farms);
+    return fromFarms.length > 0 ? fromFarms : farmLocations;
+  }, [farms]);
+
+  const queryFarmId = searchParams.get("farmId");
+  const [farmId, setFarmId] = useState(
+    () =>
+      (queryFarmId && locations.some((l) => l.id === queryFarmId)
+        ? queryFarmId
+        : locations[0]?.id) ?? ""
+  );
   const [weather, setWeather] = useState<WeatherResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  const loadWeather = useCallback(async (id: string) => {
-    setIsLoading(true);
-    try {
-      const data = await fetchWeatherData(id);
-      setWeather(data);
-    } catch {
-      setWeather(null);
-    } finally {
-      setIsLoading(false);
+  useEffect(() => {
+    if (!locations.length) return;
+    if (queryFarmId && locations.some((l) => l.id === queryFarmId)) {
+      setFarmId(queryFarmId);
+      return;
     }
-  }, []);
+    if (!locations.some((l) => l.id === farmId)) {
+      setFarmId(locations[0].id);
+    }
+  }, [locations, queryFarmId, farmId]);
+
+  const selectedLocation = locations.find((l) => l.id === farmId);
+
+  const loadWeather = useCallback(
+    async (id: string, lat?: number, lon?: number) => {
+      setIsLoading(true);
+      try {
+        const data = await fetchWeatherData(
+          id,
+          typeof lat === "number" && typeof lon === "number"
+            ? { lat, lon }
+            : undefined
+        );
+        setWeather(data);
+      } catch {
+        setWeather(null);
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    []
+  );
 
   useEffect(() => {
-    if (farmId) loadWeather(farmId);
-  }, [farmId, loadWeather]);
+    if (!farmId) return;
+    void loadWeather(farmId, selectedLocation?.lat, selectedLocation?.lon);
+  }, [farmId, selectedLocation?.lat, selectedLocation?.lon, loadWeather]);
 
   return (
     <div className="space-y-8">
@@ -55,12 +97,21 @@ export default function WeatherPage() {
         </div>
 
         <LocationSelector
-          locations={farmLocations}
+          locations={locations}
           value={farmId}
           onChange={setFarmId}
           disabled={isLoading}
         />
       </header>
+
+      {farms.length > 0 && (
+        <FarmMapBoard
+          farms={farms}
+          selectedId={farmId}
+          onSelect={setFarmId}
+          compact
+        />
+      )}
 
       <CurrentWeatherHero current={weather?.current ?? null} isLoading={isLoading} />
 
@@ -76,5 +127,21 @@ export default function WeatherPage() {
         <HourlyWeatherChart hourly={weather?.hourly ?? []} isLoading={isLoading} />
       </div>
     </div>
+  );
+}
+
+export default function WeatherPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="space-y-6">
+          <Skeleton className="h-16 w-full max-w-md rounded-xl" />
+          <Skeleton className="h-48 w-full rounded-xl" />
+          <Skeleton className="h-32 w-full rounded-xl" />
+        </div>
+      }
+    >
+      <WeatherPageInner />
+    </Suspense>
   );
 }

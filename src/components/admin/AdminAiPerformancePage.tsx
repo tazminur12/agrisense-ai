@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Area,
@@ -32,21 +32,12 @@ import {
 } from "lucide-react";
 import { AdminAiChartCard } from "@/components/admin/AdminAiChartCard";
 import { AdminPageHeader } from "@/components/admin/AdminShared";
-import {
-  AI_CHART_COLORS,
-  aiDailyApiUsage,
-  aiEndpointBreakdown,
-  aiFeedbackTrend,
-  aiModelMetrics,
-  apiUsage,
-  chatCategories,
-  lowConfidenceQueue,
-  topDiseases,
-} from "@/components/admin/admin-data";
+import { AI_CHART_COLORS } from "@/components/admin/admin-data";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Table,
@@ -56,6 +47,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { fetchAdminAiAnalytics } from "@/lib/admin/analytics-api";
+import type { AdminAiAnalytics } from "@/lib/db/admin-analytics";
 import { formatNumber } from "@/lib/format-date";
 import { formatRelativeTime } from "@/lib/format-relative-time";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -71,55 +64,101 @@ type DateRange = "7" | "14" | "30";
 export function AdminAiPerformancePage() {
   const { lang, t } = useLanguage();
   const [dateRange, setDateRange] = useState<DateRange>("14");
+  const [data, setData] = useState<AdminAiAnalytics | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   const days = Number(dateRange);
 
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      setLoading(true);
+      setError(false);
+      try {
+        const next = await fetchAdminAiAnalytics(days);
+        if (!cancelled) setData(next);
+      } catch {
+        if (!cancelled) {
+          setError(true);
+          setData(null);
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [days]);
+
+  const apiUsage = data?.apiUsage ?? {
+    callsToday: 0,
+    callsMonth: 0,
+    estimatedCostMonth: 0,
+    currency: "BDT" as const,
+  };
+  const aiModelMetrics = data?.modelMetrics ?? {
+    avgConfidence: 0,
+    avgResponseMs: null,
+    satisfactionRate: 0,
+    detectionsToday: 0,
+    lowConfidenceCount: 0,
+  };
+  const chatCategories = data?.chatCategories ?? [];
+  const lowConfidenceQueue = data?.lowConfidenceQueue ?? [];
+
   const feedbackData = useMemo(
     () =>
-      aiFeedbackTrend.slice(-days).map((d) => ({
-        label: d.date.slice(5),
-        ratio: Math.round((d.thumbsUp / (d.thumbsUp + d.thumbsDown)) * 100),
-        thumbsUp: d.thumbsUp,
-        thumbsDown: d.thumbsDown,
-      })),
-    [days]
+      (data?.feedbackTrend ?? []).map((d) => {
+        const total = d.thumbsUp + d.thumbsDown;
+        return {
+          label: d.date.slice(5),
+          ratio: total > 0 ? Math.round((d.thumbsUp / total) * 100) : 0,
+          thumbsUp: d.thumbsUp,
+          thumbsDown: d.thumbsDown,
+        };
+      }),
+    [data]
   );
 
   const apiTrendData = useMemo(
     () =>
-      aiDailyApiUsage.slice(-days).map((d) => ({
+      (data?.dailyUsage ?? []).map((d) => ({
         label: d.date.slice(5),
         calls: d.calls,
         cost: d.cost,
       })),
-    [days]
+    [data]
   );
 
   const diseaseData = useMemo(
     () =>
-      topDiseases.map((d) => ({
+      (data?.topDiseases ?? []).map((d) => ({
         name: lang === "bn" ? d.nameBn : d.nameEn,
         count: d.count,
       })),
-    [lang]
+    [data, lang]
   );
 
   const endpointData = useMemo(
     () =>
-      aiEndpointBreakdown.map((e) => ({
+      (data?.endpointBreakdown ?? []).map((e) => ({
         name: lang === "bn" ? e.labelBn : e.labelEn,
         value: e.pct,
         calls: e.calls,
       })),
-    [lang]
+    [data, lang]
   );
 
   const avgFeedback = useMemo(() => {
-    if (feedbackData.length === 0) return 0;
+    const scored = feedbackData.filter((d) => d.thumbsUp + d.thumbsDown > 0);
+    if (scored.length === 0) return aiModelMetrics.satisfactionRate;
     return Math.round(
-      feedbackData.reduce((s, d) => s + d.ratio, 0) / feedbackData.length
+      scored.reduce((s, d) => s + d.ratio, 0) / scored.length
     );
-  }, [feedbackData]);
+  }, [feedbackData, aiModelMetrics.satisfactionRate]);
 
   const apiTrendUp = useMemo(() => {
     if (apiTrendData.length < 2) return true;
@@ -128,14 +167,27 @@ export function AdminAiPerformancePage() {
     return recent >= prior;
   }, [apiTrendData]);
 
-  const maxCategoryCount = Math.max(...chatCategories.map((c) => c.count));
+  const maxCategoryCount = Math.max(1, ...chatCategories.map((c) => c.count));
 
   return (
     <div className="space-y-6">
       <AdminPageHeader
         title={t("admin.navAi")}
         description={t("admin.aiDescExtended")}
+        action={
+          data ? (
+            <span className="rounded-full border border-krishi-sprout/40 bg-krishi-sprout/10 px-2.5 py-1 text-[11px] font-medium text-krishi-leaf">
+              {t("admin.analyticsLiveBadge")}
+            </span>
+          ) : null
+        }
       />
+
+      {error ? (
+        <div className="rounded-xl border border-[#C44536]/30 bg-[#C44536]/5 px-4 py-3 text-sm">
+          {t("admin.analyticsLoadError")}
+        </div>
+      ) : null}
 
       <section className="relative overflow-hidden rounded-2xl border border-krishi-mist/80 bg-white shadow-sm dark:border-krishi-dark-border dark:bg-krishi-dark-surface">
         <div
@@ -153,37 +205,45 @@ export function AdminAiPerformancePage() {
           </div>
         </div>
         <div className="relative grid gap-3 p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-5">
-          <StatMini
-            icon={Zap}
-            label={t("admin.apiCallsToday")}
-            value={formatNumber(apiUsage.callsToday, lang)}
-            accent="bg-krishi-canopy/10 text-krishi-canopy dark:bg-krishi-leaf/15 dark:text-krishi-sprout"
-          />
-          <StatMini
-            icon={Activity}
-            label={t("admin.apiCallsMonth")}
-            value={formatNumber(apiUsage.callsMonth, lang)}
-            sub={apiTrendUp ? t("admin.aiTrendUp") : t("admin.aiTrendDown")}
-            accent="bg-krishi-leaf/15 text-krishi-leaf"
-          />
-          <StatMini
-            icon={TrendingUp}
-            label={t("admin.estimatedCost")}
-            value={`৳${formatNumber(apiUsage.estimatedCostMonth, lang)}`}
-            accent="bg-krishi-sun/20 text-krishi-soil dark:text-krishi-sun"
-          />
-          <StatMini
-            icon={ThumbsUp}
-            label={t("admin.aiSatisfactionRate")}
-            value={`${formatNumber(aiModelMetrics.satisfactionRate, lang)}%`}
-            accent="bg-krishi-sprout/25 text-krishi-canopy dark:text-krishi-sprout"
-          />
-          <StatMini
-            icon={Scan}
-            label={t("admin.aiDetectionsToday")}
-            value={formatNumber(aiModelMetrics.detectionsToday, lang)}
-            accent="bg-krishi-canopy/10 text-krishi-canopy dark:text-krishi-sprout"
-          />
+          {loading && !data ? (
+            Array.from({ length: 5 }).map((_, i) => (
+              <Skeleton key={i} className="h-[72px] rounded-xl" />
+            ))
+          ) : (
+            <>
+              <StatMini
+                icon={Zap}
+                label={t("admin.apiCallsToday")}
+                value={formatNumber(apiUsage.callsToday, lang)}
+                accent="bg-krishi-canopy/10 text-krishi-canopy dark:bg-krishi-leaf/15 dark:text-krishi-sprout"
+              />
+              <StatMini
+                icon={Activity}
+                label={t("admin.apiCallsMonth")}
+                value={formatNumber(apiUsage.callsMonth, lang)}
+                sub={apiTrendUp ? t("admin.aiTrendUp") : t("admin.aiTrendDown")}
+                accent="bg-krishi-leaf/15 text-krishi-leaf"
+              />
+              <StatMini
+                icon={TrendingUp}
+                label={t("admin.estimatedCost")}
+                value={`৳${formatNumber(apiUsage.estimatedCostMonth, lang)}`}
+                accent="bg-krishi-sun/20 text-krishi-soil dark:text-krishi-sun"
+              />
+              <StatMini
+                icon={ThumbsUp}
+                label={t("admin.aiSatisfactionRate")}
+                value={`${formatNumber(aiModelMetrics.satisfactionRate, lang)}%`}
+                accent="bg-krishi-sprout/25 text-krishi-canopy dark:text-krishi-sprout"
+              />
+              <StatMini
+                icon={Scan}
+                label={t("admin.aiDetectionsToday")}
+                value={formatNumber(aiModelMetrics.detectionsToday, lang)}
+                accent="bg-krishi-canopy/10 text-krishi-canopy dark:text-krishi-sprout"
+              />
+            </>
+          )}
         </div>
       </section>
 
@@ -196,12 +256,19 @@ export function AdminAiPerformancePage() {
         <MetricPill
           icon={Clock}
           label={t("admin.aiAvgResponse")}
-          value={`${formatNumber(aiModelMetrics.avgResponseMs, lang)} ms`}
+          value={
+            aiModelMetrics.avgResponseMs == null
+              ? t("admin.analyticsConfigured")
+              : `${formatNumber(aiModelMetrics.avgResponseMs, lang)} ms`
+          }
         />
         <MetricPill
           icon={AlertTriangle}
           label={t("admin.aiLowConfidenceCount")}
-          value={formatNumber(lowConfidenceQueue.length, lang)}
+          value={formatNumber(
+            aiModelMetrics.lowConfidenceCount || lowConfidenceQueue.length,
+            lang
+          )}
           alert
         />
       </div>
@@ -310,9 +377,11 @@ export function AdminAiPerformancePage() {
               <InsightRow
                 label={t("admin.aiInsightChatLeader")}
                 value={
-                  lang === "bn"
-                    ? chatCategories[0].categoryBn
-                    : chatCategories[0].categoryEn
+                  chatCategories[0]
+                    ? lang === "bn"
+                      ? chatCategories[0].categoryBn
+                      : chatCategories[0].categoryEn
+                    : "—"
                 }
               />
             </ul>
@@ -337,7 +406,7 @@ export function AdminAiPerformancePage() {
                   <CartesianGrid stroke={CHART_GRID} strokeDasharray="3 3" vertical={false} />
                   <XAxis dataKey="label" tick={{ fontSize: 10, fill: CHART_AXIS }} />
                   <YAxis
-                    domain={[60, 100]}
+                    domain={[0, 100]}
                     tick={{ fontSize: 10, fill: CHART_AXIS }}
                     tickFormatter={(v) => `${v}%`}
                   />
@@ -421,44 +490,50 @@ export function AdminAiPerformancePage() {
         title={t("admin.chatCategories")}
         subtitle={t("admin.aiChatSub")}
       >
-        <div className="grid gap-4 sm:grid-cols-2">
-          {chatCategories.map((cat) => {
-            const name = lang === "bn" ? cat.categoryBn : cat.categoryEn;
-            const volumePct = Math.round((cat.count / maxCategoryCount) * 100);
-            return (
-              <div
-                key={cat.categoryEn}
-                className="rounded-xl border border-krishi-mist/80 bg-krishi-rice/30 p-4 dark:border-krishi-dark-border dark:bg-krishi-dark-bg/30"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-krishi-canopy/10 text-krishi-canopy dark:bg-krishi-leaf/15 dark:text-krishi-sprout">
-                      <MessageSquare className="h-4 w-4" />
+        {chatCategories.length === 0 ? (
+          <p className="py-8 text-center text-sm text-krishi-ink/50 dark:text-krishi-dark-text/50">
+            {t("admin.analyticsEmpty")}
+          </p>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2">
+            {chatCategories.map((cat) => {
+              const name = lang === "bn" ? cat.categoryBn : cat.categoryEn;
+              const volumePct = Math.round((cat.count / maxCategoryCount) * 100);
+              return (
+                <div
+                  key={cat.categoryEn}
+                  className="rounded-xl border border-krishi-mist/80 bg-krishi-rice/30 p-4 dark:border-krishi-dark-border dark:bg-krishi-dark-bg/30"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-krishi-canopy/10 text-krishi-canopy dark:bg-krishi-leaf/15 dark:text-krishi-sprout">
+                        <MessageSquare className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <p className="font-semibold text-krishi-ink dark:text-krishi-dark-text">
+                          {name}
+                        </p>
+                        <p className="font-mono text-lg font-semibold text-krishi-canopy dark:text-krishi-sprout">
+                          {formatNumber(cat.count, lang)}
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="font-semibold text-krishi-ink dark:text-krishi-dark-text">
-                        {name}
-                      </p>
-                      <p className="font-mono text-lg font-semibold text-krishi-canopy dark:text-krishi-sprout">
-                        {formatNumber(cat.count, lang)}
-                      </p>
+                    <Badge variant={cat.satisfaction >= 90 ? "success" : "secondary"}>
+                      {formatNumber(cat.satisfaction, lang)}% {t("admin.satisfaction")}
+                    </Badge>
+                  </div>
+                  <div className="mt-3">
+                    <div className="mb-1 flex justify-between text-[10px] text-krishi-ink/50 dark:text-krishi-dark-text/50">
+                      <span>{t("admin.aiVolumeShare")}</span>
+                      <span>{formatNumber(volumePct, lang)}%</span>
                     </div>
+                    <Progress value={volumePct} className="h-2 bg-krishi-mist dark:bg-krishi-dark-border" />
                   </div>
-                  <Badge variant={cat.satisfaction >= 90 ? "success" : "secondary"}>
-                    {formatNumber(cat.satisfaction, lang)}% {t("admin.satisfaction")}
-                  </Badge>
                 </div>
-                <div className="mt-3">
-                  <div className="mb-1 flex justify-between text-[10px] text-krishi-ink/50 dark:text-krishi-dark-text/50">
-                    <span>{t("admin.aiVolumeShare")}</span>
-                    <span>{formatNumber(volumePct, lang)}%</span>
-                  </div>
-                  <Progress value={volumePct} className="h-2 bg-krishi-mist dark:bg-krishi-dark-border" />
-                </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        )}
       </AdminAiChartCard>
 
       <AdminAiChartCard
@@ -466,61 +541,69 @@ export function AdminAiPerformancePage() {
         subtitle={t("admin.aiQueueSub")}
         badge={formatNumber(lowConfidenceQueue.length, lang)}
       >
-        <div className="space-y-3 md:hidden">
-          {lowConfidenceQueue.map((item) => (
-            <LowConfidenceCard key={item.id} item={item} lang={lang} t={t} />
-          ))}
-        </div>
-        <div className="hidden md:block">
-          <Table>
-            <TableHeader>
-              <TableRow className="border-krishi-mist bg-krishi-mist/20 hover:bg-krishi-mist/20 dark:border-krishi-dark-border dark:bg-krishi-dark-border/20">
-                <TableHead>{t("admin.colDisease")}</TableHead>
-                <TableHead>{t("admin.colCrop")}</TableHead>
-                <TableHead>{t("admin.colOwner")}</TableHead>
-                <TableHead>{t("admin.colConfidence")}</TableHead>
-                <TableHead>{t("admin.filterStatus")}</TableHead>
-                <TableHead className="text-right">{t("admin.colTimestamp")}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
+        {lowConfidenceQueue.length === 0 ? (
+          <p className="py-8 text-center text-sm text-krishi-ink/50 dark:text-krishi-dark-text/50">
+            {t("admin.analyticsEmpty")}
+          </p>
+        ) : (
+          <>
+            <div className="space-y-3 md:hidden">
               {lowConfidenceQueue.map((item) => (
-                <TableRow
-                  key={item.id}
-                  className="border-krishi-mist dark:border-krishi-dark-border"
-                >
-                  <TableCell className="font-medium">
-                    {lang === "bn" ? item.diseaseBn : item.diseaseEn}
-                  </TableCell>
-                  <TableCell>{lang === "bn" ? item.cropBn : item.cropEn}</TableCell>
-                  <TableCell>
-                    <Link
-                      href={`/admin/users/${item.userId}`}
-                      className="text-krishi-canopy hover:underline dark:text-krishi-sprout"
-                    >
-                      {item.userName}
-                    </Link>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="danger">{formatNumber(item.confidence, lang)}%</Badge>
-                  </TableCell>
-                  <TableCell>
-                    <Badge
-                      variant={item.status === "escalated" ? "warning" : "secondary"}
-                    >
-                      {item.status === "escalated"
-                        ? t("admin.aiStatusEscalated")
-                        : t("admin.aiStatusPending")}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right text-sm text-krishi-ink/60 dark:text-krishi-dark-text/60">
-                    {formatRelativeTime(item.date, lang)}
-                  </TableCell>
-                </TableRow>
+                <LowConfidenceCard key={item.id} item={item} lang={lang} t={t} />
               ))}
-            </TableBody>
-          </Table>
-        </div>
+            </div>
+            <div className="hidden md:block">
+              <Table>
+                <TableHeader>
+                  <TableRow className="border-krishi-mist bg-krishi-mist/20 hover:bg-krishi-mist/20 dark:border-krishi-dark-border dark:bg-krishi-dark-border/20">
+                    <TableHead>{t("admin.colDisease")}</TableHead>
+                    <TableHead>{t("admin.colCrop")}</TableHead>
+                    <TableHead>{t("admin.colOwner")}</TableHead>
+                    <TableHead>{t("admin.colConfidence")}</TableHead>
+                    <TableHead>{t("admin.filterStatus")}</TableHead>
+                    <TableHead className="text-right">{t("admin.colTimestamp")}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {lowConfidenceQueue.map((item) => (
+                    <TableRow
+                      key={item.id}
+                      className="border-krishi-mist dark:border-krishi-dark-border"
+                    >
+                      <TableCell className="font-medium">
+                        {lang === "bn" ? item.diseaseBn : item.diseaseEn}
+                      </TableCell>
+                      <TableCell>{lang === "bn" ? item.cropBn : item.cropEn}</TableCell>
+                      <TableCell>
+                        <Link
+                          href={`/admin/users/${item.userId}`}
+                          className="text-krishi-canopy hover:underline dark:text-krishi-sprout"
+                        >
+                          {item.userName}
+                        </Link>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="danger">{formatNumber(item.confidence, lang)}%</Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          variant={item.status === "escalated" ? "warning" : "secondary"}
+                        >
+                          {item.status === "escalated"
+                            ? t("admin.aiStatusEscalated")
+                            : t("admin.aiStatusPending")}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right text-sm text-krishi-ink/60 dark:text-krishi-dark-text/60">
+                        {formatRelativeTime(item.date, lang)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </>
+        )}
       </AdminAiChartCard>
     </div>
   );
@@ -636,7 +719,7 @@ function LowConfidenceCard({
   lang,
   t,
 }: {
-  item: (typeof lowConfidenceQueue)[number];
+  item: AdminAiAnalytics["lowConfidenceQueue"][number];
   lang: Language;
   t: (key: TranslationKey) => string;
 }) {

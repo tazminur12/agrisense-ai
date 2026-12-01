@@ -6,6 +6,11 @@ import {
   buildAnalysisResult,
   LOW_CONFIDENCE_THRESHOLD,
 } from "@/lib/disease/disease-knowledge";
+import {
+  formatDiseaseHintsForPrompt,
+  getPreferredDiseasesForCrop,
+  normalizeVisionCropKey,
+} from "@/lib/disease/crop-disease-catalog";
 import type { DiseaseAnalysisResult } from "@/components/disease-detection/disease-detection-data";
 import type { DiseaseAnalysisMeta } from "@/lib/disease/analyze";
 
@@ -41,6 +46,36 @@ function slugify(input: string): string {
     .replace(/[^a-z0-9]+/g, "_")
     .replace(/^_|_$/g, "")
     .slice(0, 80);
+}
+
+function resolvePreferredSlug(
+  rawSlug: string,
+  cropKey: string,
+  preferred: ReturnType<typeof getPreferredDiseasesForCrop>
+): string {
+  const normalized = slugify(rawSlug);
+  if (!preferred || preferred.length === 0) return normalized;
+
+  const exact = preferred.find((h) => h.slug === normalized);
+  if (exact) return exact.slug;
+
+  const withoutPrefix = normalized.replace(new RegExp(`^${cropKey}_`), "");
+  const bySuffix = preferred.find(
+    (h) =>
+      h.slug === `${cropKey}_${withoutPrefix}` ||
+      h.slug.endsWith(`_${withoutPrefix}`) ||
+      withoutPrefix && h.slug.includes(withoutPrefix)
+  );
+  if (bySuffix) return bySuffix.slug;
+
+  if (normalized.includes("healthy")) {
+    const healthy = preferred.find((h) => h.slug.endsWith("_healthy"));
+    if (healthy) return healthy.slug;
+  }
+
+  return normalized.startsWith(`${cropKey}_`)
+    ? normalized
+    : `${cropKey}_${normalized}`;
 }
 
 async function fileToDataUrl(file: File): Promise<string> {
@@ -79,6 +114,11 @@ export async function analyzeCropDiseaseWithVision(input: {
 
   const dataUrl = await fileToDataUrl(input.image);
   const client = getOpenAIClient();
+  const cropKey = normalizeVisionCropKey(input.cropNameEn);
+  const preferred = getPreferredDiseasesForCrop(cropKey);
+  const preferredBlock = preferred
+    ? `\nPreferred disease catalog for this crop (use these slugs when they fit):\n${formatDiseaseHintsForPrompt(preferred)}\nIf none fit, invent a clear snake_case slug prefixed with "${cropKey}_".`
+    : `\nUse a snake_case slug prefixed with "${cropKey}_" when possible.`;
 
   const completion = await client.chat.completions.create({
     model: OPENAI_VISION_MODEL,
@@ -107,11 +147,11 @@ Analyze the leaf/plant photo for the given crop and return ONLY valid JSON with 
   ]
 }
 Rules:
-- Prefer Bangladesh-relevant diseases/pests.
+- Prefer Bangladesh-relevant diseases/pests for rice (ধান), onion (পেঁয়াজ), chili (মরিচ), and other local crops.
 - If healthy, set is_healthy true and disease names to Healthy / সুস্থ.
 - confidence is integer-like number 0-100.
 - Keep treatments practical for smallholder farmers (IPM first).
-- Never invent banned chemicals.`,
+- Never invent banned chemicals.${preferredBlock}`,
       },
       {
         role: "user",
@@ -135,7 +175,11 @@ Rules:
   }
 
   const parsed = visionResultSchema.parse(extractJsonObject(raw));
-  const slug = parsed.slug || slugify(parsed.disease_en);
+  const slug = resolvePreferredSlug(
+    parsed.slug || slugify(parsed.disease_en),
+    cropKey,
+    preferred
+  );
   const confidence = Math.round(parsed.confidence);
 
   // Prefer curated knowledge base when slug matches; otherwise use vision text.
@@ -194,7 +238,7 @@ Rules:
     result,
     meta: {
       slug,
-      crop: input.cropNameEn.toLowerCase(),
+      crop: cropKey,
       isHealthy: parsed.is_healthy,
       isLowConfidence,
       topPredictions,

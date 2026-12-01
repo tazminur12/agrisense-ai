@@ -1,6 +1,10 @@
+import { getAppEnv, isDemoEnv } from "@/lib/app-env";
+
 /**
  * Demo / preview bypass for admin & officer panels when Supabase auth
  * is not wired up yet (common on Netlify previews).
+ *
+ * Staging and production must use real role-based accounts — never bypass.
  */
 export function isSupabaseConfigured(): boolean {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
@@ -17,9 +21,16 @@ export function isSupabaseMissingAnonKey(): boolean {
   return Boolean(url && !key);
 }
 
-/** Enables both /admin and /officer without real Supabase roles. */
+/**
+ * Enables /admin, /officer, and /org without real roles.
+ * Only when APP_ENV=demo or NEXT_PUBLIC_DEMO_MODE=true.
+ * Staging/production always return false.
+ */
 export function isPlatformDemoMode(): boolean {
-  return process.env.NEXT_PUBLIC_DEMO_MODE === "true";
+  const env = getAppEnv();
+  if (env === "staging" || env === "production") return false;
+  if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") return true;
+  return isDemoEnv();
 }
 
 function hasDatabaseUrl(): boolean {

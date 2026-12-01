@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { SmartImage } from "@/components/shared/SmartImage";
 import Link from "next/link";
 import { ArrowRight, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,7 @@ export function FeaturesHero() {
 
   return (
     <section className="relative isolate min-h-[min(72svh,640px)] overflow-hidden">
-      <Image
+      <SmartImage kind="hero" widthHint={1920} qualityHint={85}
         src="https://images.unsplash.com/photo-1574943320219-553eb213f72d?w=1920&q=85"
         alt={t("featuresPage.heroTitle")}
         fill

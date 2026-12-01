@@ -32,6 +32,7 @@ import {
   updateListingStatusOnApi,
 } from "@/lib/marketplace/client";
 import { fetchCurrentProfile } from "@/lib/auth/profile";
+import { MEDIA } from "@/lib/images/cdn";
 import { isBackendConfigured } from "@/lib/platform-demo";
 
 interface MarketplaceContextValue {
@@ -156,7 +157,7 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
           previewUrls.length > 0
             ? previewUrls
             : [
-                "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=600&h=400&fit=crop",
+                MEDIA.farmThumb(600),
               ],
         sellerId: CURRENT_SELLER_ID,
         seller: currentSeller,

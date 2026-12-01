@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -14,13 +14,17 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import {
-  CHECKOUT_PROMO_CODE,
   calcCheckoutTotals,
   getCheckoutHref,
   parseBillingPeriod,
   paymentMethodOptions,
+  resolveCheckoutPromo,
   type PaymentMethodId,
 } from "@/components/checkout/checkout-data";
+import {
+  loadPendingReferral,
+  saveAppliedCampaign,
+} from "@/components/campaigns/campaign-data";
 import {
   PRO_MONTHLY_PRICE,
   PRO_YEARLY_PRICE,
@@ -54,16 +58,34 @@ function CheckoutInner() {
   const [method, setMethod] = useState<PaymentMethodId>("bkash");
   const [promoInput, setPromoInput] = useState("");
   const [promoApplied, setPromoApplied] = useState(false);
+  const [promoPercent, setPromoPercent] = useState(0);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
 
   const proPlan = pricingCardPlans.find((p) => p.id === "pro")!;
   const totals = useMemo(
-    () => calcCheckoutTotals(billing, promoApplied),
-    [billing, promoApplied]
+    () => calcCheckoutTotals(billing, promoApplied, promoPercent),
+    [billing, promoApplied, promoPercent]
   );
 
   const isValidPlan = planParam === "pro" || planParam === null;
+
+  useEffect(() => {
+    const fromQuery = searchParams.get("promo")?.trim();
+    const pending = loadPendingReferral();
+    const seed = fromQuery || pending;
+    if (!seed) return;
+    setPromoInput(seed.toUpperCase());
+    const result = resolveCheckoutPromo(seed);
+    if (!result.ok) return;
+    setPromoApplied(true);
+    setPromoPercent(result.discountPercent);
+    saveAppliedCampaign({
+      campaignId: result.campaign.id,
+      code: result.campaign.code,
+      discountPercent: result.discountPercent,
+    });
+  }, [searchParams]);
 
   function syncBilling(next: BillingPeriod) {
     setBilling(next);
@@ -71,12 +93,31 @@ function CheckoutInner() {
   }
 
   function applyPromo() {
-    if (promoInput.trim().toUpperCase() === CHECKOUT_PROMO_CODE) {
-      setPromoApplied(true);
-      toast.success(t("checkoutPage.toastPromo"));
-    } else {
-      toast.error(t("checkoutPage.toastPromoInvalid"));
+    const result = resolveCheckoutPromo(promoInput);
+    if (!result.ok) {
+      const reasonKey =
+        result.reason === "expired"
+          ? "checkoutPage.toastPromoExpired"
+          : result.reason === "exhausted"
+            ? "checkoutPage.toastPromoExhausted"
+            : result.reason === "not_started"
+              ? "checkoutPage.toastPromoNotStarted"
+              : result.reason === "inactive"
+                ? "checkoutPage.toastPromoInactive"
+                : "checkoutPage.toastPromoInvalid";
+      toast.error(t(reasonKey));
+      return;
     }
+    setPromoApplied(true);
+    setPromoPercent(result.discountPercent);
+    saveAppliedCampaign({
+      campaignId: result.campaign.id,
+      code: result.campaign.code,
+      discountPercent: result.discountPercent,
+    });
+    toast.success(
+      `${t("checkoutPage.toastPromo")} (${result.campaign.code} · ${result.discountPercent}%)`
+    );
   }
 
   async function handlePay() {

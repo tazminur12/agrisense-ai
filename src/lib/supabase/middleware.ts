@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-/** Keep literal here so Edge middleware never imports Node session helpers. */
+/** Keep literal here so the Next.js proxy never imports Node-only session helpers. */
 const SESSION_COOKIE = "agrisense_session";
 
 function hasDatabaseUrl() {
@@ -16,6 +16,7 @@ const PROTECTED_PREFIXES = [
   "/disease-detection",
   "/weather",
   "/crop-planning",
+  "/crop-calendar",
   "/marketplace/manage",
   "/delivery-payment",
   "/ai-assistant",
@@ -25,6 +26,7 @@ const PROTECTED_PREFIXES = [
   "/onboarding",
   "/admin",
   "/officer",
+  "/org",
 ];
 
 function isAuthRoute(pathname: string) {

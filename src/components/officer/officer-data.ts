@@ -17,7 +17,36 @@ export type VerificationStatus = "pending" | "verified" | "corrected" | "more_in
 export type DiseaseSeverity = "low" | "medium" | "high";
 export type FarmHealthStatus = "healthy" | "at_risk" | "critical";
 export type AdvisoryPriority = "urgent" | "normal";
-export type AdvisoryStatus = "open" | "resolved";
+/** Active threads wait on a side; resolved closes the loop (reopen → awaiting_officer). */
+export type AdvisoryStatus = "awaiting_officer" | "awaiting_farmer" | "resolved";
+export type AdvisoryCategory =
+  | "disease"
+  | "fertilizer"
+  | "weather"
+  | "pest"
+  | "storage"
+  | "general";
+export type AdvisorySource =
+  | "farmer"
+  | "ai_escalation"
+  | "verification"
+  | "officer_outreach";
+export type AdvisoryMessageKind =
+  | "text"
+  | "advice"
+  | "follow_up"
+  | "outcome";
+
+export interface AdvisoryMessage {
+  id: string;
+  from: "farmer" | "officer";
+  kind: AdvisoryMessageKind;
+  textBn: string;
+  textEn: string;
+  at: string;
+  /** Optional field photo (disease / crop evidence). */
+  imageUrl?: string;
+}
 
 export interface VerificationCase {
   id: string;
@@ -62,22 +91,40 @@ export interface RegionFarmer {
 
 export interface AdvisoryThread {
   id: string;
+  farmerId: string;
+  farmId: string;
+  officerId: string;
+  officerNameBn: string;
+  officerNameEn: string;
   farmerNameBn: string;
   farmerNameEn: string;
   farmNameBn: string;
   farmNameEn: string;
   subjectBn: string;
   subjectEn: string;
+  category: AdvisoryCategory;
+  source: AdvisorySource;
   priority: AdvisoryPriority;
   status: AdvisoryStatus;
   createdAt: string;
-  messages: {
-    id: string;
-    from: "farmer" | "officer";
-    textBn: string;
-    textEn: string;
-    at: string;
-  }[];
+  updatedAt: string;
+  followUpAt?: string | null;
+  linkedDiseaseReportId?: string | null;
+  unreadByOfficer: boolean;
+  unreadByFarmer: boolean;
+  /** Farmer rated whether advice helped (1–5) after resolve. */
+  outcomeRating?: number | null;
+  messages: AdvisoryMessage[];
+}
+
+export function isAdvisoryActive(status: AdvisoryStatus): boolean {
+  return status !== "resolved";
+}
+
+export function hoursAgo(hours: number): string {
+  const date = new Date();
+  date.setHours(date.getHours() - hours);
+  return date.toISOString();
 }
 
 export type AnnouncementAudienceType = "all" | "union" | "crop";
@@ -457,73 +504,242 @@ export const regionFarmers: RegionFarmer[] = [
 export const advisoryThreads: AdvisoryThread[] = [
   {
     id: "adv-1",
+    farmerId: "farmer-fatema",
+    farmId: "farm-east-garden",
+    officerId: "officer-demo",
+    officerNameBn: "কৃষি অফিসার করিম",
+    officerNameEn: "Officer Karim",
     farmerNameBn: "ফাতেমা বেগম",
     farmerNameEn: "Fatema Begum",
     farmNameBn: "পূর্ব বাগান",
     farmNameEn: "East Garden",
     subjectBn: "টমেটোতে হলুদ পাতা — সার কম নাকি রোগ?",
     subjectEn: "Yellow tomato leaves — low fertilizer or disease?",
+    category: "fertilizer",
+    source: "ai_escalation",
     priority: "urgent",
-    status: "open",
-    createdAt: daysAgo(0),
+    status: "awaiting_officer",
+    createdAt: hoursAgo(14),
+    updatedAt: hoursAgo(2),
+    followUpAt: daysFromNow(2),
+    linkedDiseaseReportId: "dr-ai-12",
+    unreadByOfficer: true,
+    unreadByFarmer: false,
     messages: [
       {
-        id: "m1",
+        id: "m1a",
         from: "farmer",
-        textBn: "আমার টমেটো গাছের নিচের পাতা হলুদ হয়ে যাচ্ছে। এআই বলেছে পুষ্টি ঘাটতি কিন্তু আমি নিশ্চিত নই।",
-        textEn: "Lower tomato leaves are turning yellow. AI said nutrient deficiency but I'm not sure.",
-        at: daysAgo(0),
+        kind: "text",
+        textBn:
+          "আমার টমেটো গাছের নিচের পাতা হলুদ হয়ে যাচ্ছে। এআই বলেছে পুষ্টি ঘাটতি কিন্তু আমি নিশ্চিত নই।",
+        textEn:
+          "Lower tomato leaves are turning yellow. AI said nutrient deficiency but I'm not sure.",
+        at: hoursAgo(14),
+        imageUrl:
+          "https://images.unsplash.com/photo-1592841200221-a6898f307baa?w=600&h=400&fit=crop",
+      },
+      {
+        id: "m1b",
+        from: "officer",
+        kind: "advice",
+        textBn:
+          "ছবি দেখে নাইট্রোজেন ঘাটতির মতোই লাগছে। আগামী ২ দিন ইউরিয়া হালকা ডোজ দিন, পাতায় পানি জমতে দেবেন না।",
+        textEn:
+          "Looks like nitrogen deficiency from the photo. Apply a light urea dose over 2 days and avoid waterlogging on leaves.",
+        at: hoursAgo(10),
+      },
+      {
+        id: "m1c",
+        from: "farmer",
+        kind: "text",
+        textBn: "ইউরিয়া দিয়েছি। নতুন পাতা এখনো হালকা হলুদ — আর কী করব?",
+        textEn: "Applied urea. New leaves still pale yellow — what else should I do?",
+        at: hoursAgo(2),
       },
     ],
   },
   {
     id: "adv-2",
+    farmerId: "farmer-rahim",
+    farmId: "farm-north-rice",
+    officerId: "officer-demo",
+    officerNameBn: "কৃষি অফিসার করিম",
+    officerNameEn: "Officer Karim",
     farmerNameBn: "রহিম মিয়া",
     farmerNameEn: "Rahim Mia",
     farmNameBn: "উত্তর ধান ক্ষেত",
     farmNameEn: "North Rice Field",
     subjectBn: "ব্লাস্ট রোগে কোন ওষুধ প্রথমে?",
     subjectEn: "Which medicine first for blast disease?",
+    category: "disease",
+    source: "verification",
     priority: "urgent",
-    status: "open",
+    status: "awaiting_farmer",
     createdAt: daysAgo(1),
+    updatedAt: hoursAgo(6),
+    followUpAt: daysFromNow(1),
+    linkedDiseaseReportId: "dr-blast-62",
+    unreadByOfficer: false,
+    unreadByFarmer: true,
     messages: [
       {
-        id: "m2",
+        id: "m2a",
         from: "farmer",
+        kind: "text",
         textBn: "ব্লাস্ট শনাক্ত হয়েছে ৬২% নিশ্চয়তায়। কী ওষুধ দেব এবং কখন?",
         textEn: "Blast detected at 62% confidence. What medicine and when?",
         at: daysAgo(1),
+        imageUrl:
+          "https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=600&h=400&fit=crop",
+      },
+      {
+        id: "m2b",
+        from: "officer",
+        kind: "advice",
+        textBn:
+          "ট্রাইসাইক্লাজল ৭৫ WP — প্রতি লিটার পানিতে ০.৬ গ্রাম। সকালে স্প্রে করুন, বৃষ্টির আগে নয়। আক্রান্ত পাতা কেটে ফেলুন।",
+        textEn:
+          "Tricyclazole 75 WP — 0.6 g per litre. Spray in the morning, not before rain. Remove infected leaves.",
+        at: hoursAgo(18),
+      },
+      {
+        id: "m2c",
+        from: "officer",
+        kind: "follow_up",
+        textBn:
+          "৪৮ ঘণ্টা পর ছবি পাঠাবেন? নতুন দাগ বেড়েছে কি না দেখে পরবর্তী ডোজ ঠিক করব।",
+        textEn:
+          "Can you send a photo in 48 hours? I'll decide the next dose based on whether spots spread.",
+        at: hoursAgo(6),
       },
     ],
   },
   {
     id: "adv-3",
+    farmerId: "farmer-salma",
+    farmId: "farm-south-field",
+    officerId: "officer-demo",
+    officerNameBn: "কৃষি অফিসার করিম",
+    officerNameEn: "Officer Karim",
     farmerNameBn: "সালমা খাতুন",
     farmerNameEn: "Salma Khatun",
     farmNameBn: "দক্ষিণ মাঠ",
     farmNameEn: "South Field",
     subjectBn: "আলু সংরক্ষণের উপায়",
     subjectEn: "Potato storage methods",
+    category: "storage",
+    source: "farmer",
     priority: "normal",
     status: "resolved",
     createdAt: daysAgo(5),
+    updatedAt: daysAgo(3),
+    followUpAt: null,
+    unreadByOfficer: false,
+    unreadByFarmer: false,
+    outcomeRating: 5,
     messages: [
       {
-        id: "m3",
+        id: "m3a",
         from: "farmer",
+        kind: "text",
         textBn: "আলু তুলেছি, কীভাবে ভালো রাখব?",
         textEn: "Harvested potatoes, how to store well?",
         at: daysAgo(5),
       },
       {
-        id: "m4",
+        id: "m3b",
         from: "officer",
-        textBn: "ঠান্ডা, শুষ্ক ও অন্ধকার স্থানে রাখুন। বায়ু চলাচল রাখুন।",
-        textEn: "Store in cool, dry, dark place with air circulation.",
+        kind: "advice",
+        textBn:
+          "ঠান্ডা, শুষ্ক ও অন্ধকার স্থানে রাখুন। বায়ু চলাচল রাখুন। ক্ষতযুক্ত আলু আলাদা করুন।",
+        textEn:
+          "Store in a cool, dry, dark place with airflow. Separate any damaged tubers.",
         at: daysAgo(4),
       },
+      {
+        id: "m3c",
+        from: "farmer",
+        kind: "outcome",
+        textBn: "ধন্যবাদ — ছায়াযুক্ত ঘরে সাজিয়ে রেখেছি, ভালো আছে।",
+        textEn: "Thanks — stacked them in a shaded shed, looking good.",
+        at: daysAgo(3),
+      },
     ],
+  },
+  {
+    id: "adv-4",
+    farmerId: "farmer-karim-mia",
+    farmId: "farm-1",
+    officerId: "officer-demo",
+    officerNameBn: "কৃষি অফিসার করিম",
+    officerNameEn: "Officer Karim",
+    farmerNameBn: "করিম মিয়া",
+    farmerNameEn: "Karim Mia",
+    farmNameBn: "উত্তর মাঠ",
+    farmNameEn: "North Field",
+    subjectBn: "সেচ কমাবো নাকি বাড়াবো — আগামী বৃষ্টি?",
+    subjectEn: "Reduce or increase irrigation — rain ahead?",
+    category: "weather",
+    source: "officer_outreach",
+    priority: "normal",
+    status: "awaiting_farmer",
+    createdAt: hoursAgo(20),
+    updatedAt: hoursAgo(8),
+    followUpAt: daysFromNow(1),
+    unreadByOfficer: false,
+    unreadByFarmer: true,
+    messages: [
+      {
+        id: "m4a",
+        from: "officer",
+        kind: "text",
+        textBn:
+          "আপনার এলাকায় আগামী ২৪ ঘণ্টায় বৃষ্টির সম্ভাবনা বেশি। আজ সেচ না দিয়ে জল নিষ্কাশন খোলা রাখুন।",
+        textEn:
+          "Heavy rain likely in your area within 24h. Skip irrigation today and keep drainage open.",
+        at: hoursAgo(20),
+      },
+      {
+        id: "m4b",
+        from: "officer",
+        kind: "follow_up",
+        textBn: "মাঠে পানি জমলে ছবি পাঠাবেন — প্রয়োজনে স্থানীয় দল পাঠাব।",
+        textEn: "Send a photo if water stagnates — I can dispatch a local team if needed.",
+        at: hoursAgo(8),
+      },
+    ],
+  },
+];
+
+export const ADVISORY_QUICK_REPLIES: {
+  id: string;
+  category: AdvisoryCategory;
+  textBn: string;
+  textEn: string;
+}[] = [
+  {
+    id: "qr-spray",
+    category: "disease",
+    textBn: "সকালে স্প্রে করুন, বৃষ্টির আগে নয়। ৭ দিন পর পুনরায় মূল্যায়ন করব।",
+    textEn: "Spray in the morning, not before rain. We'll reassess in 7 days.",
+  },
+  {
+    id: "qr-urea",
+    category: "fertilizer",
+    textBn: "হালকা ইউরিয়া ডোজ দিন এবং ৪৮ ঘণ্টা পর ছবি পাঠান।",
+    textEn: "Apply a light urea dose and send a photo after 48 hours.",
+  },
+  {
+    id: "qr-drain",
+    category: "weather",
+    textBn: "সেচ বন্ধ রাখুন, নালা খোলা রাখুন। পানি জমলে জানান।",
+    textEn: "Hold irrigation, keep drains open. Tell me if water stagnates.",
+  },
+  {
+    id: "qr-follow",
+    category: "general",
+    textBn: "এই পরামর্শ অনুসরণ করে ২ দিন পর ফলাফল জানাবেন?",
+    textEn: "Please follow this advice and share results in 2 days?",
   },
 ];
 
@@ -1049,7 +1265,7 @@ export function buildDashboardPriorities(): DashboardPriorityItem[] {
     });
 
   advisoryThreads
-    .filter((thread) => thread.status === "open" && thread.priority === "urgent")
+    .filter((thread) => isAdvisoryActive(thread.status) && thread.priority === "urgent")
     .slice(0, 2)
     .forEach((thread) => {
       items.push({
@@ -1061,7 +1277,7 @@ export function buildDashboardPriorities(): DashboardPriorityItem[] {
         metaEn: `${thread.farmerNameEn} — urgent advisory`,
         href: "/officer/advisory",
         urgent: true,
-        sortAt: thread.createdAt,
+        sortAt: thread.updatedAt,
       });
     });
 
@@ -1177,17 +1393,17 @@ export function buildUpcomingScheduleItems(): UpcomingScheduleItem[] {
 }
 
 export function getOpenAdvisoryCount(): number {
-  return advisoryThreads.filter((thread) => thread.status === "open").length;
+  return advisoryThreads.filter((thread) => isAdvisoryActive(thread.status)).length;
 }
 
 export function getAdvisoryPreviewThreads(limit = 3) {
   return advisoryThreads
-    .filter((thread) => thread.status === "open")
+    .filter((thread) => isAdvisoryActive(thread.status))
     .sort((a, b) => {
       if (a.priority !== b.priority) {
         return a.priority === "urgent" ? -1 : 1;
       }
-      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
     })
     .slice(0, limit);
 }

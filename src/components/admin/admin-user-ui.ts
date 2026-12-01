@@ -16,6 +16,8 @@ export const ROLE_KEYS: Record<PlatformRole, TranslationKey> = {
   buyer: "admin.roleBuyer",
   expert: "admin.roleExpert",
   company: "admin.roleCompany",
+  ngo: "admin.roleNgo",
+  cooperative: "admin.roleCooperative",
   super_admin: "admin.roleSuperAdmin",
   agriculture_officer: "admin.roleAgricultureOfficer",
 };

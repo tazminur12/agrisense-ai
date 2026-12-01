@@ -8,6 +8,7 @@ import { ImageUploadSection } from "@/components/disease-detection/ImageUploadSe
 import { AnalyzingOverlay } from "@/components/disease-detection/AnalyzingOverlay";
 import { AnalysisResultCard } from "@/components/disease-detection/AnalysisResultCard";
 import { DiseaseHistorySection } from "@/components/disease-detection/DiseaseHistorySection";
+import { OfflineQueuePanel } from "@/components/disease-detection/OfflineQueuePanel";
 import {
   ALL_CROPS,
   mockFarms,
@@ -29,7 +30,9 @@ import {
   saveDiseaseReport,
 } from "@/lib/disease/client";
 import { fetchFarmsFromApi } from "@/lib/farms/client";
+import { isNetworkFailure, isProbablyOffline } from "@/lib/offline/upload-queue";
 import { isBackendConfigured } from "@/lib/platform-demo";
+import { useDiseaseUploadQueue } from "@/hooks/useDiseaseUploadQueue";
 import { useLanguage } from "@/hooks/useLanguage";
 import { toast } from "sonner";
 
@@ -61,6 +64,14 @@ function farmsToDiseaseFarms(
 export default function DiseaseDetectionPage() {
   const { t } = useLanguage();
   const usingApi = isBackendConfigured();
+  const {
+    online,
+    items: queueItems,
+    syncing: queueSyncing,
+    queueForLater,
+    syncNow,
+    removeItem,
+  } = useDiseaseUploadQueue();
 
   const [farms, setFarms] = useState<MockFarm[]>(usingApi ? [] : mockFarms);
   const [loading, setLoading] = useState(usingApi);
@@ -140,8 +151,34 @@ export default function DiseaseDetectionPage() {
     setIsSaved(false);
   }, []);
 
+  const clearSelectedImage = useCallback(() => {
+    setImageFile(null);
+    setImagePreview((prev) => {
+      if (prev?.startsWith("blob:")) URL.revokeObjectURL(prev);
+      return null;
+    });
+  }, []);
+
+  const enqueueCurrentImage = async () => {
+    if (!imageFile || !cropId) return;
+    await queueForLater({
+      file: imageFile,
+      cropId,
+      farmId: farmId || "unassigned",
+    });
+    clearSelectedImage();
+    setResult(null);
+    setIsSaved(false);
+  };
+
   const handleAnalyze = async () => {
     if (!imageFile) return;
+
+    if (isProbablyOffline() || !online) {
+      await enqueueCurrentImage();
+      return;
+    }
+
     setIsAnalyzing(true);
     setResult(null);
     setIsSaved(false);
@@ -150,6 +187,10 @@ export default function DiseaseDetectionPage() {
       const analysis = await analyzeDiseaseImage(imageFile, cropId);
       setResult(analysis);
     } catch (error) {
+      if (isNetworkFailure(error)) {
+        await enqueueCurrentImage();
+        return;
+      }
       if (error instanceof DiseaseAnalysisError) {
         const messageKey =
           error.code === "CROP_NOT_SUPPORTED"
@@ -258,6 +299,14 @@ export default function DiseaseDetectionPage() {
         </div>
       </header>
 
+      <OfflineQueuePanel
+        items={queueItems}
+        online={online}
+        syncing={queueSyncing}
+        onSync={() => void syncNow()}
+        onRemove={(id) => void removeItem(id)}
+      />
+
       {farms.length === 0 ? (
         <div className="rounded-2xl border border-krishi-sun/40 bg-krishi-sun/10 px-4 py-3 text-sm dark:border-krishi-sun/25 dark:bg-krishi-sun/5">
           {t("diseaseDetection.noFarmsHint")}
@@ -289,16 +338,24 @@ export default function DiseaseDetectionPage() {
             </div>
           )}
 
+          {!online && imageFile && cropSupported ? (
+            <p className="text-sm text-krishi-ink/60 dark:text-krishi-dark-text/60">
+              {t("diseaseDetection.analyzeWhenOnline")}
+            </p>
+          ) : null}
+
           {!isAnalyzing && cropSupported && (
             <Button
               type="button"
               size="lg"
               className="w-full sm:w-auto sm:min-w-[200px]"
               disabled={!canAnalyze}
-              onClick={handleAnalyze}
+              onClick={() => void handleAnalyze()}
             >
               <Microscope className="h-5 w-5" />
-              {t("diseaseDetection.analyze")}
+              {!online
+                ? t("diseaseDetection.queueOffline")
+                : t("diseaseDetection.analyze")}
             </Button>
           )}
 

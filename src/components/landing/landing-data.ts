@@ -84,24 +84,28 @@ export const testimonialItems: {
   quoteKey: TranslationKey;
   nameKey: TranslationKey;
   locationKey: TranslationKey;
+  cropKey: TranslationKey;
   initials: string;
 }[] = [
   {
     quoteKey: "testimonials.t1Quote",
     nameKey: "testimonials.t1Name",
     locationKey: "testimonials.t1Location",
+    cropKey: "testimonials.t1Crop",
     initials: "RM",
   },
   {
     quoteKey: "testimonials.t2Quote",
     nameKey: "testimonials.t2Name",
     locationKey: "testimonials.t2Location",
+    cropKey: "testimonials.t2Crop",
     initials: "FB",
   },
   {
     quoteKey: "testimonials.t3Quote",
     nameKey: "testimonials.t3Name",
     locationKey: "testimonials.t3Location",
+    cropKey: "testimonials.t3Crop",
     initials: "AK",
   },
 ];

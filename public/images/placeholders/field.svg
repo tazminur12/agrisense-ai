@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-label="Field placeholder">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1B4D3E"/>
+      <stop offset="55%" stop-color="#3F8C5F"/>
+      <stop offset="100%" stop-color="#F4B942" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3F8C5F"/>
+      <stop offset="100%" stop-color="#6B4226"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <ellipse cx="1280" cy="180" rx="120" ry="120" fill="#F4B942" opacity="0.35"/>
+  <path d="M0 520 C280 460 520 580 820 520 C1120 460 1360 560 1600 500 L1600 900 L0 900 Z" fill="url(#ground)" opacity="0.92"/>
+  <g fill="#8FD19E" opacity="0.85">
+    <path d="M180 620 C190 560 210 520 220 480 C230 520 250 560 260 620 Z"/>
+    <path d="M420 640 C430 580 450 540 460 500 C470 540 490 580 500 640 Z"/>
+    <path d="M700 610 C710 550 730 510 740 470 C750 510 770 550 780 610 Z"/>
+    <path d="M980 630 C990 570 1010 530 1020 490 C1030 530 1050 570 1060 630 Z"/>
+    <path d="M1260 615 C1270 555 1290 515 1300 475 C1310 515 1330 555 1340 615 Z"/>
+  </g>
+</svg>

@@ -4,6 +4,8 @@ export type PlatformRole =
   | "buyer"
   | "expert"
   | "company"
+  | "ngo"
+  | "cooperative"
   | "super_admin"
   | "agriculture_officer";
 

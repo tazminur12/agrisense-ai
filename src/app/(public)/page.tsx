@@ -15,9 +15,7 @@ export default function LandingPage() {
     <main className="flex flex-1 flex-col overflow-x-hidden">
       <HeroSection />
       <StatsBar />
-      <div className="pt-10 sm:pt-14">
-        <PartnersStrip />
-      </div>
+      <PartnersStrip />
       <ProblemStrip />
       <FeaturesGrid />
       <HowItWorksSection />

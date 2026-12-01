@@ -12,6 +12,7 @@ import {
   type MarketplaceFiltersState,
 } from "@/components/marketplace/MarketplaceFilters";
 import { LiveMarketPriceWidget } from "@/components/marketplace/LiveMarketPriceWidget";
+import { PriceAlertsPanel } from "@/components/marketplace/PriceAlertsPanel";
 import { MarketplaceCategoryBar } from "@/components/marketplace/MarketplaceCategoryBar";
 import { MarketplaceHero } from "@/components/marketplace/MarketplaceHero";
 import { MarketplaceMobilePriceStrip } from "@/components/marketplace/MarketplaceMobilePriceStrip";
@@ -152,6 +153,7 @@ export function MarketplaceBrowseView() {
                   variant="sidebar"
                 />
                 <LiveMarketPriceWidget />
+                <PriceAlertsPanel />
               </div>
             </aside>
 
@@ -229,8 +231,9 @@ export function MarketplaceBrowseView() {
                       onClear={hasActiveFilters ? clearFilters : undefined}
                       variant="sheet"
                     />
-                    <div className="lg:hidden">
+                    <div className="space-y-4 lg:hidden">
                       <LiveMarketPriceWidget compact />
+                      <PriceAlertsPanel compact />
                     </div>
                   </div>
                   <div className="sticky bottom-0 border-t border-krishi-mist bg-krishi-rice p-4 dark:border-krishi-dark-border dark:bg-krishi-dark-bg">

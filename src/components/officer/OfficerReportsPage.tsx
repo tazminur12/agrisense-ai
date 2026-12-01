@@ -33,6 +33,7 @@ import {
   OFFICER_CHART_COLORS,
   regionUnions,
 } from "@/components/officer/officer-data";
+import { OfficerOutbreakHeatmap } from "@/components/officer/OfficerOutbreakHeatmap";
 import { ReportsChartCard } from "@/components/officer/ReportsChartCard";
 import { exportOfficerReport, OfficerPageHeader, OfficerStatCard } from "@/components/officer/OfficerShared";
 import { Button } from "@/components/ui/button";
@@ -154,6 +155,8 @@ export function OfficerReportsPage() {
           alert={stats.trendLabel === t("officer.reportsTrendUp")}
         />
       </div>
+
+      <OfficerOutbreakHeatmap />
 
       <div className="rounded-2xl border border-krishi-mist/80 bg-white p-4 shadow-sm dark:border-krishi-dark-border dark:bg-krishi-dark-surface sm:p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">

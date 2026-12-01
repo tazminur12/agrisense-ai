@@ -7,8 +7,9 @@ import type {
 import type { ListingFormValues } from "@/lib/marketplace-schemas";
 import { isBackendConfigured } from "@/lib/platform-demo";
 
-const DEFAULT_IMAGE =
-  "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=600&h=400&fit=crop";
+import { MEDIA } from "@/lib/images/cdn";
+
+const DEFAULT_IMAGE = MEDIA.farmThumb(600);
 
 export async function fetchBrowseListingsFromApi(): Promise<ProductListing[]> {
   if (!isBackendConfigured()) return [];

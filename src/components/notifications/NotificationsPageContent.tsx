@@ -17,6 +17,7 @@ import type { TranslationKey } from "@/lib/translations";
 
 const FILTER_TABS: { value: NotificationFilter; labelKey: TranslationKey }[] = [
   { value: "all", labelKey: "notifications.filterAll" },
+  { value: "market", labelKey: "notifications.filterMarket" },
   { value: "fertilizer", labelKey: "notifications.filterFertilizer" },
   { value: "irrigation", labelKey: "notifications.filterIrrigation" },
   { value: "harvest", labelKey: "notifications.filterHarvest" },

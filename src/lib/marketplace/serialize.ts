@@ -10,6 +10,7 @@ import type {
   ProductListing,
   Seller,
 } from "@/components/marketplace/marketplace-data";
+import { MEDIA } from "@/lib/images/cdn";
 
 function splitLocation(location: string | null | undefined): {
   bn: string;
@@ -28,6 +29,8 @@ export function serializeSeller(
     id: profile.id,
     name: profile.fullName?.trim() || "Seller",
     rating: 4.8,
+    reviewCount: 0,
+    verified: profile.verificationStatus === "verified",
     phone: profile.phone?.trim() || "",
     locationBn: fallbackLocation?.bn ?? loc.bn,
     locationEn: fallbackLocation?.en ?? loc.en,
@@ -56,9 +59,7 @@ export function serializeListing(listing: ListingRecord): ProductListing {
     images:
       listing.images.length > 0
         ? listing.images
-        : [
-            "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=600&h=400&fit=crop",
-          ],
+        : [MEDIA.farmThumb(600)],
     sellerId: listing.sellerId,
     seller,
     status: listing.status as ListingStatus,

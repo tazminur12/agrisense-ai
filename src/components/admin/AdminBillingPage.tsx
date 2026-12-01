@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Area,
@@ -17,26 +17,17 @@ import {
 import {
   AlertTriangle,
   ArrowDownRight,
-  ArrowUpRight,
   CreditCard,
-  RefreshCw,
   Search,
   TrendingUp,
   Users,
   Wallet,
 } from "lucide-react";
-import { toast } from "sonner";
 import { AdminBillingChartCard } from "@/components/admin/AdminBillingChartCard";
 import { AdminSubscriptionListCard } from "@/components/admin/AdminSubscriptionListCard";
 import { AdminPageHeader, AdminPagination } from "@/components/admin/AdminShared";
 import {
   BILLING_CHART_COLORS,
-  adminSubscriptions,
-  billingRevenueTrend,
-  billingSummary,
-  failedPayments,
-  planChangeLog,
-  billingPlanDistribution,
   type AdminSubscription,
 } from "@/components/admin/admin-data";
 import {
@@ -46,7 +37,6 @@ import {
 } from "@/components/admin/admin-billing-ui";
 import { PLAN_LABEL, PLAN_VARIANT } from "@/components/admin/admin-user-ui";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -58,8 +48,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { fetchAdminBillingAnalytics } from "@/lib/admin/analytics-api";
+import type { AdminBillingAnalytics } from "@/lib/db/admin-analytics";
 import { formatNumber, formatShortDate } from "@/lib/format-date";
-import { formatRelativeTime } from "@/lib/format-relative-time";
 import { useLanguage } from "@/hooks/useLanguage";
 import { cn } from "@/lib/utils";
 
@@ -84,27 +75,78 @@ export function AdminBillingPage() {
   const [dateRange, setDateRange] = useState<DateRange>("30");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
+  const [data, setData] = useState<AdminBillingAnalytics | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   const days = Number(dateRange);
 
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      setLoading(true);
+      setError(false);
+      try {
+        const next = await fetchAdminBillingAnalytics(days);
+        if (!cancelled) setData(next);
+      } catch {
+        if (!cancelled) {
+          setError(true);
+          setData(null);
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [days]);
+
+  const billingSummary = {
+    mrr: data?.kpis.mrr ?? 0,
+    arr: (data?.kpis.mrr ?? 0) * 12,
+    activePaid: data?.kpis.activeSubs ?? 0,
+    failedPayments: data?.kpis.failedPayments ?? 0,
+    churnRate: data?.kpis.churnPct ?? 0,
+    collectionRate: 100,
+  };
+
+  const adminSubscriptions: AdminSubscription[] = useMemo(
+    () =>
+      (data?.subscriptions ?? []).map((s) => ({
+        id: s.id,
+        userName: s.userName,
+        userId: s.userId,
+        plan: s.plan,
+        amount: s.amount,
+        nextBilling: s.nextBillingAt ?? s.startedAt,
+        startedAt: s.startedAt,
+        status: s.status,
+        paymentMethod: "bkash" as const,
+      })),
+    [data]
+  );
+
   const revenueData = useMemo(
     () =>
-      billingRevenueTrend.slice(-days).map((d) => ({
+      (data?.revenueTrend ?? []).map((d) => ({
         label: d.date.slice(5),
         mrr: d.mrr,
         newSubs: d.newSubs,
       })),
-    [days]
+    [data]
   );
 
   const planChartData = useMemo(
     () =>
-      billingPlanDistribution.map((p) => ({
+      (data?.planDistribution ?? []).map((p) => ({
         name: t(PLAN_LABEL[p.plan]),
         value: p.count,
         revenue: p.revenue,
       })),
-    [t]
+    [data, t]
   );
 
   const filteredSubs = useMemo(() => {
@@ -117,7 +159,7 @@ export function AdminBillingPage() {
         s.id.toLowerCase().includes(q);
       return matchTab && matchSearch;
     });
-  }, [search, subTab]);
+  }, [adminSubscriptions, search, subTab]);
 
   const totalPages = Math.max(1, Math.ceil(filteredSubs.length / PAGE_SIZE));
   const pagedSubs = filteredSubs.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -141,17 +183,25 @@ export function AdminBillingPage() {
     },
   ];
 
-  const retryPayment = (id: string) => {
-    toast.success(t("admin.paymentRetried"));
-    void id;
-  };
-
   return (
     <div className="space-y-6">
       <AdminPageHeader
         title={t("admin.navBilling")}
         description={t("admin.billingDescExtended")}
+        action={
+          data ? (
+            <span className="rounded-full border border-krishi-sprout/40 bg-krishi-sprout/10 px-2.5 py-1 text-[11px] font-medium text-krishi-leaf">
+              {t("admin.analyticsLiveBadge")}
+            </span>
+          ) : null
+        }
       />
+
+      {error ? (
+        <div className="rounded-xl border border-[#C44536]/30 bg-[#C44536]/5 px-4 py-3 text-sm">
+          {t("admin.analyticsLoadError")}
+        </div>
+      ) : null}
 
       <section className="relative overflow-hidden rounded-2xl border border-krishi-mist/80 bg-white shadow-sm dark:border-krishi-dark-border dark:bg-krishi-dark-surface">
         <div
@@ -165,37 +215,45 @@ export function AdminBillingPage() {
           </div>
         </div>
         <div className="relative grid gap-3 p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-5">
-          <StatMini
-            icon={TrendingUp}
-            label="MRR"
-            value={`৳${formatNumber(billingSummary.mrr, lang)}`}
-            accent="bg-krishi-canopy/10 text-krishi-canopy dark:bg-krishi-leaf/15 dark:text-krishi-sprout"
-          />
-          <StatMini
-            icon={Wallet}
-            label="ARR"
-            value={`৳${formatNumber(billingSummary.arr, lang)}`}
-            accent="bg-krishi-sun/20 text-krishi-soil dark:text-krishi-sun"
-          />
-          <StatMini
-            icon={Users}
-            label={t("admin.activePaid")}
-            value={formatNumber(billingSummary.activePaid, lang)}
-            accent="bg-krishi-sprout/25 text-krishi-canopy dark:text-krishi-sprout"
-          />
-          <StatMini
-            icon={AlertTriangle}
-            label={t("admin.failedPayments")}
-            value={formatNumber(billingSummary.failedPayments, lang)}
-            accent="bg-krishi-danger/10 text-krishi-danger"
-          />
-          <StatMini
-            icon={ArrowDownRight}
-            label={t("admin.billingChurnRate")}
-            value={`${formatNumber(billingSummary.churnRate, lang)}%`}
-            sub={`${formatNumber(billingSummary.collectionRate, lang)}% ${t("admin.billingCollectionRate")}`}
-            accent="bg-krishi-mist/80 text-krishi-ink/70 dark:bg-krishi-dark-border dark:text-krishi-dark-text/70"
-          />
+          {loading && !data ? (
+            Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="h-[72px] animate-pulse rounded-xl bg-krishi-mist/40 dark:bg-krishi-dark-border/40" />
+            ))
+          ) : (
+            <>
+              <StatMini
+                icon={TrendingUp}
+                label="MRR"
+                value={`৳${formatNumber(billingSummary.mrr, lang)}`}
+                accent="bg-krishi-canopy/10 text-krishi-canopy dark:bg-krishi-leaf/15 dark:text-krishi-sprout"
+              />
+              <StatMini
+                icon={Wallet}
+                label="ARR"
+                value={`৳${formatNumber(billingSummary.arr, lang)}`}
+                accent="bg-krishi-sun/20 text-krishi-soil dark:text-krishi-sun"
+              />
+              <StatMini
+                icon={Users}
+                label={t("admin.activePaid")}
+                value={formatNumber(billingSummary.activePaid, lang)}
+                accent="bg-krishi-sprout/25 text-krishi-canopy dark:text-krishi-sprout"
+              />
+              <StatMini
+                icon={AlertTriangle}
+                label={t("admin.failedPayments")}
+                value={formatNumber(billingSummary.failedPayments, lang)}
+                accent="bg-krishi-danger/10 text-krishi-danger"
+              />
+              <StatMini
+                icon={ArrowDownRight}
+                label={t("admin.billingChurnRate")}
+                value={`${formatNumber(billingSummary.churnRate, lang)}%`}
+                sub={`${formatNumber(billingSummary.collectionRate, lang)}% ${t("admin.billingCollectionRate")}`}
+                accent="bg-krishi-mist/80 text-krishi-ink/70 dark:bg-krishi-dark-border dark:text-krishi-dark-text/70"
+              />
+            </>
+          )}
         </div>
       </section>
 
@@ -385,88 +443,21 @@ export function AdminBillingPage() {
       <AdminBillingChartCard
         title={t("admin.failedPaymentsList")}
         subtitle={t("admin.billingFailedSub")}
-        badge={formatNumber(failedPayments.length, lang)}
+        badge={formatNumber(0, lang)}
         alert
       >
-          <ul className="space-y-3">
-            {failedPayments.map((fp) => {
-              const reason = lang === "bn" ? fp.reasonBn : fp.reasonEn;
-              return (
-                <li
-                  key={fp.id}
-                  className="flex flex-col gap-3 rounded-xl border border-krishi-danger/20 bg-white p-4 sm:flex-row sm:items-center sm:justify-between dark:border-krishi-danger/30 dark:bg-krishi-dark-bg/40"
-                >
-                  <div className="min-w-0">
-                    <Link
-                      href={`/admin/users/${fp.userId}`}
-                      className="font-semibold text-krishi-ink hover:text-krishi-canopy dark:text-krishi-dark-text dark:hover:text-krishi-sprout"
-                    >
-                      {fp.userName}
-                    </Link>
-                    <p className="mt-0.5 text-sm text-krishi-danger">{reason}</p>
-                    <div className="mt-2 flex flex-wrap gap-2 text-xs text-krishi-ink/50 dark:text-krishi-dark-text/50">
-                      <span className="font-mono">৳{formatNumber(fp.amount, lang)}</span>
-                      <span>·</span>
-                      <Badge variant="outline">{t(PLAN_LABEL[fp.plan])}</Badge>
-                      <span>·</span>
-                      <span>{formatRelativeTime(fp.failedAt, lang)}</span>
-                      {fp.retryCount > 0 && (
-                        <>
-                          <span>·</span>
-                          <span>
-                            {formatNumber(fp.retryCount, lang)} {t("admin.billingRetries")}
-                          </span>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="shrink-0 gap-2 border-krishi-danger/40 text-krishi-danger"
-                    onClick={() => retryPayment(fp.id)}
-                  >
-                    <RefreshCw className="h-3.5 w-3.5" />
-                    {t("admin.retry")}
-                  </Button>
-                </li>
-              );
-            })}
-          </ul>
-        </AdminBillingChartCard>
+        <p className="py-8 text-center text-sm text-krishi-ink/50 dark:text-krishi-dark-text/50">
+          {t("admin.analyticsEmpty")}
+        </p>
+      </AdminBillingChartCard>
 
       <AdminBillingChartCard
         title={t("admin.planChangeLog")}
         subtitle={t("admin.billingPlanChangeSub")}
       >
-        <ul className="divide-y divide-krishi-mist dark:divide-krishi-dark-border">
-          {planChangeLog.map((log) => (
-            <li
-              key={log.id}
-              className="flex flex-col gap-2 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
-            >
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-krishi-mist/60 dark:bg-krishi-dark-border">
-                  <ArrowUpRight className="h-4 w-4 text-krishi-canopy dark:text-krishi-sprout" />
-                </div>
-                <div>
-                  <Link
-                    href={`/admin/users/${log.userId}`}
-                    className="font-medium text-krishi-ink hover:text-krishi-canopy dark:text-krishi-dark-text dark:hover:text-krishi-sprout"
-                  >
-                    {log.userName}
-                  </Link>
-                  <p className="mt-0.5 text-sm text-krishi-ink/60 dark:text-krishi-dark-text/60">
-                    {t(PLAN_LABEL[log.from])} → {t(PLAN_LABEL[log.to])}
-                  </p>
-                </div>
-              </div>
-              <span className="text-xs text-krishi-ink/45 dark:text-krishi-dark-text/45">
-                {formatRelativeTime(log.date, lang)}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <p className="py-8 text-center text-sm text-krishi-ink/50 dark:text-krishi-dark-text/50">
+          {t("admin.analyticsEmpty")}
+        </p>
       </AdminBillingChartCard>
     </div>
   );

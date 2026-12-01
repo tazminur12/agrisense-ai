@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, MapPin, Package, Phone, Sprout } from "lucide-react";
+import { ArrowRight, BadgeCheck, MapPin, Package, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { StarRating } from "@/components/marketplace/StarRating";
+import { SmartImage } from "@/components/shared/SmartImage";
 import { useLanguage } from "@/hooks/useLanguage";
+import { useReviews } from "@/context/ReviewsContext";
 import type { ProductListing } from "@/components/marketplace/marketplace-data";
 import { formatNumber } from "@/lib/format-date";
 import {
@@ -31,22 +31,11 @@ function ProductImage({
   alt: string;
   isSold: boolean;
 }) {
-  const [failed, setFailed] = useState(false);
-
-  if (failed) {
-    return (
-      <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-linear-to-br from-krishi-mist/50 to-krishi-leaf/10 p-4 text-center dark:from-krishi-dark-border/30 dark:to-krishi-leaf/5">
-        <Sprout className="h-10 w-10 text-krishi-leaf/60" aria-hidden />
-        <span className="line-clamp-2 text-xs font-medium text-krishi-ink/50 dark:text-krishi-dark-text/50">
-          {alt}
-        </span>
-      </div>
-    );
-  }
-
   return (
-    <Image
+    <SmartImage
       src={src}
+      kind="product"
+      widthHint={800}
       alt={alt}
       fill
       sizes="(max-width: 639px) 100vw, (max-width: 1279px) 50vw, 33vw"
@@ -54,13 +43,14 @@ function ProductImage({
         "object-cover transition-transform duration-700 group-hover:scale-[1.04]",
         isSold && "grayscale"
       )}
-      onError={() => setFailed(true)}
     />
   );
 }
 
 export function ProductCard({ product }: ProductCardProps) {
   const { lang, t } = useLanguage();
+  const { getTrustSummary } = useReviews();
+  const trust = getTrustSummary(product.seller.id);
   const name = lang === "bn" ? product.nameBn : product.nameEn;
   const location = lang === "bn" ? product.locationBn : product.locationEn;
   const unit = lang === "bn" ? product.unitBn : product.unitEn;
@@ -68,6 +58,10 @@ export function ProductCard({ product }: ProductCardProps) {
   const isSold = product.status === "sold";
   const isLowStock =
     product.status === "active" && product.quantity < LOW_STOCK_THRESHOLD;
+  const displayRating =
+    trust.reviewCount > 0 ? trust.rating : product.seller.rating;
+  const displayCount =
+    trust.reviewCount > 0 ? trust.reviewCount : product.seller.reviewCount;
 
   return (
     <article
@@ -116,14 +110,28 @@ export function ProductCard({ product }: ProductCardProps) {
 
       <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5">
         <div className="mb-2.5 flex items-center justify-between gap-2">
-          <p className="truncate text-xs font-medium text-krishi-ink/50 dark:text-krishi-dark-text/50">
-            {sellerName}
+          <p className="flex min-w-0 items-center gap-1 truncate text-xs font-medium text-krishi-ink/50 dark:text-krishi-dark-text/50">
+            {product.seller.verified ? (
+              <BadgeCheck
+                className="h-3.5 w-3.5 shrink-0 text-krishi-leaf"
+                aria-label={t("marketplace.verifiedSeller")}
+              />
+            ) : null}
+            <span className="truncate">{sellerName}</span>
           </p>
           <div className="flex shrink-0 items-center gap-1">
-            <StarRating rating={product.seller.rating} className="scale-75 origin-right" />
+            <StarRating
+              rating={displayRating}
+              className="scale-75 origin-right"
+            />
             <span className="font-data text-[11px] font-semibold text-krishi-ink/40 dark:text-krishi-dark-text/40">
-              {formatNumber(product.seller.rating, lang)}
+              {formatNumber(displayRating, lang)}
             </span>
+            {displayCount > 0 ? (
+              <span className="font-data text-[10px] text-krishi-ink/35 dark:text-krishi-dark-text/35">
+                ({formatNumber(displayCount, lang)})
+              </span>
+            ) : null}
           </div>
         </div>
 

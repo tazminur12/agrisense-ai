@@ -1,11 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SmartImage } from "@/components/shared/SmartImage";
 import { formatNumber } from "@/lib/format-date";
+import { MEDIA } from "@/lib/images/cdn";
 import { useLanguage } from "@/hooks/useLanguage";
 import { cn } from "@/lib/utils";
 
@@ -26,8 +27,10 @@ export function MarketplaceHero({
 
   return (
     <section className="relative isolate min-h-[min(68svh,580px)] overflow-hidden">
-      <Image
-        src="https://images.unsplash.com/photo-1542838132-92c53300491e?w=1920&q=85"
+      <SmartImage
+        src={MEDIA.marketProduce(1920)}
+        kind="hero"
+        widthHint={1920}
         alt={t("publicNav.marketplace")}
         fill
         priority

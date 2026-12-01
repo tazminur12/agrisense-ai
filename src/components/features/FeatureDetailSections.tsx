@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowRight, Check } from "lucide-react";
 import { ScrollReveal } from "@/components/landing/ScrollReveal";
 import { LandingSectionHeader } from "@/components/landing/LandingSectionHeader";
@@ -9,6 +8,7 @@ import {
   detailedFeatures,
   featureAccentStyles,
 } from "@/components/features/features-data";
+import { SmartImage } from "@/components/shared/SmartImage";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -171,8 +171,10 @@ export function FeatureDetailSections() {
 
                     <div className="relative lg:[direction:ltr]">
                       <div className="relative aspect-4/3 overflow-hidden rounded-2xl">
-                        <Image
+                        <SmartImage
                           src={image}
+                          kind="hero"
+                          widthHint={900}
                           alt={t(titleKey)}
                           fill
                           className="object-cover transition-transform duration-700 hover:scale-[1.03]"

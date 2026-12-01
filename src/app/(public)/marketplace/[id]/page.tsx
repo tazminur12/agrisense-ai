@@ -12,11 +12,13 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { ProductGallery } from "@/components/marketplace/ProductGallery";
-import { StarRating } from "@/components/marketplace/StarRating";
 import { BuyerRequestDialog } from "@/components/marketplace/BuyerRequestDialog";
+import { MarketplaceReviewsSection } from "@/components/marketplace/MarketplaceReviewsSection";
+import { SellerTrustBadges } from "@/components/marketplace/SellerTrustBadges";
 import { SimilarProducts } from "@/components/marketplace/SimilarProducts";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useMarketplace } from "@/context/MarketplaceContext";
+import { useReviews } from "@/context/ReviewsContext";
 import {
   CATEGORY_KEYS,
   formatPrice,
@@ -33,9 +35,13 @@ export default function PublicProductDetailPage({ params }: ProductDetailPagePro
   const { id } = use(params);
   const { lang, t } = useLanguage();
   const { getListing, addBuyerRequest, loading } = useMarketplace();
+  const { getTrustSummary } = useReviews();
   const [requestOpen, setRequestOpen] = useState(false);
 
   const product = getListing(id);
+  const trust = product
+    ? getTrustSummary(product.seller.id)
+    : { rating: 0, reviewCount: 0 };
 
   if (loading) {
     return (
@@ -139,7 +145,17 @@ export default function PublicProductDetailPage({ params }: ProductDetailPagePro
               >
                 {product.seller.name}
               </Link>
-              <StarRating rating={product.seller.rating} />
+              <SellerTrustBadges
+                rating={
+                  trust.reviewCount > 0 ? trust.rating : product.seller.rating
+                }
+                reviewCount={
+                  trust.reviewCount > 0
+                    ? trust.reviewCount
+                    : product.seller.reviewCount
+                }
+                verified={product.seller.verified}
+              />
               <p className="flex items-center gap-1 text-sm text-krishi-ink/60 dark:text-krishi-dark-text/60">
                 <MapPin className="h-3.5 w-3.5" aria-hidden />
                 {sellerLocation}
@@ -174,6 +190,11 @@ export default function PublicProductDetailPage({ params }: ProductDetailPagePro
           </div>
         </div>
       </div>
+
+      <MarketplaceReviewsSection
+        sellerId={product.seller.id}
+        listingId={product.id}
+      />
 
       <SimilarProducts product={product} />
 

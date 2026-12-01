@@ -4,9 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Bot,
+  CalendarDays,
   CloudSun,
   LayoutDashboard,
   Leaf,
+  MessageSquare,
   Microscope,
   Settings,
   Sprout,
@@ -33,9 +35,11 @@ const navItems: {
   },
   { href: "/weather", labelKey: "nav.weather", icon: CloudSun },
   { href: "/crop-planning", labelKey: "nav.cropPlanning", icon: Wheat },
+  { href: "/crop-calendar", labelKey: "nav.cropCalendar", icon: CalendarDays },
   { href: "/marketplace/manage", labelKey: "nav.marketplace", icon: Store },
   { href: "/delivery-payment", labelKey: "nav.deliveryPayment", icon: Truck },
   { href: "/ai-assistant", labelKey: "nav.aiAssistant", icon: Bot },
+  { href: "/advice", labelKey: "nav.advice", icon: MessageSquare },
   { href: "/profile", labelKey: "nav.profile", icon: User },
   { href: "/settings", labelKey: "nav.settings", icon: Settings },
 ];

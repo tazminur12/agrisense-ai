@@ -1,10 +1,11 @@
 "use client";
 
-import { User, Bell, Globe, CreditCard } from "lucide-react";
+import { User, Bell, Globe, CreditCard, Gift } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LanguageThemeTab } from "@/components/settings/LanguageThemeTab";
 import { NotificationPrefsTab } from "@/components/settings/NotificationPrefsTab";
 import { ProfileTab } from "@/components/settings/ProfileTab";
+import { ReferralTab } from "@/components/settings/ReferralTab";
 import { SubscriptionTab } from "@/components/settings/SubscriptionTab";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -27,6 +28,7 @@ const SETTINGS_TABS: {
     labelKey: "settings.tabSubscription",
     icon: CreditCard,
   },
+  { value: "referral", labelKey: "settings.tabReferral", icon: Gift },
 ];
 
 export function SettingsPageContent() {
@@ -73,6 +75,9 @@ export function SettingsPageContent() {
           </TabsContent>
           <TabsContent value="subscription" className="mt-0">
             <SubscriptionTab />
+          </TabsContent>
+          <TabsContent value="referral" className="mt-0">
+            <ReferralTab />
           </TabsContent>
         </div>
       </Tabs>

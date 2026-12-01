@@ -2,19 +2,24 @@
 
 import { ScrollReveal } from "@/components/landing/ScrollReveal";
 import { useLanguage } from "@/hooks/useLanguage";
+import { cn } from "@/lib/utils";
 
 const stats = [
   {
-    valueKey: "featuresPage.statsFarmers" as const,
-    labelKey: "featuresPage.statsFarmersLabel" as const,
+    valueKey: "landing.statsFarmers" as const,
+    labelKey: "landing.statsFarmersLabel" as const,
   },
   {
-    valueKey: "featuresPage.statsDetections" as const,
-    labelKey: "featuresPage.statsDetectionsLabel" as const,
+    valueKey: "landing.statsDetections" as const,
+    labelKey: "landing.statsDetectionsLabel" as const,
   },
   {
-    valueKey: "featuresPage.statsDistricts" as const,
-    labelKey: "featuresPage.statsDistrictsLabel" as const,
+    valueKey: "landing.statsDistricts" as const,
+    labelKey: "landing.statsDistrictsLabel" as const,
+  },
+  {
+    valueKey: "landing.statsAccuracy" as const,
+    labelKey: "landing.statsAccuracyLabel" as const,
   },
 ];
 
@@ -22,21 +27,22 @@ export function StatsBar() {
   const { t } = useLanguage();
 
   return (
-    <section className="relative z-10 -mt-6 px-4 sm:-mt-8 sm:px-6">
-      <div className="mx-auto max-w-5xl">
+    <section className="relative z-10 px-4 pt-2 sm:px-6 sm:pt-4">
+      <div className="mx-auto max-w-6xl">
         <ScrollReveal>
-          <div className="grid grid-cols-1 overflow-hidden rounded-2xl border border-krishi-mist/70 bg-white/90 shadow-[0_20px_50px_-28px_rgba(27,77,62,0.35)] backdrop-blur-md dark:border-krishi-dark-border dark:bg-krishi-dark-surface/90 sm:grid-cols-3">
+          <p className="mb-5 text-center text-[11px] font-semibold uppercase tracking-[0.2em] text-krishi-ink/45 dark:text-krishi-dark-text/45">
+            {t("landing.statsBarLabel")}
+          </p>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-8 border-y border-krishi-mist/80 py-8 dark:border-krishi-dark-border sm:grid-cols-4 sm:gap-0 sm:py-10">
             {stats.map(({ valueKey, labelKey }, index) => (
               <div
                 key={valueKey}
-                className="relative px-6 py-6 text-center sm:px-8 sm:py-8"
+                className={cn(
+                  "px-2 text-center sm:px-4",
+                  index > 0 &&
+                    "sm:border-l sm:border-krishi-mist/80 dark:sm:border-krishi-dark-border"
+                )}
               >
-                {index > 0 ? (
-                  <div
-                    aria-hidden
-                    className="absolute inset-x-8 top-0 h-px bg-krishi-mist/80 dark:bg-krishi-dark-border sm:inset-y-8 sm:left-0 sm:right-auto sm:h-auto sm:w-px sm:inset-x-auto"
-                  />
-                ) : null}
                 <p className="font-data text-3xl font-bold tracking-tight text-krishi-canopy dark:text-krishi-sprout sm:text-4xl">
                   {t(valueKey)}
                 </p>

@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { Mail, Phone, User } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Gift, Mail, Phone, User } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -42,11 +42,14 @@ import {
   registerAccount,
   registerErrorTranslationKey,
 } from "@/lib/auth/register";
+import { savePendingReferral } from "@/components/campaigns/campaign-data";
 
-export default function RegisterPage() {
+function RegisterForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { t, lang } = useLanguage();
   const [loading, setLoading] = useState(false);
+  const [referralCode, setReferralCode] = useState<string | null>(null);
 
   const schema = useMemo(() => createRegisterSchema(t), [lang, t]);
 
@@ -69,9 +72,20 @@ export default function RegisterPage() {
     }
   }, [lang, form]);
 
+  useEffect(() => {
+    const ref = searchParams.get("ref")?.trim().toUpperCase();
+    if (!ref) return;
+    setReferralCode(ref);
+    savePendingReferral(ref);
+  }, [searchParams]);
+
   async function onSubmit(values: RegisterFormValues) {
     setLoading(true);
     try {
+      if (referralCode) {
+        savePendingReferral(referralCode);
+      }
+
       const result = await registerAccount({
         fullName: values.fullName,
         phone: values.phone,
@@ -91,7 +105,11 @@ export default function RegisterPage() {
         phone: values.phone,
         role: values.role,
       });
-      toast.success(t("auth.toastRegisterSuccess"));
+      toast.success(
+        referralCode
+          ? t("auth.toastRegisterSuccessReferral")
+          : t("auth.toastRegisterSuccess")
+      );
       router.push("/onboarding");
     } catch {
       toast.error(t("auth.toastError"));
@@ -112,6 +130,16 @@ export default function RegisterPage() {
             title={t("auth.registerHeading")}
             subtitle={t("auth.registerSubtitle")}
           />
+
+          {referralCode ? (
+            <div className="mb-6 flex items-start gap-3 rounded-xl border border-krishi-sprout/40 bg-krishi-sprout/10 px-4 py-3 text-sm text-krishi-ink dark:text-krishi-dark-text">
+              <Gift className="mt-0.5 h-4 w-4 shrink-0 text-krishi-leaf" />
+              <p>
+                {t("auth.referralApplied")}{" "}
+                <span className="font-mono font-semibold">{referralCode}</span>
+              </p>
+            </div>
+          ) : null}
 
           <Form {...form}>
             <form
@@ -297,5 +325,13 @@ export default function RegisterPage() {
         </AuthCard>
       </div>
     </AuthSplitLayout>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense fallback={<div className="py-16 text-center text-sm">…</div>}>
+      <RegisterForm />
+    </Suspense>
   );
 }

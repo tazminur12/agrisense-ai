@@ -1,10 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { MapPin, Sprout } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { SmartImage } from "@/components/shared/SmartImage";
 import { useLanguage } from "@/hooks/useLanguage";
 import type { Farm } from "@/components/farms/farms-data";
 import { formatLandSize } from "@/components/farms/farm-utils";
@@ -24,8 +24,10 @@ export function FarmCard({ farm }: FarmCardProps) {
     >
       <Card className="h-full overflow-hidden transition-transform group-hover:-translate-y-0.5 group-hover:shadow-md">
         <div className="relative h-36 w-full overflow-hidden">
-          <Image
+          <SmartImage
             src={farm.thumbnailUrl}
+            kind="farm"
+            widthHint={640}
             alt=""
             fill
             sizes="(max-width: 768px) 100vw, 33vw"

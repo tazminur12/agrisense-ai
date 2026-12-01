@@ -2,7 +2,8 @@ export type NotificationType =
   | "fertilizer"
   | "irrigation"
   | "harvest"
-  | "weather";
+  | "weather"
+  | "market";
 
 export type NotificationFilter = "all" | NotificationType;
 
@@ -35,6 +36,7 @@ export const NOTIFICATION_ICONS: Record<NotificationType, string> = {
   irrigation: "💧",
   harvest: "🌾",
   weather: "⚠️",
+  market: "📈",
 };
 
 export const initialNotifications: AppNotification[] = [

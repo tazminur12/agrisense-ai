@@ -53,11 +53,14 @@ export function resolveLoginDestination(profile: UserLoginProfile): LoginResolut
       return { kind: "redirect", href: "/admin" };
     case "agriculture_officer":
       return { kind: "redirect", href: "/officer" };
+    case "ngo":
+    case "cooperative":
+    case "company":
+      return { kind: "redirect", href: "/org" };
     case "farmer":
     case "farm_owner":
     case "buyer":
     case "expert":
-    case "company":
     default:
       return { kind: "redirect", href: "/dashboard" };
   }
@@ -95,6 +98,15 @@ function mockProfileFromIdentifier(identifier: string): UserLoginProfile {
   }
   if (id.includes("buyer")) {
     return { role: "buyer", status: "active" };
+  }
+  if (id.includes("ngo")) {
+    return { role: "ngo", status: "active" };
+  }
+  if (id.includes("coop") || id.includes("org")) {
+    return { role: "cooperative", status: "active" };
+  }
+  if (id.includes("company")) {
+    return { role: "company", status: "active" };
   }
 
   return { role: "farmer", status: "active" };

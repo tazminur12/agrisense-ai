@@ -165,8 +165,19 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "farm_required" }, { status: 400 });
   }
 
-  const farm = farmLocations.find((f) => f.id === farmId);
-  if (!farm) {
+  const known = farmLocations.find((f) => f.id === farmId);
+  const latParam = Number(request.nextUrl.searchParams.get("lat"));
+  const lonParam = Number(request.nextUrl.searchParams.get("lon"));
+  const lat =
+    Number.isFinite(latParam) && Math.abs(latParam) <= 90
+      ? latParam
+      : known?.lat;
+  const lon =
+    Number.isFinite(lonParam) && Math.abs(lonParam) <= 180
+      ? lonParam
+      : known?.lon;
+
+  if (typeof lat !== "number" || typeof lon !== "number") {
     return NextResponse.json({ error: "farm_not_found" }, { status: 404 });
   }
 
@@ -174,7 +185,7 @@ export async function GET(request: NextRequest) {
 
   if (apiKey) {
     try {
-      const live = await fetchLiveWeather(farm.lat, farm.lon, apiKey);
+      const live = await fetchLiveWeather(lat, lon, apiKey);
       return NextResponse.json({ weather: live, source: "openweather" });
     } catch {
       // Fall through to mock so the page never hard-fails
@@ -184,7 +195,7 @@ export async function GET(request: NextRequest) {
   const { fetchMockWeatherData } = await import(
     "@/components/weather/weather-data"
   );
-  const weather = await fetchMockWeatherData(farmId);
+  const weather = await fetchMockWeatherData(farmId, { lat, lon });
   return NextResponse.json({
     weather,
     source: apiKey ? "mock_fallback" : "mock",

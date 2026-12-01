@@ -6,11 +6,13 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   Bell,
   Bot,
+  CalendarDays,
   Camera,
   CloudSun,
   Home,
   LogOut,
   Menu,
+  MessageSquare,
   Settings,
   ShoppingBag,
   Sprout,
@@ -95,10 +97,22 @@ const moreItems: {
     match: (p) => p === "/ai-assistant" || p.startsWith("/ai-assistant/"),
   },
   {
+    href: "/advice",
+    labelKey: "nav.advice",
+    icon: MessageSquare,
+    match: (p) => p === "/advice" || p.startsWith("/advice/"),
+  },
+  {
     href: "/crop-planning",
     labelKey: "nav.cropPlanning",
     icon: Wheat,
     match: (p) => p === "/crop-planning" || p.startsWith("/crop-planning/"),
+  },
+  {
+    href: "/crop-calendar",
+    labelKey: "nav.cropCalendar",
+    icon: CalendarDays,
+    match: (p) => p === "/crop-calendar" || p.startsWith("/crop-calendar/"),
   },
   {
     href: "/delivery-payment",

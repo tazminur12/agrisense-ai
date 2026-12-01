@@ -56,7 +56,7 @@ export function OfficerAdvisoryPreview({ threads }: OfficerAdvisoryPreviewProps)
                       {lang === "bn" ? thread.subjectBn : thread.subjectEn}
                     </p>
                     <p className="mt-1 text-xs text-krishi-ink/50 dark:text-krishi-dark-text/50">
-                      {formatRelativeTime(new Date(thread.createdAt), lang)}
+                      {formatRelativeTime(new Date(thread.updatedAt), lang)}
                     </p>
                   </div>
                   <ChevronRight className="mt-1 h-4 w-4 shrink-0 text-krishi-ink/30 group-hover:translate-x-0.5 dark:text-krishi-dark-text/30" />

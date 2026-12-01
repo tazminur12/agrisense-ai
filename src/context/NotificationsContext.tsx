@@ -4,6 +4,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
@@ -12,13 +13,20 @@ import {
   initialNotifications,
   type AppNotification,
   type NotificationFilter,
+  type NotificationType,
 } from "@/components/notifications/notifications-data";
+import { registerPriceAlertNotifier } from "@/context/PriceAlertsContext";
 
 interface NotificationsContextValue {
   notifications: AppNotification[];
   unreadCount: number;
   markAsRead: (id: string) => void;
   markAllAsRead: () => void;
+  addNotification: (input: {
+    type: NotificationType;
+    messageBn: string;
+    messageEn: string;
+  }) => void;
   getRecent: (limit?: number) => AppNotification[];
   getFiltered: (filter: NotificationFilter) => AppNotification[];
 }
@@ -44,6 +52,36 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   const markAllAsRead = useCallback(() => {
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
   }, []);
+
+  const addNotification = useCallback(
+    (input: {
+      type: NotificationType;
+      messageBn: string;
+      messageEn: string;
+    }) => {
+      const item: AppNotification = {
+        id: `n-live-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        type: input.type,
+        messageBn: input.messageBn,
+        messageEn: input.messageEn,
+        createdAt: new Date().toISOString(),
+        read: false,
+      };
+      setNotifications((prev) => [item, ...prev]);
+    },
+    []
+  );
+
+  useEffect(() => {
+    registerPriceAlertNotifier((payload) => {
+      addNotification({
+        type: "market",
+        messageBn: payload.messageBn,
+        messageEn: payload.messageEn,
+      });
+    });
+    return () => registerPriceAlertNotifier(null);
+  }, [addNotification]);
 
   const getRecent = useCallback(
     (limit = 5) =>
@@ -74,6 +112,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       unreadCount,
       markAsRead,
       markAllAsRead,
+      addNotification,
       getRecent,
       getFiltered,
     }),
@@ -82,6 +121,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       unreadCount,
       markAsRead,
       markAllAsRead,
+      addNotification,
       getRecent,
       getFiltered,
     ]

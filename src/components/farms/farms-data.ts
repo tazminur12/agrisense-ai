@@ -81,6 +81,10 @@ export interface Farm {
   id: string;
   name: string;
   location: string;
+  /** Optional pin; when missing, resolved from location text via BD districts. */
+  lat?: number;
+  lng?: number;
+  districtCode?: string;
   landSize: number;
   landUnit: LandUnit;
   soilType: SoilType;
@@ -107,6 +111,9 @@ export const initialFarms: Farm[] = [
     id: "farm-1",
     name: "উত্তর মাঠ",
     location: "টাঙ্গাইল, ঢাকা বিভাগ",
+    lat: 24.2513,
+    lng: 89.9167,
+    districtCode: "tangail",
     landSize: 5,
     landUnit: "bigha",
     soilType: "loam",
@@ -263,6 +270,9 @@ export const initialFarms: Farm[] = [
     id: "farm-2",
     name: "দক্ষিণ বাগান",
     location: "পুঠিয়া, রাজশাহী",
+    lat: 24.3745,
+    lng: 88.6042,
+    districtCode: "rajshahi",
     landSize: 3,
     landUnit: "acre",
     soilType: "clay",
@@ -320,6 +330,9 @@ export const initialFarms: Farm[] = [
     id: "farm-3",
     name: "পশ্চিম প্লট",
     location: "দাকোপ, খুলনা",
+    lat: 22.8456,
+    lng: 89.5403,
+    districtCode: "khulna",
     landSize: 2,
     landUnit: "hectare",
     soilType: "sandy",
@@ -360,7 +373,8 @@ export function createEmptyFarm(
   data: Pick<
     Farm,
     "name" | "location" | "landSize" | "landUnit" | "soilType"
-  >
+  > &
+    Partial<Pick<Farm, "lat" | "lng" | "districtCode">>
 ): Farm {
   return {
     id: `farm-${Date.now()}`,

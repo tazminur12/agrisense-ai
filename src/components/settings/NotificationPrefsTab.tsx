@@ -24,7 +24,7 @@ import type { TranslationKey } from "@/lib/translations";
 const ALERT_TOGGLES: {
   key: keyof Pick<
     NotificationPreferences,
-    "fertilizer" | "irrigation" | "harvest" | "weather"
+    "fertilizer" | "irrigation" | "harvest" | "weather" | "marketPrices"
   >;
   labelKey: TranslationKey;
 }[] = [
@@ -32,6 +32,7 @@ const ALERT_TOGGLES: {
   { key: "irrigation", labelKey: "settings.prefIrrigation" },
   { key: "harvest", labelKey: "settings.prefHarvest" },
   { key: "weather", labelKey: "settings.prefWeather" },
+  { key: "marketPrices", labelKey: "settings.prefMarketPrices" },
 ];
 
 const DELIVERY_OPTIONS: {

@@ -36,21 +36,39 @@ export function isSystemRole(role: string): boolean {
 async function ensureRoleConfigsSeeded(): Promise<void> {
   const count = await prisma.roleConfig.count();
   if (count > 0) return;
+  await upsertRoleConfigsFromSeeds();
+}
 
-  await prisma.roleConfig.createMany({
-    data: ROLE_SEEDS.map((seed) => ({
-      role: seed.role,
-      labelBn: seed.labelBn,
-      labelEn: seed.labelEn,
-      descriptionBn: seed.descriptionBn,
-      descriptionEn: seed.descriptionEn,
-      isSystem: true,
-      isActive: true,
-      sortOrder: seed.sortOrder,
-      permissions: seed.permissions,
-    })),
-    skipDuplicates: true,
-  });
+/** Idempotent upsert of all ROLE_SEEDS into role_configs (safe for staging/demo seed). */
+export async function upsertRoleConfigsFromSeeds(): Promise<number> {
+  let written = 0;
+  for (const seed of ROLE_SEEDS) {
+    await prisma.roleConfig.upsert({
+      where: { role: seed.role },
+      create: {
+        role: seed.role,
+        labelBn: seed.labelBn,
+        labelEn: seed.labelEn,
+        descriptionBn: seed.descriptionBn,
+        descriptionEn: seed.descriptionEn,
+        isSystem: true,
+        isActive: true,
+        sortOrder: seed.sortOrder,
+        permissions: seed.permissions,
+      },
+      update: {
+        labelBn: seed.labelBn,
+        labelEn: seed.labelEn,
+        descriptionBn: seed.descriptionBn,
+        descriptionEn: seed.descriptionEn,
+        isSystem: true,
+        sortOrder: seed.sortOrder,
+        permissions: seed.permissions,
+      },
+    });
+    written += 1;
+  }
+  return written;
 }
 
 async function userCountsByRole(): Promise<Record<string, number>> {

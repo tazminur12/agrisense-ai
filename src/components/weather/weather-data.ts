@@ -106,17 +106,17 @@ export const farmLocations: FarmLocation[] = [
     id: "farm-1",
     nameBn: "উত্তর মাঠ",
     nameEn: "North Field",
-    lat: 23.8103,
-    lon: 90.4125,
-    districtBn: "ঢাকা",
-    districtEn: "Dhaka",
+    lat: 24.2513,
+    lon: 89.9167,
+    districtBn: "টাঙ্গাইল",
+    districtEn: "Tangail",
   },
   {
     id: "farm-2",
     nameBn: "দক্ষিণ বাগান",
     nameEn: "South Garden",
-    lat: 24.3636,
-    lon: 88.6241,
+    lat: 24.3745,
+    lon: 88.6042,
     districtBn: "রাজশাহী",
     districtEn: "Rajshahi",
   },
@@ -133,8 +133,8 @@ export const farmLocations: FarmLocation[] = [
 
 const weatherByFarm: Record<string, WeatherResponse> = {
   "farm-1": {
-    lat: 23.8103,
-    lon: 90.4125,
+    lat: 24.2513,
+    lon: 89.9167,
     timezone: "Asia/Dhaka",
     current: {
       dt: startOfDay(0),
@@ -291,21 +291,39 @@ const weatherByFarm: Record<string, WeatherResponse> = {
 
 /** Local mock dataset (used when OpenWeather key is missing or API fails). */
 export async function fetchMockWeatherData(
-  farmId: string
+  farmId: string,
+  coords?: { lat?: number; lon?: number }
 ): Promise<WeatherResponse> {
   await new Promise((resolve) => setTimeout(resolve, 200));
-  const data = weatherByFarm[farmId];
-  if (!data) throw new Error("Farm not found");
-  return data;
+  const base =
+    weatherByFarm[farmId] ??
+    weatherByFarm["farm-1"] ??
+    Object.values(weatherByFarm)[0];
+  if (!base) throw new Error("Farm not found");
+  if (
+    typeof coords?.lat === "number" &&
+    typeof coords?.lon === "number" &&
+    Number.isFinite(coords.lat) &&
+    Number.isFinite(coords.lon)
+  ) {
+    return { ...base, lat: coords.lat, lon: coords.lon };
+  }
+  return base;
 }
 
 /**
  * Prefers live OpenWeather via `/api/weather`.
  * Falls back to mock data so the UI never breaks in production.
  */
-export async function fetchWeatherData(farmId: string): Promise<WeatherResponse> {
+export async function fetchWeatherData(
+  farmId: string,
+  coords?: { lat?: number; lon?: number }
+): Promise<WeatherResponse> {
   try {
-    const response = await fetch(`/api/weather?farmId=${encodeURIComponent(farmId)}`, {
+    const params = new URLSearchParams({ farmId });
+    if (typeof coords?.lat === "number") params.set("lat", String(coords.lat));
+    if (typeof coords?.lon === "number") params.set("lon", String(coords.lon));
+    const response = await fetch(`/api/weather?${params.toString()}`, {
       credentials: "same-origin",
     });
     if (response.ok) {
@@ -316,5 +334,5 @@ export async function fetchWeatherData(farmId: string): Promise<WeatherResponse>
     // network / API unavailable
   }
 
-  return fetchMockWeatherData(farmId);
+  return fetchMockWeatherData(farmId, coords);
 }

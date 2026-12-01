@@ -33,6 +33,8 @@ model Profile {
   marketplaceListings MarketplaceListing[]
   marketplaceRequests MarketplaceBuyerRequest[]
   marketplaceOrders   MarketplaceOrder[]
+  marketplaceReviewsReceived MarketplaceReview[] @relation("SellerReviews")
+  marketplaceReviewsWritten  MarketplaceReview[] @relation("ReviewerReviews")
   chatConversations   ChatConversation[]
 
   @@index([email])
@@ -260,6 +262,7 @@ model MarketplaceListing {
   seller   Profile                   @relation(fields: [sellerId], references: [id], onDelete: Cascade)
   requests MarketplaceBuyerRequest[]
   orders   MarketplaceOrder[]
+  reviews  MarketplaceReview[]
 
   @@index([sellerId, createdAt])
   @@index([status, createdAt])
@@ -327,6 +330,29 @@ model MarketplaceOrder {
   @@index([paymentStatus])
   @@index([deliveryStatus])
   @@map("marketplace_orders")
+}
+
+model MarketplaceReview {
+  id               String   @id @default(uuid()) @db.Uuid
+  sellerId         String   @map("seller_id") @db.Uuid
+  listingId        String?  @map("listing_id") @db.Uuid
+  reviewerUserId   String?  @map("reviewer_user_id") @db.Uuid
+  reviewerName     String   @map("reviewer_name")
+  rating           Int
+  commentBn        String   @map("comment_bn")
+  commentEn        String   @map("comment_en")
+  verifiedPurchase Boolean  @default(false) @map("verified_purchase")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  seller   Profile            @relation("SellerReviews", fields: [sellerId], references: [id], onDelete: Cascade)
+  listing  MarketplaceListing? @relation(fields: [listingId], references: [id], onDelete: SetNull)
+  reviewer Profile?           @relation("ReviewerReviews", fields: [reviewerUserId], references: [id], onDelete: SetNull)
+
+  @@index([sellerId, createdAt])
+  @@index([listingId])
+  @@index([rating])
+  @@map("marketplace_reviews")
 }
 
 model ChatConversation {

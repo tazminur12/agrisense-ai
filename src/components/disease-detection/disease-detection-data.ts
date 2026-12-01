@@ -44,6 +44,8 @@ function daysAgo(days: number): string {
 
 export const ALL_CROPS: MockCrop[] = [
   { id: "crop-1",  nameBn: "ধান (বোরো)",   nameEn: "Rice (Boro)" },
+  { id: "crop-1b", nameBn: "ধান (আমন)",    nameEn: "Rice (Aman)" },
+  { id: "crop-1c", nameBn: "ধান (আউশ)",    nameEn: "Rice (Aus)" },
   { id: "crop-2",  nameBn: "ভুট্টা",        nameEn: "Corn" },
   { id: "crop-3",  nameBn: "টমেটো",         nameEn: "Tomato" },
   { id: "crop-4",  nameBn: "আলু",           nameEn: "Potato" },
@@ -72,6 +74,8 @@ export const mockFarms: MockFarm[] = [
     nameEn: "North Field",
     crops: [
       { id: "crop-1",  nameBn: "ধান (বোরো)", nameEn: "Rice (Boro)" },
+      { id: "crop-1b", nameBn: "ধান (আমন)",  nameEn: "Rice (Aman)" },
+      { id: "crop-1c", nameBn: "ধান (আউশ)",  nameEn: "Rice (Aus)" },
       { id: "crop-2",  nameBn: "ভুট্টা",      nameEn: "Corn" },
       { id: "crop-14", nameBn: "গম",          nameEn: "Wheat" },
       { id: "crop-12", nameBn: "পাট",         nameEn: "Jute" },
@@ -96,6 +100,7 @@ export const mockFarms: MockFarm[] = [
     nameEn: "West Plot",
     crops: [
       { id: "crop-5",  nameBn: "পেঁয়াজ",    nameEn: "Onion" },
+      { id: "crop-6",  nameBn: "মরিচ",       nameEn: "Chili" },
       { id: "crop-13", nameBn: "সরিষা",      nameEn: "Mustard" },
       { id: "crop-15", nameBn: "মসুর ডাল",  nameEn: "Lentil" },
       { id: "crop-16", nameBn: "ছোলা",       nameEn: "Chickpea" },
